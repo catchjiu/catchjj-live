@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Modal</title>
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 20px;
+            width: 90%;
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test Modal</h1>
+    <button onclick="testModal()">Test Modal</button>
+    
+    <div id="completeMatchModal" class="modal">
+        <div class="modal-content">
+            <h3>Test Modal</h3>
+            <p>This is a test modal</p>
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        function testModal() {
+            console.log('Testing modal...');
+            const modal = document.getElementById('completeMatchModal');
+            if (modal) {
+                modal.style.display = 'block';
+                console.log('Modal should be visible now');
+            } else {
+                console.error('Modal not found');
+            }
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('completeMatchModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

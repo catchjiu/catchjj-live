@@ -1,0 +1,22 @@
+# secrets / local config
+.env
+.env.*
+**/db_config_local.php
+**/db_config.local.php
+public_html/includes/push_config.local.php
+# user data lives on persistent volumes
+public_html/uploads/*
+!public_html/uploads/.gitkeep
+public_html/cache/*
+!public_html/cache/.gitkeep
+catchjj_private/
+# not part of the web app
+public_html/tools/
+public_html/mcp-gym-server/
+public_html/offline_coach_org/
+public_html/Bracket software/
+node_modules/
+*.log
+.DS_Store
+public_html/phpinfo.php
+public_html/diag.php

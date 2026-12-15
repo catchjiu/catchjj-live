@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test JS Fix</title>
+</head>
+<body>
+    <h1>Test JavaScript Fix</h1>
+    
+    <form id="bulkBracketForm">
+        <select id="bulk_competition_id">
+            <option value="">Select Competition</option>
+            <option value="3" selected>Catch Jiu Jitsu Youth Invitational</option>
+        </select>
+        <button type="submit">Generate All Brackets</button>
+    </form>
+    
+    <div id="divisionsPreview" style="display: none;">
+        <h4>Available Divisions:</h4>
+        <div id="divisionsList"></div>
+    </div>
+    
+    <div id="generateAllBtn" disabled>Generate All Brackets</div>
+    
+    <script>
+        // Mock the functions for testing
+        function loadDivisions() {
+            console.log('loadDivisions called');
+            // Simulate loading divisions
+            window.availableDivisions = [
+                {age_division: 'KID 2', weight_class: 'FEATHER (~27.2kg)', gender: 'male', belt_level: 'White', competitor_count: 5},
+                {age_division: 'KID 3', weight_class: 'FEATHER (~31.8kg)', gender: 'male', belt_level: 'White', competitor_count: 6}
+            ];
+            console.log('Divisions loaded:', window.availableDivisions);
+        }
+        
+        function generateAllBrackets() {
+            console.log('generateAllBrackets called');
+            
+            let allDivisions = window.availableDivisions || [];
+            console.log('Available divisions:', allDivisions);
+            console.log('Available divisions length:', allDivisions.length);
+            
+            if (allDivisions.length === 0) {
+                console.log('No divisions available, trying to load them...');
+                loadDivisions();
+                allDivisions = window.availableDivisions || [];
+                console.log('Reloaded divisions:', allDivisions);
+                
+                if (allDivisions.length === 0) {
+                    console.log('No divisions available for this competition');
+                    return;
+                }
+            }
+            
+            console.log('Proceeding with divisions:', allDivisions);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const bulkCompetitionId = document.getElementById('bulk_competition_id');
+            const bulkForm = document.getElementById('bulkBracketForm');
+            
+            // Load divisions when competition changes
+            bulkCompetitionId.addEventListener('change', function() {
+                if (this.value) {
+                    loadDivisions();
+                }
+            });
+            
+            // Load divisions on page load if competition is already selected
+            if (bulkCompetitionId.value) {
+                loadDivisions();
+            }
+            
+            // Handle form submission
+            bulkForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                generateAllBrackets();
+            });
+        });
+    </script>
+</body>
+</html>

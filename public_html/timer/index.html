@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Catch Round Timer</title>
+<style>
+:root{--bg:#0b0c0f;--card:#16181d;--line:#24272e;--txt:#f3f4f6;--mut:#8b919c;--ph:#a78bfa;--r:28px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:"Inter","Roboto","Helvetica Neue",system-ui,sans-serif}
+body[data-ph=work]{--ph:#22c55e} body[data-ph=rest]{--ph:#3b82f6} body[data-ph=done]{--ph:#ef4444}
+body[data-mode=drill][data-ph=work]{--ph:#f97316} body[data-mode=drill][data-ph=rest]{--ph:#06b6d4}
+.screen{position:fixed;inset:0;padding:3vh 3vw;display:flex;flex-direction:column;gap:2.5vh}
+.hidden{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;height:7vh}
+.brand{font-weight:800;letter-spacing:.32em;font-size:2.4vh;color:var(--mut)}
+.chips{display:flex;gap:1vw;align-items:center}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1.2vh 1.6vw;font-size:2.6vh;font-weight:600}
+.chip.stale{opacity:.35}
+.btn{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:22px;font:inherit;font-weight:700;font-size:2.8vh;padding:2.2vh 1vw;cursor:pointer;transition:transform .08s,background .2s}
+.btn:active{transform:scale(.96)} .btn.on{background:var(--txt);color:#000}
+/* setup */
+.setup{flex:1;display:flex;gap:2vw;min-height:0}
+.colL{flex:1;display:flex;flex-direction:column;gap:2vh}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:1.4vh}
+.modes .btn{font-size:4vh;padding:3vh 0;letter-spacing:.2em}
+.modes .btn.on{background:var(--ph);color:#000;border-color:transparent}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vh}
+.presets .btn{font-size:3vh;padding:2.6vh 0}
+.adjs{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vh}
+.adj{display:flex;flex-direction:column;align-items:center;gap:1vh;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:2vh 1vw}
+.adj span{color:var(--mut);font-size:2.2vh;font-weight:700;letter-spacing:.2em}.adj b{font-size:6vh;font-variant-numeric:tabular-nums}
+.adj div{display:flex;gap:1vw;width:100%}.adj .btn{flex:1;font-size:4vh;padding:1vh 0;background:#1f2229}
+.colR{width:32vw;display:flex;flex-direction:column;gap:2vh}
+.summary{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;position:relative;overflow:hidden}
+.summary::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 70% at 50% 40%,color-mix(in srgb,var(--ph) 22%,transparent),transparent 70%)}
+.summary *{position:relative}.summary .k{color:var(--ph);font-weight:800;letter-spacing:.4em;font-size:3.4vh}
+.summary .t{font-size:14vh;font-weight:700;font-variant-numeric:tabular-nums}.summary .s{color:var(--mut);font-size:3vh;font-weight:600}
+#start{background:var(--ph);color:#000;border:none;font-size:6vh;padding:5vh 0;letter-spacing:.15em}
+.row{display:flex;gap:1.4vh}.row .btn{flex:1;font-size:2.6vh;padding:1.8vh 0}
+/* run */
+#run{gap:0}
+#run::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,color-mix(in srgb,var(--ph) 25%,transparent),transparent 70%);transition:background .4s;pointer-events:none}
+.rmain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+#phase{font-size:8vh;font-weight:900;letter-spacing:.35em;color:var(--ph);transition:color .4s;margin-left:.35em}
+#time{font-size:48vh;font-weight:700;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#round{font-size:5vh;color:var(--mut);font-weight:700;letter-spacing:.1em}
+.rbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;position:relative}
+.rbtns .btn{font-size:5vh;padding:3.4vh 0;letter-spacing:.15em}
+#pause{background:var(--ph);color:#000;border:none}
+#stop{background:#2a1416;border-color:#4c1d1d;color:#fca5a5}
+.bar{position:absolute;left:0;bottom:0;height:1.2vh;background:var(--ph);transition:width .25s linear}
+.rtop .clock{font-size:3vh;font-weight:600;color:var(--txt)}
+#settings{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:9}
+#settings.open{display:flex}
+.panel{background:var(--card);border-radius:var(--r);padding:4vh 3vw;width:60vw;display:flex;flex-direction:column;gap:2vh;font-size:2.6vh}
+.panel input{width:100%;font:inherit;background:#0b0c0f;color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:1.4vh 1vw;user-select:text}
+.panel label{display:flex;flex-direction:column;gap:.8vh;color:var(--mut)}
+#unlock{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;font-size:5vh;font-weight:700;z-index:10;letter-spacing:.1em}
+.hint{color:var(--mut);font-size:2vh}
+</style></head>
+<body data-ph="idle" data-mode="spar">
+<div id="unlock">TAP TO START</div>
+
+<section class="screen" id="setup">
+ <div class="top"><div class="brand">CATCH JIU JITSU</div>
+  <div class="chips"><div class="chip envChip">🌡 <span class="eT">--</span>° · 💧 <span class="eH">--</span>%</div><div class="chip clock"></div><button class="btn chip" id="setBtn">⚙</button></div></div>
+ <div class="setup">
+  <div class="colL">
+   <div class="modes"><button class="btn" data-mode="spar">SPARRING</button><button class="btn" data-mode="drill">DRILLING</button></div>
+   <div class="presets" id="presets"></div>
+   <div class="adjs">
+    <div class="adj"><span id="lRound">FIGHT</span><b id="vRound"></b><div><button class="btn" data-a="round-">−</button><button class="btn" data-a="round+">+</button></div></div>
+    <div class="adj"><span id="lRest">REST</span><b id="vRest"></b><div><button class="btn" data-a="rest-">−</button><button class="btn" data-a="rest+">+</button></div></div>
+    <div class="adj"><span>ROUNDS</span><b id="vCount"></b><div><button class="btn" data-a="count-">−</button><button class="btn" data-a="count+">+</button></div></div>
+   </div>
+  </div>
+  <div class="colR">
+   <div class="summary"><div class="k" id="sumK">SPARRING</div><div class="t" id="sumT"></div><div class="s" id="sumS"></div></div>
+   <button class="btn" id="start">START</button>
+   <div class="row"><button class="btn" data-m="prev">⏮</button><button class="btn" data-m="play">⏯</button><button class="btn" data-m="next">⏭</button><button class="btn" data-m="open">Spotify</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="screen hidden" id="run">
+ <div class="top rtop" style="position:relative"><div class="brand">CATCH JIU JITSU</div>
+  <div class="chips"><div class="chip envChip">🌡 <span class="eT">--</span>° · 💧 <span class="eH">--</span>%</div><div class="chip clock"></div></div></div>
+ <div class="rmain"><div id="phase">FIGHT</div><div id="time">5:00</div><div id="round">ROUND 1 / 5</div></div>
+ <div class="rbtns"><button class="btn" id="pause">PAUSE</button><button class="btn" id="skip">REST</button><button class="btn" id="stop">STOP</button></div>
+ <div class="bar" id="bar"></div>
+</section>
+
+<div id="settings"><div class="panel">
+ <h2>Settings</h2>
+ <label>Sensor URL<input id="sUrl"></label>
+ <label>Bell volume (0–100)<input id="sVol" type="number"></label>
+ <div class="hint" id="fullyInfo"></div>
+ <button class="btn" id="sSave">Save</button>
+</div></div>
+<script>
+const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s);
+const MODES={
+ spar:{name:"SPARRING",work:"FIGHT",rest:"REST",presets:[[300,60],[360,60],[240,60],[180,60],[600,60],[120,30]],def:{round:300,rest:60,count:5}},
+ drill:{name:"DRILLING",work:"DRILL",rest:"SWITCH",presets:[[120,10],[180,10],[60,10],[90,10],[240,15],[300,15]],def:{round:120,rest:10,count:10}}};
+let S={mode:"spar",vol:80,url:"http://192.168.1.111/env",spar:MODES.spar.def,drill:MODES.drill.def};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("rt2")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("rt2",JSON.stringify(S))}catch(e){}};
+const M=()=>MODES[S.mode],C=()=>S[S.mode];
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const HAS_FULLY=typeof fully!=="undefined";
+// ---------- audio: START tone vs FINISH tone, fade-out + hard stop ----------
+let ac,master,lastCue={};
+function unlock(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createDynamicsCompressor();master.connect(ac.destination)}ac.resume()}catch(e){}$("unlock").style.display="none";wake()}
+function tone(f,dur,{type="sine",gain=.5,at=0}={}){
+ const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain(),v=gain*S.vol/100;o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur*.95);g.gain.setValueAtTime(0,t+dur);
+ o.connect(g).connect(master);o.start(t);o.stop(t+dur+.02);o.onended=()=>{o.disconnect();g.disconnect()}}
+function bell(at,base){[[1,1],[2,.5],[3,.25],[4,.15]].forEach(([m,a])=>tone(base*m,1.4,{gain:.35*a,at}))}
+const CUES={
+ START:()=>{bell(0,880);bell(.3,880);bell(.6,880)},                       // bright triple bell
+ FINISH:()=>{tone(392,.7,{type:"triangle",gain:.6});tone(294,1.1,{type:"triangle",gain:.6,at:.6});tone(196,1.2,{gain:.4,at:.6})}}; // low falling horn
+function cue(n){if(!ac)return;const now=performance.now();if(lastCue[n]&&now-lastCue[n]<300)return;lastCue[n]=now;try{CUES[n]()}catch(e){}}
+// ---------- wake lock ----------
+async function wake(){try{if("wakeLock" in navigator)await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wake()});
+// ---------- timer ----------
+let st=null;
+function setPhase(ph,dur){st.ph=ph;st.total=dur;st.left=dur;st.end=performance.now()+dur*1000}
+function finishRound(){ // end of work
+ cue("FINISH");
+ if(st.round>=C().count){st.ph="done";st.running=false;st.left=0;return}
+ if(C().rest>0)setPhase("rest",C().rest);else{st.round++;setPhase("work",C().round);setTimeout(()=>cue("START"),1300)}}
+function tick(){
+ if(st&&st.running){st.left=(st.end-performance.now())/1000;
+  if(st.left<=0){if(st.ph==="work")finishRound();else if(st.ph==="rest"){st.round++;setPhase("work",C().round);cue("START")}}}
+ render();requestAnimationFrame(tick)}
+function show(run){$("setup").classList.toggle("hidden",run);$("run").classList.toggle("hidden",!run)}
+function render(){
+ document.body.dataset.mode=S.mode;
+ if(!st){document.body.dataset.ph="work";return}
+ document.body.dataset.ph=st.ph;
+ $("phase").textContent=st.ph==="done"?"DONE":st.ph==="work"?M().work:M().rest;
+ const t=fmt(st.left);if($("time").textContent!==t)$("time").textContent=t;
+ $("round").textContent="ROUND "+st.round+" / "+C().count+(st.running||st.ph==="done"?"":"  ·  PAUSED");
+ $("bar").style.width=(st.ph==="done"?100:100*(1-st.left/st.total))+"%";
+ $("pause").textContent=st.running?"PAUSE":"RESUME";$("pause").style.visibility=st.ph==="done"?"hidden":"visible";
+ $("skip").textContent=M().rest;$("skip").style.visibility=st.ph==="work"?"visible":"hidden"}
+function renderSetup(){
+ document.body.dataset.mode=S.mode;
+ $$("[data-mode]").forEach(b=>b.classList.toggle("on",b.dataset.mode===S.mode));
+ $("lRound").textContent=M().work;$("lRest").textContent=M().rest;
+ $("vRound").textContent=fmt(C().round);$("vRest").textContent=fmt(C().rest);$("vCount").textContent=C().count;
+ $("sumK").textContent=M().name;$("sumT").textContent=fmt(C().round);
+ $("sumS").textContent=C().count+" rounds · "+fmt(C().rest)+" "+M().rest.toLowerCase();
+ const p=$("presets");p.innerHTML="";
+ M().presets.forEach(([r,s])=>{const b=document.createElement("button");b.className="btn"+(r===C().round&&s===C().rest?" on":"");
+  b.textContent=fmt(r)+" / "+fmt(s);b.onclick=()=>{C().round=r;C().rest=s;save();renderSetup()};p.appendChild(b)})}
+$$("[data-mode]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;save();renderSetup()});
+$$("[data-a]").forEach(b=>b.onclick=()=>{const k=b.dataset.a.slice(0,-1),up=b.dataset.a.endsWith("+"),c=C();
+ if(k==="count")c.count=Math.max(1,Math.min(50,c.count+(up?1:-1)));
+ else{const step=k==="round"?30:(c.rest<30?5:15),min=k==="round"?30:0;c[k]=Math.max(min,Math.min(1800,c[k]+(up?step:-step)))}
+ save();renderSetup()});
+$("start").onclick=()=>{unlock();st={round:1,running:true};setPhase("work",C().round);cue("START");show(true)};
+$("pause").onclick=()=>{if(!st||st.ph==="done")return;if(st.running){st.running=false;st.pausedLeft=st.left}else{st.end=performance.now()+st.pausedLeft*1000;st.running=true}};
+$("skip").onclick=()=>{if(!st||st.ph!=="work")return;const was=st.running;finishRound();if(!was&&st.ph!=="done"){st.running=true}};
+$("stop").onclick=()=>{st=null;show(false);renderSetup()};
+// ---------- spotify (only inside Fully Kiosk with JS interface) ----------
+function music(m){
+ if(typeof fully==="undefined"){alert("Music buttons need Fully Kiosk Browser with 'Enable JavaScript Interface'. Use the notification controls instead.");return}
+ try{if(m==="open"){fully.startApplication("com.spotify.music");return}
+  const act={play:"PLAY",next:"NEXT",prev:"PREVIOUS"}[m];
+  fully.broadcastIntent("intent:#Intent;action=com.spotify.mobile.android.ui.widget."+act+";package=com.spotify.music;end")}catch(e){}}
+$$("[data-m]").forEach(b=>b.onclick=()=>music(b.dataset.m));
+// ---------- climate (non-blocking, 3 s timeout) ----------
+let env={t:null,h:null,at:0},busy=false;
+function poll(){if(busy)return;busy=true;let done=false;
+ const c=window.AbortController?new AbortController():null,to=setTimeout(()=>{if(c)c.abort();busy=false},3000);
+ try{fetch(S.url,{signal:c&&c.signal,cache:"no-store"}).then(r=>r.json()).then(j=>{if(typeof j.t==="number")env={t:j.t,h:j.h,at:Date.now()-(j.age||0)}}).catch(()=>{}).finally(()=>{clearTimeout(to);busy=false;showEnv()})}catch(e){clearTimeout(to);busy=false}}
+function showEnv(){const stale=!env.at||(Date.now()-env.at)/1000>120;
+ $$(".eT").forEach(e=>e.textContent=stale||env.t==null?"--":env.t.toFixed(1));
+ $$(".eH").forEach(e=>e.textContent=stale||env.h==null?"--":Math.round(env.h));
+ $$(".envChip").forEach(e=>e.classList.toggle("stale",stale))}
+function clock(){const d=new Date(),s=d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})+" · "+d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});$$(".clock").forEach(e=>e.textContent=s)}
+setInterval(poll,5000);setInterval(()=>{showEnv();clock()},1000);clock();setTimeout(poll,300);
+// ---------- settings ----------
+$("setBtn").onclick=()=>{$("sUrl").value=S.url;$("sVol").value=S.vol;
+ $("fullyInfo").textContent=HAS_FULLY?"Fully Kiosk JS interface: ON":"Fully Kiosk JS interface not detected (music buttons only work in Fully Kiosk)";$("settings").classList.add("open")};
+$("sSave").onclick=()=>{S.url=$("sUrl").value.trim()||S.url;S.vol=Math.min(100,Math.max(0,+$("sVol").value||0));save();$("settings").classList.remove("open");poll()};
+$("unlock").onclick=unlock;
+renderSetup();requestAnimationFrame(tick);
+</script></body></html>

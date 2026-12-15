@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catch JJJ — Tournament Tracker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f13; color: #f0f0f0; min-height: 100vh; }
+
+  header { background: #1a1a24; padding: 16px 20px; border-bottom: 2px solid #e8c200; }
+  header h1 { font-size: 20px; font-weight: 700; color: #e8c200; letter-spacing: 1px; }
+  header p { font-size: 12px; color: #888; margin-top: 2px; }
+
+  .tabs { display: flex; background: #1a1a24; border-bottom: 1px solid #2a2a38; }
+  .tab { flex: 1; padding: 14px; text-align: center; font-size: 14px; font-weight: 600; cursor: pointer; color: #666; border-bottom: 3px solid transparent; transition: all 0.2s; }
+  .tab.active { color: #e8c200; border-bottom-color: #e8c200; background: #20202c; }
+  .tab:hover:not(.active) { color: #aaa; background: #1e1e2a; }
+
+  .day-panel { display: none; padding: 12px; max-width: 700px; margin: 0 auto; }
+  .day-panel.active { display: block; }
+
+  .day-summary { background: #1a1a24; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .summary-stat { text-align: center; }
+  .summary-stat .num { font-size: 22px; font-weight: 700; }
+  .summary-stat .lbl { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+  .stat-win .num { color: #22c55e; }
+  .stat-loss .num { color: #ef4444; }
+  .stat-pending .num { color: #e8c200; }
+  .stat-locked .num { color: #555; }
+
+  .category-header { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 2px; padding: 10px 4px 6px; }
+
+  .match-card {
+    background: #1e1e2c;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-left: 4px solid #333;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .match-card.pending { border-left-color: #e8c200; }
+  .match-card.won { border-left-color: #22c55e; background: #152115; }
+  .match-card.lost { border-left-color: #ef4444; background: #1f1515; opacity: 0.7; }
+  .match-card.locked { border-left-color: #2a2a38; opacity: 0.5; }
+
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .athlete-name { font-size: 18px; font-weight: 700; color: #fff; line-height: 1.2; }
+  .status-badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+  }
+  .badge-pending { background: #3a3000; color: #e8c200; }
+  .badge-won { background: #0d2e0d; color: #22c55e; }
+  .badge-lost { background: #2e0d0d; color: #ef4444; }
+  .badge-locked { background: #1a1a24; color: #555; }
+
+  .card-meta { display: flex; gap: 14px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+  .meta-item { display: flex; align-items: center; gap: 4px; }
+  .meta-label { font-size: 11px; color: #555; text-transform: uppercase; }
+  .meta-value { font-size: 14px; font-weight: 700; color: #ccc; }
+  .meta-value.highlight { color: #e8c200; }
+
+  .division-tag { font-size: 11px; color: #555; margin-top: 6px; }
+
+  .card-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn { flex: 1; padding: 10px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+  .btn-win { background: #166534; color: #86efac; }
+  .btn-win:hover { background: #15803d; color: #fff; }
+  .btn-win:active { background: #14532d; transform: scale(0.97); }
+  .btn-loss { background: #7f1d1d; color: #fca5a5; }
+  .btn-loss:hover { background: #991b1b; color: #fff; }
+  .btn-loss:active { background: #6b1c1c; transform: scale(0.97); }
+  .btn-undo { flex: 0.5; background: #2a2a38; color: #888; font-size: 12px; }
+  .btn-undo:hover { background: #333348; color: #aaa; }
+
+  .reset-bar { text-align: center; padding: 20px; }
+  .btn-reset { background: #1a1a24; color: #555; border: 1px solid #2a2a38; padding: 8px 20px; border-radius: 8px; cursor: pointer; font-size: 12px; }
+  .btn-reset:hover { color: #ef4444; border-color: #ef4444; }
+
+  @media (max-width: 420px) {
+    .athlete-name { font-size: 16px; }
+    .card-meta { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚔ CATCH JIU JITSU</h1>
+  <p>Marianas Pro Taiwan 2026</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchDay('may30')">May 30 — Adults</div>
+  <div class="tab" onclick="switchDay('may31')">May 31 — Kids</div>
+</div>
+
+<div id="panel-may30" class="day-panel active"></div>
+<div id="panel-may31" class="day-panel"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const CHAINS = [
+  // ── May 30 · Male Adult ──
+  { athlete:'Chen Yen Shuo',    cat:'Male Adult',   date:'may30', div:'Blue Adult · Light Feather',    fights:[{n:3,mat:3,t:'9:12 AM'},{n:9,mat:3,t:'9:48 AM'},{n:12,mat:3,t:'10:06 AM'}]},
+  { athlete:'Rommelt Marvin',   cat:'Male Adult',   date:'may30', div:'Blue Adult · Heavy',             fights:[{n:6,mat:3,t:'9:30 AM'},{n:10,mat:3,t:'9:54 AM'}]},
+  { athlete:'Lee Yi-hsiang',    cat:'Male Adult',   date:'may30', div:'Blue Adult · Ultra Heavy',       fights:[{n:6,mat:1,t:'9:30 AM'},{n:9,mat:1,t:'9:48 AM'},{n:12,mat:1,t:'10:07 AM'}]},
+  { athlete:'Chen Che-cheng',   cat:'Male Adult',   date:'may30', div:'Blue Adult · Heavy',             fights:[{n:7,mat:3,t:'9:36 AM'},{n:10,mat:3,t:'9:54 AM'}]},
+  { athlete:'Lin Chunan',       cat:'Male Adult',   date:'may30', div:'Brown Adult · Super Heavy',      fights:[{n:22,mat:3,t:'11:24 AM'}]},
+  { athlete:'Wang Yu-hsin',     cat:'Female Adult', date:'may30', div:'White Adult · Light',            fights:[{n:26,mat:4,t:'11:16 AM'}]},
+  { athlete:'Guo Zisong',       cat:'Male Adult',   date:'may30', div:'White Adult · Heavy',            fights:[{n:30,mat:1,t:'11:38 AM'},{n:33,mat:1,t:'11:53 AM'}]},
+  { athlete:'Wang Ting-wei',    cat:'Male Adult',   date:'may30', div:'Blue Adult · Middle',            fights:[{n:38,mat:2,t:'12:49 PM'},{n:47,mat:2,t:'1:33 PM'},{n:52,mat:2,t:'2:07 PM'}]},
+  { athlete:'Wang Ting',        cat:'Female Adult', date:'may30', div:'White Master 30 · Feather',      fights:[{n:40,mat:4,t:'12:56 PM'},{n:47,mat:4,t:'1:31 PM'}]},
+  { athlete:'Huang Chien Fu',   cat:'Male Adult',   date:'may30', div:'White Master 46 · Feather',      fights:[{n:53,mat:4,t:'2:01 PM'},{n:56,mat:4,t:'2:16 PM'}]},
+  { athlete:'Wang Ting-wei',    cat:'Male Adult',   date:'may30', div:'Blue Adult · Open Weight',       fights:[{n:52,mat:3,t:'2:02 PM'},{n:55,mat:3,t:'2:19 PM'},{n:61,mat:3,t:'2:53 PM'}]},
+  { athlete:'Huang Chiang-chen',cat:'Male Adult',   date:'may30', div:'Purple Adult · Super Heavy',     fights:[{n:54,mat:1,t:'2:12 PM'}]},
+  { athlete:'Li Haoyu',         cat:'Male Adult',   date:'may30', div:'Purple Adult · Middle',          fights:[{n:57,mat:1,t:'2:32 PM'},{n:60,mat:1,t:'2:49 PM'},{n:64,mat:1,t:'3:11 PM'}]},
+  { athlete:'Tseng Lin-en',     cat:'Female Adult', date:'may30', div:'Blue Juvenile · Light Feather',  fights:[{n:62,mat:4,t:'2:46 PM'}]},
+  { athlete:'Rommelt Marvin',   cat:'Male Adult',   date:'may30', div:'Blue Adult · Open Weight',       fights:[{n:66,mat:4,t:'3:07 PM'},{n:70,mat:4,t:'3:31 PM'},{n:73,mat:4,t:'3:47 PM'}]},
+  { athlete:'Lee Yi-hsiang',    cat:'Male Adult',   date:'may30', div:'Blue Adult · Open Weight',       fights:[{n:68,mat:1,t:'3:35 PM'},{n:71,mat:1,t:'3:53 PM'},{n:76,mat:1,t:'4:21 PM'}]},
+  { athlete:'Chen Che-cheng',   cat:'Male Adult',   date:'may30', div:'Blue Adult · Open Weight',       fights:[{n:72,mat:1,t:'3:59 PM'},{n:76,mat:1,t:'4:21 PM'}]},
+  { athlete:'Wang Yu-hsin',     cat:'Female Adult', date:'may30', div:'White Adult · Open Weight',      fights:[{n:76,mat:4,t:'4:04 PM'},{n:81,mat:4,t:'4:29 PM'},{n:88,mat:4,t:'5:04 PM'},{n:92,mat:4,t:'5:24 PM'}]},
+  { athlete:'Li Haoyu',         cat:'Male Adult',   date:'may30', div:'Purple Adult · Open Weight',     fights:[{n:79,mat:1,t:'4:37 PM'},{n:89,mat:1,t:'5:44 PM'},{n:96,mat:1,t:'6:26 PM'}]},
+  { athlete:'Huang Chiang-chen',cat:'Male Adult',   date:'may30', div:'Purple Adult · Open Weight',     fights:[{n:84,mat:1,t:'5:12 PM'},{n:90,mat:1,t:'5:51 PM'},{n:96,mat:1,t:'6:26 PM'}]},
+  { athlete:'Huang Chien Fu',   cat:'Male Adult',   date:'may30', div:'White Master 46 · Open Weight',  fights:[{n:104,mat:4,t:'6:30 PM'},{n:108,mat:4,t:'6:51 PM'}]},
+
+  // ── May 31 · Male Kids (Gi) ──
+  { athlete:'Wang Hsin-hao',      cat:'Male Kids',    date:'may31', div:'White Kid 3 · Light',           fights:[{n:17,mat:4,t:'10:24 AM'},{n:21,mat:4,t:'10:35 AM'}]},
+  { athlete:'Kelley Lome',        cat:'Male Kids',    date:'may31', div:'Grey Kid 5 · Middle',            fights:[{n:28,mat:2,t:'10:55 AM'},{n:32,mat:2,t:'11:11 AM'},{n:39,mat:2,t:'11:39 AM'}]},
+  { athlete:'Huang Yuan Qi',      cat:'Male Kids',    date:'may31', div:'White Kid 2 · Rooster',          fights:[{n:39,mat:4,t:'11:32 AM'},{n:43,mat:4,t:'11:42 AM'},{n:47,mat:4,t:'11:54 AM'}]},
+  { athlete:'Artus Kaelan',       cat:'Male Kids',    date:'may31', div:'Grey Kid 6 · Light',             fights:[{n:46,mat:4,t:'11:50 AM'}]},
+  { athlete:'Mizuguchi Sakutaro', cat:'Male Kids',    date:'may31', div:'Grey Kid 3 · Feather',           fights:[{n:53,mat:4,t:'12:46 PM'},{n:60,mat:4,t:'1:10 PM'},{n:65,mat:4,t:'1:29 PM'}]},
+  { athlete:'Velasco Wu Uriel',   cat:'Male Kids',    date:'may31', div:'Grey Kid 3 · Feather',           fights:[{n:54,mat:4,t:'12:49 PM'},{n:59,mat:4,t:'1:07 PM'},{n:65,mat:4,t:'1:29 PM'}]},
+  { athlete:'Lawrence Alistair',  cat:'Male Kids',    date:'may31', div:'Grey Kid 4 · Medium Heavy',      fights:[{n:63,mat:1,t:'1:26 PM'},{n:66,mat:1,t:'1:38 PM'}]},
+  { athlete:'Kelley Marin',       cat:'Male Kids',    date:'may31', div:'White Kid 6 · Light',            fights:[{n:67,mat:1,t:'1:42 PM'},{n:70,mat:1,t:'1:54 PM',lossBranch:true,label:'Consolation'},{n:73,mat:1,t:'2:06 PM',finalOf3:true,label:'Final'}]},
+  { athlete:'Tseng Chen-Ruei',    cat:'Male Kids',    date:'may31', div:'White Kid 5 · Light Feather',    fights:[{n:69,mat:4,t:'1:44 PM'},{n:73,mat:4,t:'2:00 PM'},{n:77,mat:4,t:'2:16 PM'}]},
+
+  // ── May 31 · Female Kids (Gi) ──
+  { athlete:'Lai Yuj-jie',      cat:'Female Kids',  date:'may31', div:'White Kid 3 · Feather',           fights:[{n:12,mat:3,t:'10:08 AM'},{n:16,mat:3,t:'10:18 AM'},{n:21,mat:3,t:'10:32 AM'}]},
+  { athlete:'Huang Ran Hua',    cat:'Female Kids',  date:'may31', div:'White Kid 3 · Rooster',           fights:[{n:18,mat:3,t:'10:24 AM'},{n:22,mat:3,t:'10:35 AM'}]},
+  { athlete:'Lai Yuching',      cat:'Female Kids',  date:'may31', div:'White Kid 2 · Feather',           fights:[{n:20,mat:2,t:'10:27 AM'},{n:23,mat:2,t:'10:37 AM'}]},
+  { athlete:'Huang Ran Faye',   cat:'Female Kids',  date:'may31', div:'White Kid 4 · Light Feather',     fights:[{n:30,mat:4,t:'11:01 AM'},{n:37,mat:4,t:'11:26 AM'}]},
+  { athlete:'Lai Sih-han',      cat:'Female Kids',  date:'may31', div:'White Kid 5 · Feather',           fights:[{n:39,mat:1,t:'11:30 AM'},{n:42,mat:1,t:'11:42 AM',lossBranch:true,label:'Consolation'},{n:45,mat:1,t:'11:54 AM',finalOf3:true,label:'Final'}]},
+  { athlete:'Huang Wei-shan',   cat:'Female Kids',  date:'may31', div:'White Kid 5 · Feather',           fights:[{n:42,mat:1,t:'11:42 AM'},{n:45,mat:1,t:'11:54 AM'}]},
+  { athlete:'Weng Roxie',       cat:'Female Kids',  date:'may31', div:'Grey Kid 5 · Medium Heavy',       fights:[{n:43,mat:2,t:'11:55 AM'}]},
+  { athlete:'Tseng Lin-han',    cat:'Female Kids',  date:'may31', div:'Grey Kid 6 · Rooster',            fights:[{n:51,mat:3,t:'12:35 PM'}]},
+  { athlete:'Ku Yun Chiao',     cat:'Female Kids',  date:'may31', div:'Grey Kid 4 · Light',              fights:[{n:58,mat:1,t:'1:06 PM'},{n:61,mat:1,t:'1:18 PM',lossBranch:true,label:'Consolation'},{n:65,mat:1,t:'1:34 PM',finalOf3:true,label:'Final'}]},
+  { athlete:'Kelley Narra',     cat:'Female Kids',  date:'may31', div:'White Kid 4 · Feather',           fights:[{n:60,mat:3,t:'1:11 PM'},{n:68,mat:3,t:'1:43 PM'},{n:73,mat:3,t:'2:03 PM'}]},
+  { athlete:'Yang Mi',          cat:'Female Kids',  date:'may31', div:'Grey Kid 4 · Feather',            fights:[{n:63,mat:4,t:'1:21 PM'},{n:67,mat:4,t:'1:36 PM'}]},
+  { athlete:'Huang Ruei-jyun',  cat:'Female Kids',  date:'may31', div:'Grey Kid 4 · Feather',            fights:[{n:64,mat:4,t:'1:25 PM'},{n:67,mat:4,t:'1:36 PM'}]},
+
+  // ── May 31 · Male Kids (No-Gi) ──
+  { athlete:'Huang Ruei-jyun',  cat:'Female Kids No-Gi', date:'may31', div:'Grey Kid 4 · Light',           fights:[{n:2,mat:1,t:'9:34 AM'}]},
+  { athlete:'Lawrence Alistair',cat:'Male Kids No-Gi',   date:'may31', div:'Grey Kid 4 · Medium Heavy',    fights:[{n:3,mat:1,t:'9:38 AM'},{n:6,mat:1,t:'9:50 AM',lossBranch:true,label:'Consolation'},{n:9,mat:1,t:'10:02 AM',finalOf3:true,label:'Final'}]},
+  { athlete:'Huang Ran Hua',    cat:'Female Kids No-Gi', date:'may31', div:'White Kid 3 · Light Feather',  fights:[{n:4,mat:2,t:'9:39 AM'},{n:7,mat:2,t:'9:48 AM',lossBranch:true,label:'Consolation'},{n:11,mat:2,t:'10:00 AM',finalOf3:true,label:'Final'}]},
+  { athlete:'Lai Yuj-jie',      cat:'Female Kids No-Gi', date:'may31', div:'White Kid 4 · Feather',        fights:[{n:3,mat:3,t:'9:38 AM'},{n:6,mat:3,t:'9:48 AM',lossBranch:true,label:'Consolation'},{n:9,mat:3,t:'9:59 AM',finalOf3:true,label:'Final'}]},
+  { athlete:'Velasco Wu Uriel', cat:'Male Kids No-Gi',   date:'may31', div:'Grey Kid 3 · Feather',         fights:[{n:4,mat:4,t:'9:38 AM'}]},
+  { athlete:'Huang Yuan Qi',    cat:'Male Kids No-Gi',   date:'may31', div:'White Kid 2 · Rooster',        fights:[{n:1,mat:4,t:'9:30 AM'},{n:5,mat:4,t:'9:41 AM'}]},
+  { athlete:'Ku Yun Chiao',     cat:'Female Kids No-Gi', date:'may31', div:'Yellow Kid 4 · Light',         fights:[{n:5,mat:1,t:'9:46 AM'}]},
+  { athlete:'Kuo Ke-jie',       cat:'Female Kids No-Gi', date:'may31', div:'Grey Kid 3 · Feather',         fights:[{n:5,mat:3,t:'9:45 AM'},{n:8,mat:3,t:'9:56 AM'}]},
+  { athlete:'Tseng Chen-Ruei',  cat:'Male Kids No-Gi',   date:'may31', div:'White Kid 5 · Light Feather',  fights:[{n:7,mat:4,t:'9:47 AM'},{n:11,mat:4,t:'10:03 AM',lossBranch:true,label:'Consolation'},{n:14,mat:4,t:'10:15 AM',finalOf3:true,label:'Final'}]},
+  { athlete:'Lai Yuching',      cat:'Female Kids No-Gi', date:'may31', div:'White Kid 3 · Light Feather',  fights:[{n:7,mat:2,t:'9:48 AM'},{n:11,mat:2,t:'10:00 AM'}]},
+  { athlete:'Huang Ran Faye',   cat:'Female Kids No-Gi', date:'may31', div:'White Kid 4 · Feather',        fights:[{n:6,mat:3,t:'9:48 AM'},{n:9,mat:3,t:'9:59 AM'}]},
+  { athlete:'Weng Roxie',       cat:'Female Kids No-Gi', date:'may31', div:'Yellow Kid 5 · Medium Heavy',  fights:[{n:4,mat:1,t:'9:42 AM'},{n:7,mat:1,t:'9:54 AM',lossBranch:true,label:'Consolation'},{n:10,mat:1,t:'10:06 AM',finalOf3:true,label:'Final'}]},
+  { athlete:'Lai Sih-han',      cat:'Female Kids No-Gi', date:'may31', div:'Grey Kid 6 · Light Feather',   fights:[{n:6,mat:4,t:'9:43 AM'},{n:10,mat:4,t:'9:59 AM',lossBranch:true,label:'Consolation'},{n:13,mat:4,t:'10:11 AM',finalOf3:true,label:'Final'}]},
+  { athlete:'Tseng Lin-han',    cat:'Female Kids No-Gi', date:'may31', div:'Grey Kid 6 · Light Feather',   fights:[{n:10,mat:4,t:'9:59 AM'},{n:13,mat:4,t:'10:11 AM'}]},
+];
+
+// Flatten chains into individual match records
+const MATCHES = [];
+CHAINS.forEach((chain, ci) => {
+  chain.fights.forEach((f, si) => {
+    MATCHES.push({
+      id: `c${ci}_s${si}`,
+      chainId: ci,
+      seq: si,
+      athlete: chain.athlete,
+      cat: chain.cat,
+      date: chain.date,
+      div: chain.div,
+      fightNo: f.n,
+      mat: f.mat,
+      time: f.t,
+      timeSort: parseTime(f.t),
+      lossBranch: f.lossBranch || false,
+      finalOf3: f.finalOf3 || false,
+      label: f.label || null,
+    });
+  });
+});
+
+function parseTime(t) {
+  const [hm, period] = t.split(' ');
+  let [h, m] = hm.split(':').map(Number);
+  if (period === 'PM' && h !== 12) h += 12;
+  if (period === 'AM' && h === 12) h = 0;
+  return h * 60 + m;
+}
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {};
+try { state = JSON.parse(localStorage.getItem('catchState2026') || '{}'); } catch(e){}
+
+function save() {
+  try { localStorage.setItem('catchState2026', JSON.stringify(state)); } catch(e){}
+}
+
+function getStatus(match) {
+  if (match.seq === 0) return state[match.id] || 'pending';
+  const prevMatches = MATCHES.filter(m => m.chainId === match.chainId && m.seq < match.seq);
+  const immPrev = prevMatches[prevMatches.length - 1];
+  const immPrevStatus = state[immPrev.id] || 'pending';
+
+  // Consolation fight: only active if the immediately prior fight was lost
+  if (match.lossBranch) {
+    return immPrevStatus === 'loss' ? (state[match.id] || 'pending') : 'locked';
+  }
+
+  // Final of 3-person bracket: active if any previous fight was won
+  if (match.finalOf3) {
+    const anyWon = prevMatches.some(m => (state[m.id] || 'pending') === 'win');
+    return anyWon ? (state[match.id] || 'pending') : 'locked';
+  }
+
+  // Standard: must win all previous fights
+  const allWon = prevMatches.every(m => (state[m.id] || 'pending') === 'win');
+  const anyLost = prevMatches.some(m => (state[m.id] || 'pending') === 'loss');
+  if (anyLost || !allWon) return 'locked';
+  return state[match.id] || 'pending';
+}
+
+function setResult(id, result) {
+  state[id] = result;
+  save();
+  render();
+}
+
+function undo(id) {
+  delete state[id];
+  save();
+  render();
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render() {
+  renderDay('may30');
+  renderDay('may31');
+}
+
+function renderDay(day) {
+  const panel = document.getElementById('panel-' + day);
+  const dayMatches = MATCHES.filter(m => m.date === day)
+    .sort((a, b) => a.timeSort - b.timeSort);
+
+  // Summary stats
+  const stats = { win: 0, loss: 0, pending: 0, locked: 0 };
+  dayMatches.forEach(m => { const s = getStatus(m); stats[s] = (stats[s]||0) + 1; });
+
+  // Group by category
+  const cats = [...new Set(dayMatches.map(m => m.cat))];
+
+  let html = `
+    <div class="day-summary">
+      <div class="summary-stat stat-pending"><div class="num">${stats.pending||0}</div><div class="lbl">Active</div></div>
+      <div class="summary-stat stat-win"><div class="num">${stats.win||0}</div><div class="lbl">Won</div></div>
+      <div class="summary-stat stat-loss"><div class="num">${stats.loss||0}</div><div class="lbl">Lost</div></div>
+      <div class="summary-stat stat-locked"><div class="num">${stats.locked||0}</div><div class="lbl">Locked</div></div>
+    </div>`;
+
+  dayMatches.forEach(m => {
+    html += renderCard(m);
+  });
+
+  const dayLabels = { may30: 'May 30', may31: 'May 31' };
+  html += `<div class="reset-bar"><button class="btn-reset" onclick="resetDay('${day}')">↺ Reset ${dayLabels[day] || day}</button></div>`;
+  panel.innerHTML = html;
+
+  // Scroll to first active (pending) match
+  const firstActive = panel.querySelector('.match-card.pending');
+  if (firstActive) firstActive.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderCard(m) {
+  const status = getStatus(m);
+  const isFirst = m.seq === 0;
+  const round = m.seq === 0 ? '' : m.label ? ` · ${m.label}` : ` · Round ${m.seq + 1}`;
+
+  const badgeMap = {
+    pending: '<span class="status-badge badge-pending">● ACTIVE</span>',
+    win:     '<span class="status-badge badge-won">✓ WON</span>',
+    loss:    '<span class="status-badge badge-lost">✗ LOST</span>',
+    locked:  '<span class="status-badge badge-locked">🔒 LOCKED</span>',
+  };
+
+  let actions = '';
+  if (status === 'pending') {
+    actions = `
+      <div class="card-actions">
+        <button class="btn btn-win"  onclick="setResult('${m.id}','win')">✓ WIN</button>
+        <button class="btn btn-loss" onclick="setResult('${m.id}','loss')">✗ LOSS</button>
+      </div>`;
+  } else if (status === 'win' || status === 'loss') {
+    actions = `
+      <div class="card-actions">
+        <button class="btn btn-undo" onclick="undo('${m.id}')">↺ Undo</button>
+      </div>`;
+  }
+
+  return `
+    <div class="match-card ${status}">
+      <div class="card-top">
+        <div class="athlete-name">${m.athlete}</div>
+        ${badgeMap[status]}
+      </div>
+      <div class="card-meta">
+        <div class="meta-item">
+          <span class="meta-label">Fight</span>
+          <span class="meta-value highlight">#${m.fightNo}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Mat</span>
+          <span class="meta-value">${m.mat}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Time</span>
+          <span class="meta-value">${m.time}</span>
+        </div>
+      </div>
+      <div class="division-tag">${m.cat} · ${m.div}${round}</div>
+      ${actions}
+    </div>`;
+}
+
+function switchDay(day) {
+  const tabIndex = { may30: 0, may31: 1 };
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', i === tabIndex[day]);
+  });
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + day).classList.add('active');
+}
+
+function resetDay(day) {
+  if (!confirm('Reset all results for this day?')) return;
+  MATCHES.filter(m => m.date === day).forEach(m => { delete state[m.id]; });
+  save();
+  render();
+}
+
+// Auto-select correct day tab based on date, then scroll to first active match
+function init() {
+  const today = new Date();
+  const month = today.getMonth() + 1; // 1-based
+  const date  = today.getDate();
+  // May 31 = kids day; anything else defaults to May 30
+  const day = (month === 5 && date === 31) ? 'may31' : 'may30';
+  render();
+  switchDay(day);
+}
+
+init();
+</script>
+</body>
+</html>

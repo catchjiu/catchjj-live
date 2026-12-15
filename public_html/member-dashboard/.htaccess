@@ -1,0 +1,42 @@
+# Member Dashboard - SPA Routing
+# Handle all requests and serve index.html for React Router
+RewriteEngine On
+RewriteBase /app/member-dashboard/
+
+# Serve static assets from dist folder if they exist (production)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/app/member-dashboard/dist%{REQUEST_URI} -f
+RewriteRule ^(.*)$ dist/$1 [L]
+
+# For directory access (e.g., /app/member-dashboard/), serve index.html
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_URI} ^/app/member-dashboard/?$
+RewriteCond %{DOCUMENT_ROOT}/app/member-dashboard/dist/index.html -f
+RewriteRule ^$ dist/index.html [L]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_URI} ^/app/member-dashboard/?$
+RewriteCond %{DOCUMENT_ROOT}/app/member-dashboard/index.html -f
+RewriteRule ^$ index.html [L]
+
+# If the requested file/folder doesn't exist, serve index.html (SPA routing)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/app/member-dashboard/index.html
+RewriteCond %{REQUEST_URI} !^/app/member-dashboard/dist/
+# Try dist/index.html first (production)
+RewriteCond %{DOCUMENT_ROOT}/app/member-dashboard/dist/index.html -f
+RewriteRule . dist/index.html [L]
+# Fall back to root index.html (development)
+RewriteCond %{DOCUMENT_ROOT}/app/member-dashboard/index.html -f
+RewriteRule . index.html [L]
+
+# Prevent directory listing
+Options -Indexes
+
+# Prevent caching of index.html
+<FilesMatch "index\.html$">
+  Header set Cache-Control "no-cache, no-store, must-revalidate"
+  Header set Pragma "no-cache"
+  Header set Expires 0
+</FilesMatch>

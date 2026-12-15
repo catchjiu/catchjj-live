@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Competition Bracket - Catch Jiu Jitsu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .bracket-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .bracket-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .bracket-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .bracket-details {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .detail-item {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .bracket-content {
+            padding: 20px;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.9);
+            color: #667eea;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .back-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+        }
+        
+        /* Tournament Tree Bracket Styles */
+        .bracket {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+            overflow-x: auto;
+            padding: 20px 10px;
+            min-height: 400px;
+            max-width: 100%;
+        }
+        
+        .round {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            min-width: 180px;
+            max-width: 200px;
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .round-title {
+            text-align: center;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 20px;
+            padding: 8px 16px;
+            background: #f7fafc;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .match {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+            position: relative;
+            margin: 15px 0;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .match:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .competitor {
+            padding: 8px 12px;
+            margin: 3px 0;
+            border-radius: 6px;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            min-height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+        
+        .competitor.bye {
+            background: #e2e8f0;
+            color: #718096;
+            font-style: italic;
+        }
+        
+        .competitor.winner {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(72, 187, 120, 0.3);
+        }
+        
+        .competitor.regular {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .competitor.regular:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+        
+        .vs {
+            text-align: center;
+            font-weight: 600;
+            color: #a0aec0;
+            margin: 8px 0;
+            font-size: 0.9rem;
+        }
+        
+        /* Tree Connectors */
+        .match::before {
+            content: '';
+            position: absolute;
+            right: -15px;
+            top: 50%;
+            width: 15px;
+            height: 2px;
+            background: #cbd5e0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        
+        .match::after {
+            content: '';
+            position: absolute;
+            right: -15px;
+            top: 50%;
+            width: 0;
+            height: 0;
+            border-left: 6px solid #cbd5e0;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+            transform: translateY(-50%);
+            z-index: 2;
+        }
+        
+        .round:last-child .match::before,
+        .round:last-child .match::after {
+            display: none;
+        }
+        
+        /* Vertical connectors between rounds */
+        .round:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: -7px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #cbd5e0;
+            z-index: 0;
+        }
+        
+        /* Match positioning for tree structure */
+        .round:nth-child(1) .match {
+            margin: 20px 0;
+        }
+        
+        .round:nth-child(2) .match {
+            margin: 30px 0;
+        }
+        
+        .round:nth-child(3) .match {
+            margin: 40px 0;
+        }
+        
+        .round:nth-child(4) .match {
+            margin: 50px 0;
+        }
+        
+        .round:nth-child(5) .match {
+            margin: 60px 0;
+        }
+        
+        /* Special styling for final match */
+        .round:last-child .match {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border-color: #f6ad55;
+            box-shadow: 0 8px 24px rgba(246, 173, 85, 0.3);
+        }
+        
+        .round:last-child .match .competitor {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(246, 173, 85, 0.3);
+        }
+        
+        .round:last-child .match .competitor.winner {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+        
+        /* Round Robin Styles */
+        .round-robin {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .round-robin .match {
+            background: #f8fafc;
+            border-left: 4px solid #667eea;
+        }
+        
+        .round-robin .round-title {
+            grid-column: 1 / -1;
+            text-align: left;
+            background: #e2e8f0;
+            margin-bottom: 0;
+        }
+        
+        /* Best of 3 Series Styles */
+        .best-of-3 {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .best-of-3 .match {
+            background: linear-gradient(135deg, #f8fafc, #edf2f7);
+            border: 2px solid #cbd5e0;
+        }
+        
+        .best-of-3 .round-title {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-align: center;
+        }
+        
+        /* Enhanced Tree Structure */
+        .bracket {
+            background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+            border-radius: 12px;
+            margin: 10px 0;
+            padding: 15px;
+        }
+        
+        /* Better visual hierarchy */
+        .round:nth-child(1) {
+            background: linear-gradient(135deg, #e6fffa, #f0fff4);
+            border-radius: 8px;
+            padding: 15px 8px;
+            margin: 5px;
+        }
+        
+        .round:nth-child(2) {
+            background: linear-gradient(135deg, #fef5e7, #fffaf0);
+            border-radius: 8px;
+            padding: 15px 8px;
+            margin: 5px;
+        }
+        
+        .round:nth-child(3) {
+            background: linear-gradient(135deg, #f0f4ff, #f7fafc);
+            border-radius: 8px;
+            padding: 15px 8px;
+            margin: 5px;
+        }
+        
+        .round:nth-child(4) {
+            background: linear-gradient(135deg, #fdf2f8, #fef7ff);
+            border-radius: 8px;
+            padding: 15px 8px;
+            margin: 5px;
+        }
+        
+        .round:nth-child(5) {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border-radius: 8px;
+            padding: 15px 8px;
+            margin: 5px;
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+        
+        /* Improved connector lines */
+        .round:not(:last-child)::after {
+            background: linear-gradient(180deg, #cbd5e0, #a0aec0);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .match::before {
+            background: linear-gradient(90deg, #cbd5e0, #a0aec0);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .match::after {
+            border-left-color: #a0aec0;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .bracket {
+                gap: 20px;
+                padding: 15px 5px;
+            }
+            
+            .round {
+                min-width: 160px;
+                max-width: 180px;
+            }
+            
+            .match {
+                margin: 10px 0;
+                min-height: 70px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .bracket {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 5px;
+            }
+            
+            .round {
+                min-width: 100%;
+                margin: 5px 0;
+            }
+            
+            .round:not(:last-child)::after {
+                display: none;
+            }
+            
+            .match::before,
+            .match::after {
+                display: none;
+            }
+            
+            .bracket-title {
+                font-size: 2rem;
+            }
+            
+            .bracket-details {
+                gap: 15px;
+            }
+            
+            .bracket-content {
+                padding: 15px;
+            }
+            
+            .match {
+                margin: 8px 0;
+                min-height: 60px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .bracket {
+                padding: 10px 5px;
+            }
+            
+            .round {
+                padding: 15px 5px;
+            }
+            
+            .match {
+                padding: 12px;
+                min-height: 80px;
+            }
+            
+            .competitor {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* Loading Animation */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #4a5568;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" onclick="goBack()">
+        <i class="fas fa-arrow-left"></i> Back to Divisions
+    </button>
+    
+    <div class="bracket-container">
+        <div class="bracket-header">
+            <h1 class="bracket-title" id="bracketTitle">Loading...</h1>
+            <div class="bracket-details" id="bracketDetails">
+                <!-- Details will be populated by JavaScript -->
+            </div>
+        </div>
+        
+        <div class="bracket-content">
+            <div class="loading" id="loadingDiv">
+                <div class="spinner"></div>
+                <p>Loading bracket...</p>
+            </div>
+            <div id="bracketContent" style="display: none;">
+                <!-- Bracket content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script src="competition-data.js"></script>
+    <script>
+        // Get division ID from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const divisionId = urlParams.get('division');
+        
+        function goBack() {
+            window.close();
+        }
+        
+        function loadBracket() {
+            if (!divisionId || !competitionData[divisionId]) {
+                document.getElementById('bracketTitle').textContent = 'Division Not Found';
+                document.getElementById('loadingDiv').innerHTML = '<p>Sorry, the requested division could not be found.</p>';
+                return;
+            }
+            
+            const division = competitionData[divisionId];
+            
+            // Update header
+            document.getElementById('bracketTitle').textContent = division.title;
+            document.getElementById('bracketDetails').innerHTML = `
+                <div class="detail-item">${division.weight}</div>
+                <div class="detail-item">${division.belt} Belt</div>
+                <div class="detail-item">${division.gender}</div>
+                <div class="detail-item">${division.competitors} Competitors</div>
+                <div class="detail-item">${division.format}</div>
+            `;
+            
+            // Generate bracket content
+            const bracketContent = generateBracketContent(division);
+            document.getElementById('bracketContent').innerHTML = bracketContent;
+            
+            // Hide loading, show content
+            document.getElementById('loadingDiv').style.display = 'none';
+            document.getElementById('bracketContent').style.display = 'block';
+        }
+        
+        function generateBracketContent(division) {
+            if (division.format === 'Round Robin') {
+                return generateRoundRobinBracket(division);
+            } else if (division.format === 'Best of 3 Series') {
+                return generateBestOf3Bracket(division);
+            } else {
+                return generateEliminationBracket(division);
+            }
+        }
+        
+        function generateRoundRobinBracket(division) {
+            return `
+                <div class="round-robin">
+                    ${division.matches.map(match => `
+                        <div class="match">
+                            <div class="round-title">${match.round}</div>
+                            <div class="competitor regular">${match.match1.competitor1}</div>
+                            <div class="vs">VS</div>
+                            <div class="competitor regular">${match.match1.competitor2}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        function generateBestOf3Bracket(division) {
+            return `
+                <div class="best-of-3">
+                    ${division.matches.map(match => `
+                        <div class="match">
+                            <div class="round-title">${match.round}</div>
+                            <div class="competitor regular">${match.match1.competitor1}</div>
+                            <div class="vs">VS</div>
+                            <div class="competitor regular">${match.match1.competitor2}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        function generateEliminationBracket(division) {
+            // Group matches by round type to create proper tree structure
+            const rounds = groupMatchesByRound(division.matches);
+            
+            return `
+                <div class="bracket">
+                    ${rounds.map((round, roundIndex) => `
+                        <div class="round">
+                            <div class="round-title">${round.name}</div>
+                            ${round.matches.map(match => `
+                                <div class="match">
+                                    <div class="competitor ${match.competitor1 === 'Bye' ? 'bye' : (match.winner === match.competitor1 ? 'winner' : 'regular')}">
+                                        ${match.competitor1}
+                                    </div>
+                                    <div class="vs">VS</div>
+                                    <div class="competitor ${match.competitor2 === 'Bye' ? 'bye' : (match.winner === match.competitor2 ? 'winner' : 'regular')}">
+                                        ${match.competitor2}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        function groupMatchesByRound(matches) {
+            const rounds = [];
+            const roundTypes = {
+                'Play-in Match': 'Play-in',
+                'Quarter-Final': 'Quarter-Finals',
+                'Semi-Final': 'Semi-Finals',
+                'Bronze Medal Match': 'Bronze Medal',
+                'Final': 'Final'
+            };
+            
+            // Group matches by round type
+            const grouped = {};
+            matches.forEach(match => {
+                let roundName = match.round;
+                
+                // Normalize round names
+                if (match.round.includes('Quarter-Final')) {
+                    roundName = 'Quarter-Final';
+                } else if (match.round.includes('Semi-Final')) {
+                    roundName = 'Semi-Final';
+                }
+                
+                if (!grouped[roundName]) {
+                    grouped[roundName] = [];
+                }
+                grouped[roundName].push(match.match1);
+            });
+            
+            // Create rounds in proper order
+            const roundOrder = ['Play-in Match', 'Quarter-Final', 'Semi-Final', 'Bronze Medal Match', 'Final'];
+            
+            roundOrder.forEach(roundType => {
+                if (grouped[roundType]) {
+                    rounds.push({
+                        name: roundTypes[roundType] || roundType,
+                        matches: grouped[roundType]
+                    });
+                }
+            });
+            
+            return rounds;
+        }
+        
+        // Load live results
+        let liveResults = {};
+        
+        async function loadLiveResults() {
+            try {
+                const response = await fetch('get_live_results.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    liveResults = data.results;
+                    updateBracketWithResults();
+                }
+            } catch (error) {
+                console.error('Error loading live results:', error);
+            }
+        }
+        
+        function updateBracketWithResults() {
+            if (!divisionId || !liveResults[divisionId]) return;
+            
+            const divisionResults = liveResults[divisionId];
+            
+            // Update competitor display with winners
+            divisionResults.forEach(result => {
+                const competitorElements = document.querySelectorAll('.competitor');
+                competitorElements.forEach(element => {
+                    const competitorName = element.textContent.trim();
+                    
+                    // Check if this competitor won any matches
+                    if (result.winner === competitorName || result.final_winner === competitorName) {
+                        element.classList.add('winner');
+                        element.classList.remove('regular');
+                    }
+                    
+                    // Update placeholder competitors with actual winners
+                    if (competitorName.includes('Winner of Match') || 
+                        competitorName.includes('Winner of') ||
+                        competitorName.includes('Loser of')) {
+                        // Find the actual winner from the results
+                        const actualWinner = findActualWinner(competitorName, divisionResults);
+                        if (actualWinner) {
+                            element.textContent = actualWinner;
+                            if (result.winner === actualWinner) {
+                                element.classList.add('winner');
+                                element.classList.remove('regular');
+                            }
+                        }
+                    }
+                });
+            });
+        }
+        
+        function findActualWinner(placeholder, results) {
+            // This is a simplified version - in a real implementation,
+            // you'd need more complex logic to trace through the bracket
+            const winnerMatches = results.filter(r => r.winner);
+            return winnerMatches.length > 0 ? winnerMatches[winnerMatches.length - 1].winner : null;
+        }
+        
+        // Load bracket when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBracket();
+            loadLiveResults();
+            
+            // Refresh results every 30 seconds
+            setInterval(loadLiveResults, 30000);
+        });
+    </script>
+</body>
+</html>

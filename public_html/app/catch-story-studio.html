@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Catch Jiu Jitsu · Story Studio</title>
+  <style>
+    :root {
+      --ink: #070707;
+      --panel: #111;
+      --line: #2a2a2a;
+      --cream: #f3f3f3;
+      --red: #e10600;
+      --muted: #8a8a8a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--ink); color: var(--cream); font-family: Arial, Helvetica, sans-serif; }
+    html, body { min-height: 100%; }
+    body { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 340px 1fr; }
+    @media (min-width: 801px) {
+      html, body { height: 100%; }
+      body { height: 100vh; overflow: hidden; }
+      aside { overflow: auto; }
+      main { overflow: auto; }
+    }
+    html.embedded, html.embedded body {
+      height: var(--studio-h, 100%) !important;
+      max-height: var(--studio-h, 100%) !important;
+      min-height: 0 !important;
+      overflow: hidden;
+    }
+    html.embedded body {
+      display: block !important;
+      position: relative;
+    }
+    html.embedded main {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 196px;
+      padding: 6px 8px 4px;
+      overflow: hidden;
+      align-content: start;
+    }
+    html.embedded aside {
+      position: absolute;
+      top: 196px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      border-right: 0;
+      border-top: 1px solid var(--line);
+      padding: 12px 14px 28px;
+      background: var(--panel);
+    }
+    html.embedded .graphic-wrap { width: 88px; margin: 0 auto; }
+    html.embedded .days { grid-template-columns: repeat(4, 1fr); }
+    html.embedded label { margin: 10px 0 6px; }
+    html.embedded .sub { margin: 0 0 8px; }
+    html.embedded textarea { min-height: 72px; }
+    html.embedded .hint { display: none; }
+    html.embedded .photo-bar { margin-top: 4px; }
+    html.embedded .photo-bar button { width: 36px; height: 32px; }
+    aside {
+      border-right: 1px solid var(--line);
+      padding: 22px 18px 28px;
+      background: var(--panel);
+      overflow: auto;
+    }
+    h1 { font-size: 13px; letter-spacing: .22em; font-weight: 700; margin: 0 0 6px; color: var(--red); }
+    .sub { color: var(--muted); font-size: 12px; line-height: 1.45; margin: 0 0 18px; }
+    label { display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 16px 0 8px; }
+    .days { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .days button, .seg button {
+      background: transparent; color: var(--cream); border: 1px solid var(--line);
+      padding: 10px 8px; cursor: pointer; letter-spacing: .08em; font-size: 11px;
+    }
+    .days button.on, .seg button.on { border-color: var(--red); color: #fff; background: #1a0000; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    input[type=file], select, textarea {
+      width: 100%; background: #000; color: var(--cream); border: 1px solid var(--line); padding: 10px;
+      font: inherit;
+    }
+    textarea { min-height: 120px; resize: vertical; font-size: 12px; line-height: 1.45; }
+    input[type=range] { width: 100%; accent-color: var(--red); }
+    .check { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; font-size: 12px; color: var(--cream); }
+    .check input { accent-color: var(--red); }
+    button.act {
+      width: 100%; margin-top: 14px; background: var(--red); color: #fff; border: 0;
+      padding: 14px; font-weight: 800; letter-spacing: .14em; cursor: pointer;
+    }
+    button.ghost {
+      width: 100%; margin-top: 8px; background: transparent; color: var(--cream);
+      border: 1px solid var(--line); padding: 12px; cursor: pointer; letter-spacing: .1em;
+    }
+    button.act:disabled, button.ghost:disabled { opacity: .45; cursor: wait; }
+    main { display: grid; place-items: center; padding: 22px; }
+    .graphic-wrap { width: min(405px, 90vw); }
+    .stage {
+      width: 100%;
+      background: #000;
+      box-shadow: 0 20px 80px rgba(0,0,0,.55);
+      position: relative;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      line-height: 0;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+      aspect-ratio: 9 / 16;
+    }
+    .stage.feed canvas { aspect-ratio: 4 / 5; }
+    .photo-count {
+      position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+      background: rgba(0,0,0,.72); color: #fff; font-size: 11px; letter-spacing: .12em;
+      padding: 5px 10px; pointer-events: none; white-space: nowrap;
+    }
+    .photo-bar {
+      display: flex; align-items: center; gap: 8px; margin-top: 10px;
+    }
+    .photo-bar button {
+      width: 48px; height: 44px; border: 1px solid var(--line); background: #000;
+      color: #fff; font-size: 22px; cursor: pointer; flex-shrink: 0;
+    }
+    .photo-bar button:active { border-color: var(--red); color: var(--red); }
+    .photo-bar .photo-label {
+      flex: 1; text-align: center; font-size: 12px; letter-spacing: .08em; color: var(--muted);
+    }
+    .hint { margin-top: 8px; font-size: 12px; color: var(--muted); text-align: center; }
+    .lib { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .lib-item {
+      position: relative; aspect-ratio: 1; border: 1px solid var(--line); background: #000; cursor: pointer; overflow: hidden;
+    }
+    .lib-item img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); }
+    .lib-item.on { border-color: var(--red); }
+    .lib-item .del {
+      position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border: 0;
+      background: rgba(0,0,0,.75); color: #fff; cursor: pointer; font-size: 14px; line-height: 22px; padding: 0;
+    }
+    .lib-empty { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+    .upload-btn {
+      position: relative;
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      background: #000;
+      color: var(--cream);
+      border: 1px dashed var(--line);
+      padding: 14px;
+      cursor: pointer;
+      letter-spacing: .1em;
+      font-size: 12px;
+      text-align: center;
+      touch-action: manipulation;
+      overflow: hidden;
+    }
+    .upload-btn:active { border-color: var(--red); }
+    .upload-btn input[type=file] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      margin: 0;
+      padding: 0;
+      font-size: 24px;
+      cursor: pointer;
+    }
+    .gate {
+      min-height: 100vh; display: grid; place-items: center; text-align: center;
+      padding: 32px; color: var(--muted); letter-spacing: .08em;
+    }
+    .gate a { color: var(--red); }
+    .status { font-size: 11px; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
+    .color-row { display: flex; align-items: center; gap: 8px; }
+    .color-row input[type=color] {
+      width: 48px; height: 40px; padding: 0; border: 1px solid var(--line);
+      background: #000; cursor: pointer; flex-shrink: 0;
+    }
+    .color-row input[type=text] { flex: 1; width: auto; min-width: 0; }
+    .color-recent { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 8px; }
+    .color-recent button {
+      aspect-ratio: 1; border: 1px solid var(--line); padding: 0; cursor: pointer; background: #111;
+    }
+    .color-recent button.on { border-color: #fff; box-shadow: 0 0 0 1px #fff inset; }
+    a.back-app {
+      display: none;
+      color: var(--cream);
+      text-decoration: none;
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin: 0 0 14px;
+    }
+    html.from-app a.back-app,
+    html:not(.embedded) a.back-app { display: inline-block; }
+    @media (max-width: 800px) {
+      html:not(.embedded) body {
+        display: flex;
+        flex-direction: column;
+        grid-template-columns: unset;
+        min-height: 100dvh;
+        height: auto;
+        overflow: auto;
+      }
+      html:not(.embedded) aside {
+        order: 2;
+        border-right: 0;
+        border-top: 1px solid var(--line);
+        overflow: visible;
+      }
+      html:not(.embedded) main {
+        order: 1;
+        padding: 16px 12px 8px;
+      }
+      html:not(.embedded) .graphic-wrap { width: min(280px, 78vw); }
+      html:not(.embedded) .days { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+  <script>
+    if (/(?:^|[?&])from=app(?:&|$)/.test(location.search)) {
+      document.documentElement.classList.add('from-app');
+    }
+    try {
+      const savedColor = localStorage.getItem('catchjj_story_base_color');
+      if (savedColor) document.documentElement.style.setProperty('--red', savedColor);
+    } catch (_) {}
+    if (window.parent !== window && /(?:^|[?&])embedded=1(?:&|$)/.test(location.search)) {
+      document.documentElement.classList.add('embedded');
+    }
+    function applyStudioHeight(px) {
+      const h = Math.round(Number(px) || 0);
+      if (h < 160) return false;
+      document.documentElement.style.setProperty('--studio-h', h + 'px');
+      document.documentElement.style.height = h + 'px';
+      document.documentElement.style.maxHeight = h + 'px';
+      if (document.body) {
+        document.body.style.height = h + 'px';
+        document.body.style.maxHeight = h + 'px';
+        document.body.style.minHeight = h + 'px';
+      }
+      return true;
+    }
+    function lockEmbeddedSize() {
+      if (!document.documentElement.classList.contains('embedded')) return;
+      try {
+        if (window.frameElement && window.frameElement.clientHeight >= 160) {
+          applyStudioHeight(window.frameElement.clientHeight);
+          return;
+        }
+      } catch (_) {}
+      if (document.documentElement.style.getPropertyValue('--studio-h')) return;
+      const vv = window.visualViewport;
+      applyStudioHeight((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 0);
+    }
+    lockEmbeddedSize();
+    document.addEventListener('DOMContentLoaded', lockEmbeddedSize);
+    window.addEventListener('resize', lockEmbeddedSize);
+    window.addEventListener('orientationchange', lockEmbeddedSize);
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'STUDIO_FRAME_HEIGHT') applyStudioHeight(e.data.height);
+    });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', lockEmbeddedSize);
+    [50, 200, 600, 1200].forEach(function (ms) { setTimeout(lockEmbeddedSize, ms); });
+  </script>
+</head>
+<body>
+  <aside>
+    <a class="back-app" href="./member-update/">← Staff app</a>
+    <h1>CATCH STORY STUDIO</h1>
+    <p class="sub" id="weekLabel">Loading website timetable…</p>
+
+    <label>Format</label>
+    <div class="seg" id="formats">
+      <button type="button" data-format="story" class="on">Story 9:16</button>
+      <button type="button" data-format="feed">Feed 4:5</button>
+    </div>
+
+    <label>Base color</label>
+    <div class="color-row">
+      <input type="color" id="baseColor" value="#e10600" />
+      <input type="text" id="baseColorHex" value="#e10600" maxlength="7" spellcheck="false" />
+    </div>
+    <div class="color-recent" id="colorRecent" aria-label="Last used colors"></div>
+
+    <label>Day</label>
+    <div class="days" id="days">
+      <button type="button" data-key="monday" class="on">MON</button>
+      <button type="button" data-key="tuesday">TUE</button>
+      <button type="button" data-key="wednesday">WED</button>
+      <button type="button" data-key="thursday">THU</button>
+      <button type="button" data-key="friday">FRI</button>
+      <button type="button" data-key="saturday">SAT</button>
+      <button type="button" data-key="sunday">SUN</button>
+    </div>
+
+    <label>Photos</label>
+    <div class="lib" id="library"><div class="lib-empty">No photos yet. Upload below.</div></div>
+    <label class="upload-btn" id="uploadBtn">
+      UPLOAD PHOTOS
+      <input type="file" id="photo" accept="image/*" multiple />
+    </label>
+    <p class="status" id="libStatus">After you save a poster, that photo is deleted from the folder.</p>
+
+    <label>Photo position</label>
+    <input type="range" id="biasX" min="0" max="100" value="72" />
+    <label>Photo vertical</label>
+    <input type="range" id="biasY" min="0" max="100" value="18" />
+    <label>Contrast</label>
+    <input type="range" id="contrast" min="100" max="180" value="140" />
+
+    <label>Show Chinese</label>
+    <select id="lang">
+      <option value="both" selected>Yes — under each class</option>
+      <option value="en">English only</option>
+    </select>
+
+    <label class="check"><input type="checkbox" id="captionOn" /> Add caption</label>
+    <div id="captionWrap" hidden>
+      <textarea id="caption" spellcheck="false"></textarea>
+      <button class="ghost" type="button" id="copyCap">Copy caption</button>
+    </div>
+
+    <button class="act" id="saveDay" type="button">SAVE DAY</button>
+    <button class="ghost" id="saveWeek" type="button">SAVE WEEK</button>
+    <button class="ghost" id="shareBtn" type="button" hidden>Share</button>
+    <button class="ghost" id="reload" type="button">Redraw</button>
+    <p class="status" id="saveStatus"></p>
+  </aside>
+  <main>
+    <div class="graphic-wrap" id="graphicWrap">
+      <div class="stage story" id="stage">
+        <canvas id="c" width="1080" height="1920"></canvas>
+        <div class="photo-count" id="photoCount">No photos</div>
+      </div>
+      <div class="photo-bar">
+        <button type="button" id="photoPrev" aria-label="Previous photo">‹</button>
+        <div class="photo-label" id="photoLabel">Swipe photo</div>
+        <button type="button" id="photoNext" aria-label="Next photo">›</button>
+      </div>
+      <div class="hint" id="hint">Monday</div>
+    </div>
+  </main>
+
+<script>
+const DAYS = [
+  { key: "monday", en: "MONDAY", zh: "一" },
+  { key: "tuesday", en: "TUESDAY", zh: "二" },
+  { key: "wednesday", en: "WEDNESDAY", zh: "三" },
+  { key: "thursday", en: "THURSDAY", zh: "四" },
+  { key: "friday", en: "FRIDAY", zh: "五" },
+  { key: "saturday", en: "SATURDAY", zh: "六" },
+  { key: "sunday", en: "SUNDAY", zh: "日" },
+];
+const FORMATS = {
+  story: { w: 1080, h: 1920 },
+  feed: { w: 1080, h: 1350 },
+};
+const DEFAULT_COLOR = "#e10600";
+const LIB_KEY = "catchjj_story_lib_id";
+const COLOR_KEY = "catchjj_story_base_color";
+const COLOR_RECENT_KEY = "catchjj_story_base_colors";
+let baseColor = DEFAULT_COLOR;
+
+const canvas = document.getElementById("c");
+let ctx = null;
+try {
+  ctx = canvas.getContext("2d", { willReadFrequently: true });
+} catch (_) {}
+if (!ctx) ctx = canvas.getContext("2d");
+let photo = null;
+let photoId = null;
+let libraryPhotos = [];
+let photoCache = {};
+let dayKey = "monday";
+let formatKey = "story";
+let weekStart = "";
+let SCHEDULE = Object.fromEntries(DAYS.map(d => [d.key, []]));
+
+function appBaseUrl() {
+  const path = window.location.pathname.replace(/\/app\/catch-story-studio\.html.*$/i, "/");
+  return window.location.origin + path;
+}
+function apiUrl(file) {
+  return appBaseUrl().replace(/\/$/, "") + "/api/" + file;
+}
+function fetchApi(url, opts, ms) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms || 15000);
+  return fetch(url, Object.assign({ credentials: "same-origin", cache: "no-store" }, opts || {}, { signal: ctrl.signal }))
+    .finally(() => clearTimeout(t));
+}
+function resolveUrl(path) {
+  if (!path) return path;
+  if (/^https?:/i.test(path)) return path;
+  return appBaseUrl().replace(/\/$/, "") + "/" + String(path).replace(/^\//, "");
+}
+
+function loadFonts() {
+  const css = document.createElement("link");
+  css.rel = "stylesheet";
+  css.href = "https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;700&family=Noto+Sans+TC:wght@400;700&display=swap";
+  document.head.appendChild(css);
+  return Promise.race([
+    document.fonts.ready,
+    new Promise(resolve => setTimeout(resolve, 1200)),
+  ]);
+}
+
+function fs(n) {
+  return Math.max(10, Math.round(n * (canvas.height / 1920)));
+}
+
+function drawBWPhoto(img, biasX, biasY, contrast) {
+  const W = canvas.width, H = canvas.height;
+  const iw = img.width, ih = img.height;
+  const scale = Math.max(W / iw, H / ih) * 1.08;
+  const nw = iw * scale, nh = ih * scale;
+  const x = (W - nw) * (biasX / 100);
+  const y = (H - nh) * (biasY / 100);
+
+  const off = document.createElement("canvas");
+  off.width = W; off.height = H;
+  const o = off.getContext("2d");
+  o.drawImage(img, x, y, nw, nh);
+  const data = o.getImageData(0, 0, W, H);
+  const d = data.data;
+  const c = contrast / 100;
+  for (let i = 0; i < d.length; i += 4) {
+    let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    g = (g - 128) * c + 128;
+    g = Math.max(0, Math.min(255, g));
+    d[i] = d[i + 1] = d[i + 2] = g;
+  }
+  o.putImageData(data, 0, 0);
+  ctx.drawImage(off, 0, 0);
+
+  const fade = ctx.createLinearGradient(0, 0, W * 0.72, 0);
+  fade.addColorStop(0, "rgba(0,0,0,0.92)");
+  fade.addColorStop(0.42, "rgba(0,0,0,0.78)");
+  fade.addColorStop(0.7, "rgba(0,0,0,0.18)");
+  fade.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function verticalTextInBox(text, x, y, w, h, font, color) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.font = font;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const letters = text.split("");
+  const n = letters.length;
+  const pad = h * 0.08;
+  const inner = h - pad * 2;
+  const step = inner / n;
+  letters.forEach((ch, i) => {
+    ctx.fillText(ch, x + w / 2, y + pad + step * (i + 0.5));
+  });
+  ctx.restore();
+}
+
+function to24(t) {
+  if (/^\d{2}:\d{2}$/.test(t)) return t;
+  const m = String(t || "").match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i);
+  if (!m) return t;
+  let h = parseInt(m[1], 10);
+  const min = m[2];
+  const ap = (m[3] || "").toUpperCase();
+  if (ap === "AM") { if (h === 12) h = 0; }
+  else if (ap === "PM" && h !== 12) h += 12;
+  return String(h).padStart(2, "0") + ":" + min;
+}
+
+function setCanvasSize() {
+  const size = FORMATS[formatKey] || FORMATS.story;
+  canvas.width = size.w;
+  canvas.height = size.h;
+  const stage = document.getElementById("stage");
+  stage.classList.toggle("story", formatKey === "story");
+  stage.classList.toggle("feed", formatKey === "feed");
+}
+
+function render() {
+  const W = canvas.width, H = canvas.height;
+  const lang = document.getElementById("lang").value;
+  const biasX = +document.getElementById("biasX").value;
+  const biasY = +document.getElementById("biasY").value;
+  const contrast = +document.getElementById("contrast").value;
+  const day = DAYS.find(d => d.key === dayKey);
+  const classes = SCHEDULE[dayKey] || [];
+
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+
+  if (photo) {
+    drawBWPhoto(photo, biasX, biasY, contrast);
+  } else {
+    ctx.fillStyle = "#0a0a0a";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#1a1a1a";
+    ctx.fillRect(W * 0.45, 0, W * 0.55, H);
+  }
+
+  const barW = fs(92);
+  const barX = fs(36);
+  const barY = fs(36);
+  const barH = fs(430);
+  ctx.fillStyle = baseColor;
+  ctx.fillRect(barX, barY, barW, barH);
+  verticalTextInBox("CATCH", barX, barY, barW, barH, `800 ${fs(62)}px Anton, Arial Black, sans-serif`, "#111");
+
+  ctx.font = `700 ${fs(52)}px Oswald, Arial Black, sans-serif`;
+  const dayW = Math.max(ctx.measureText(day.en).width, fs(220));
+  const boxW = dayW + fs(56);
+  const boxH = fs(118);
+  const boxX = W - boxW - fs(28);
+  const boxY = fs(28);
+  ctx.fillStyle = "rgba(0,0,0,0.82)";
+  ctx.fillRect(boxX, boxY, boxW, boxH);
+  ctx.fillStyle = baseColor;
+  ctx.fillRect(boxX, boxY, fs(8), boxH);
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(day.en, boxX + fs(28), boxY + fs(58));
+  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  ctx.font = `700 ${fs(26)}px 'Noto Sans TC', Oswald, sans-serif`;
+  ctx.fillText(day.zh, boxX + fs(28), boxY + fs(94));
+
+  ctx.save();
+  ctx.translate(W - fs(42), H - fs(80));
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = "#fff";
+  ctx.font = `700 ${fs(20)}px Oswald, Arial, sans-serif`;
+  ctx.fillText("CATCH JIU JITSU", 0, 0);
+  ctx.restore();
+
+  const n = classes.length;
+  const rowH = n <= 3 ? fs(220) : n <= 4 ? fs(175) : n <= 5 ? fs(145) : fs(118);
+  let y = n >= 6 ? fs(520) : fs(560);
+  if (n === 1) y = fs(720);
+  if (n === 0) {
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.font = `700 ${fs(36)}px Oswald, Arial, sans-serif`;
+    ctx.fillText("NO CLASSES", fs(48), fs(720));
+  }
+
+  classes.forEach((c) => {
+    const clock = to24(c.time);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    ctx.fillStyle = "rgba(255,255,255,0.38)";
+    ctx.font = n >= 6 ? `700 ${fs(32)}px Oswald, Arial, sans-serif` : `700 ${fs(40)}px Oswald, Arial, sans-serif`;
+    ctx.fillText(clock, fs(48), y);
+
+    ctx.fillStyle = "#fff";
+    const titleSize = n >= 6 ? fs(34) : c.title.length > 18 ? fs(44) : fs(56);
+    ctx.font = `700 ${titleSize}px Oswald, Arial Black, sans-serif`;
+    ctx.fillText(c.title, fs(200), y);
+
+    ctx.fillStyle = "rgba(220,220,220,0.88)";
+    ctx.font = n >= 6
+      ? `${fs(16)}px 'Noto Sans TC', Oswald, sans-serif`
+      : `${fs(20)}px 'Noto Sans TC', Oswald, sans-serif`;
+    const sub = lang === "en" ? c.line : `${c.zh}    ${c.line}`;
+    ctx.fillText(sub, fs(200), y + (n >= 6 ? fs(28) : fs(36)));
+    y += rowH;
+  });
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#fff";
+  ctx.font = `700 ${fs(22)}px Oswald, Arial, sans-serif`;
+  ctx.fillText("CATCHJJ.COM", W / 2, H - fs(64));
+
+  const photoN = libraryPhotos.length;
+  const photoI = libraryPhotos.findIndex(p => String(p.id) === String(photoId));
+  const photoNum = photoI >= 0 ? photoI + 1 : (photoN ? 1 : 0);
+  const photoHint = photoN ? `${photoNum} / ${photoN}` : "No photos";
+  const countEl = document.getElementById("photoCount");
+  const labelEl = document.getElementById("photoLabel");
+  if (countEl) countEl.textContent = photoHint;
+  if (labelEl) labelEl.textContent = photoN ? `Photo ${photoNum} of ${photoN}` : "Upload photos";
+  document.getElementById("hint").textContent = `${day.en} · ${photoHint} · swipe to change photo`;
+  refreshCaption();
+}
+
+function captionFor(key) {
+  const day = DAYS.find(d => d.key === key);
+  const classes = SCHEDULE[key] || [];
+  const lang = document.getElementById("lang").value;
+  const lines = [`CATCH JIU JITSU · ${day.en}`];
+  if (lang !== "en") lines[0] += `  週${day.zh}`;
+  lines.push("");
+  classes.forEach(c => {
+    lines.push(`${to24(c.time)}  ${c.title}`);
+    if (lang !== "en" && c.zh) lines.push(`         ${c.zh}`);
+  });
+  if (!classes.length) lines.push("No classes");
+  lines.push("");
+  lines.push("Book · CATCHJJ.COM");
+  return lines.join("\n");
+}
+
+function refreshCaption() {
+  if (!document.getElementById("captionOn").checked) return;
+  const el = document.getElementById("caption");
+  if (document.activeElement === el) return;
+  el.value = captionFor(dayKey);
+}
+
+function normalizeHex(value) {
+  let s = String(value || "").trim();
+  if (!s.startsWith("#")) s = "#" + s;
+  if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+    s = "#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+  }
+  if (!/^#[0-9a-fA-F]{6}$/.test(s)) return null;
+  return s.toLowerCase();
+}
+
+function recentColors() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(COLOR_RECENT_KEY) || "[]");
+    if (!Array.isArray(raw)) return [DEFAULT_COLOR];
+    const list = raw.map(normalizeHex).filter(Boolean);
+    return list.length ? [...new Set(list)].slice(0, 8) : [DEFAULT_COLOR];
+  } catch (_) {
+    return [DEFAULT_COLOR];
+  }
+}
+
+function rememberColor(hex) {
+  const next = [hex, ...recentColors().filter(c => c !== hex)].slice(0, 8);
+  localStorage.setItem(COLOR_RECENT_KEY, JSON.stringify(next));
+}
+
+function renderRecentColors() {
+  const wrap = document.getElementById("colorRecent");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  recentColors().forEach(hex => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.style.background = hex;
+    b.className = hex === baseColor ? "on" : "";
+    b.title = hex;
+    b.setAttribute("aria-label", hex);
+    b.addEventListener("click", () => setBaseColor(hex, true));
+    wrap.appendChild(b);
+  });
+}
+
+function setBaseColor(value, remember) {
+  const hex = normalizeHex(value) || DEFAULT_COLOR;
+  baseColor = hex;
+  document.documentElement.style.setProperty("--red", hex);
+  const picker = document.getElementById("baseColor");
+  const text = document.getElementById("baseColorHex");
+  if (picker) picker.value = hex;
+  if (text && document.activeElement !== text) text.value = hex;
+  try { localStorage.setItem(COLOR_KEY, hex); } catch (_) {}
+  if (remember) {
+    try { rememberColor(hex); } catch (_) {}
+  }
+  renderRecentColors();
+  if (canvas && ctx) render();
+}
+
+function setDay(key) {
+  dayKey = key;
+  document.querySelectorAll(".days button").forEach(b => b.classList.toggle("on", b.dataset.key === key));
+  render();
+}
+
+function highlightPhotoThumb(id) {
+  document.querySelectorAll(".lib-item").forEach(n => {
+    n.classList.toggle("on", n.querySelector(".del")?.dataset.id === String(id));
+  });
+}
+
+function currentPhotoIndex() {
+  const i = libraryPhotos.findIndex(p => String(p.id) === String(photoId));
+  return i < 0 ? 0 : i;
+}
+
+async function selectPhoto(entry) {
+  if (!entry) {
+    photo = null;
+    photoId = null;
+    localStorage.removeItem(LIB_KEY);
+    render();
+    return;
+  }
+  highlightPhotoThumb(entry.id);
+  await loadImageUrl(entry.url, entry.id);
+}
+
+async function shiftPhoto(dir) {
+  const list = libraryPhotos.length ? libraryPhotos : [...document.querySelectorAll(".lib-item")].map(el => {
+    const img = el.querySelector("img");
+    const del = el.querySelector(".del");
+    return img && del ? { id: Number(del.dataset.id), url: img.src } : null;
+  }).filter(Boolean);
+  libraryPhotos = list;
+  if (!list.length) {
+    document.getElementById("saveStatus").textContent = "Upload photos first, then swipe or tap ‹ ›.";
+    return;
+  }
+  const next = (currentPhotoIndex() + dir + list.length) % list.length;
+  await selectPhoto(list[next]);
+}
+
+function bindGraphicSwipe() {
+  const wrap = document.getElementById("graphicWrap") || document.getElementById("stage");
+  let x0 = 0;
+  let y0 = 0;
+  let active = false;
+  let fired = false;
+
+  function start(x, y) {
+    active = true;
+    fired = false;
+    x0 = x;
+    y0 = y;
+  }
+  function move(x, y, ev) {
+    if (!active || fired) return;
+    const dx = x - x0;
+    const dy = y - y0;
+    if (Math.abs(dx) < 22) return;
+    if (Math.abs(dy) > Math.abs(dx)) return;
+    if (ev && ev.cancelable) ev.preventDefault();
+    fired = true;
+    active = false;
+    shiftPhoto(dx < 0 ? 1 : -1);
+  }
+  function stop() {
+    active = false;
+  }
+
+  wrap.addEventListener("touchstart", e => {
+    if (e.target.closest && e.target.closest("#photoPrev, #photoNext")) return;
+    const t = e.changedTouches[0];
+    if (t) start(t.clientX, t.clientY);
+  }, { passive: true });
+  wrap.addEventListener("touchmove", e => {
+    const t = e.changedTouches[0];
+    if (t) move(t.clientX, t.clientY, e);
+  }, { passive: false });
+  wrap.addEventListener("touchend", stop);
+  wrap.addEventListener("touchcancel", stop);
+  wrap.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch") return;
+    if (e.target.closest && e.target.closest("#photoPrev, #photoNext")) return;
+    start(e.clientX, e.clientY);
+  });
+  wrap.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch") return;
+    move(e.clientX, e.clientY, e);
+  });
+  wrap.addEventListener("pointerup", stop);
+  wrap.addEventListener("pointercancel", stop);
+
+  document.getElementById("photoPrev").addEventListener("click", e => {
+    e.preventDefault();
+    e.stopPropagation();
+    shiftPhoto(-1);
+  });
+  document.getElementById("photoNext").addEventListener("click", e => {
+    e.preventDefault();
+    e.stopPropagation();
+    shiftPhoto(1);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === "ArrowLeft") shiftPhoto(-1);
+    if (e.key === "ArrowRight") shiftPhoto(1);
+  });
+}
+
+function setFormat(key) {
+  formatKey = key === "feed" ? "feed" : "story";
+  document.querySelectorAll("#formats button").forEach(b => b.classList.toggle("on", b.dataset.format === formatKey));
+  setCanvasSize();
+  render();
+}
+
+function buildDays() {
+  const wrap = document.getElementById("days");
+  wrap.innerHTML = "";
+  DAYS.forEach(d => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = d.en.slice(0, 3);
+    b.dataset.key = d.key;
+    b.onclick = () => setDay(d.key);
+    wrap.appendChild(b);
+  });
+}
+
+function fileName(key) {
+  const stamp = weekStart || new Date().toISOString().slice(0, 10);
+  return `catchjj-${key}-${formatKey}-${stamp}.png`;
+}
+
+function canvasBlob() {
+  return new Promise(resolve => canvas.toBlob(blob => resolve(blob), "image/png"));
+}
+
+function downloadBlob(blob, name) {
+  const a = document.createElement("a");
+  a.download = name;
+  a.href = URL.createObjectURL(blob);
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+async function pngForDay(key, img) {
+  const prevDay = dayKey;
+  const prevPhoto = photo;
+  dayKey = key;
+  if (img) photo = img;
+  render();
+  const blob = await canvasBlob();
+  dayKey = prevDay;
+  photo = prevPhoto;
+  return blob;
+}
+
+function photoForDayIndex(i) {
+  if (!libraryPhotos.length) return null;
+  return libraryPhotos[i % libraryPhotos.length];
+}
+
+function cachedImage(url) {
+  if (photoCache[url] && photoCache[url].complete) return Promise.resolve(photoCache[url]);
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => { photoCache[url] = img; resolve(img); };
+    img.onerror = () => reject(new Error("Could not load photo"));
+    img.src = url;
+    photoCache[url] = img;
+  });
+}
+
+function setBusy(on, msg) {
+  ["saveDay", "saveWeek", "shareBtn", "reload"].forEach(id => {
+    document.getElementById(id).disabled = on;
+  });
+  document.getElementById("saveStatus").textContent = msg || "";
+}
+
+async function saveDay() {
+  setBusy(true, "Saving…");
+  try {
+    render();
+    const blob = await canvasBlob();
+    downloadBlob(blob, fileName(dayKey));
+    if (document.getElementById("captionOn").checked) {
+      const cap = document.getElementById("caption").value || captionFor(dayKey);
+      downloadBlob(new Blob([cap], { type: "text/plain" }), fileName(dayKey).replace(".png", "-caption.txt"));
+    }
+    await consumeUsedPhotos(photoId ? [photoId] : []);
+    setBusy(false, "Day saved. Photo removed from folder.");
+  } catch (e) {
+    setBusy(false, e.message || "Could not save");
+  }
+}
+
+function loadJSZip() {
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+    s.onload = () => resolve(window.JSZip);
+    s.onerror = () => reject(new Error("Could not load zip library"));
+    document.head.appendChild(s);
+  });
+}
+
+async function saveWeek() {
+  setBusy(true, "Building week…");
+  const prev = dayKey;
+  const usedIds = [];
+  try {
+    const JSZip = await loadJSZip();
+    const zip = new JSZip();
+    const capOn = document.getElementById("captionOn").checked;
+    const captions = [];
+    for (let i = 0; i < DAYS.length; i++) {
+      const d = DAYS[i];
+      const slot = photoForDayIndex(i);
+      setBusy(true, `Rendering ${d.en}…`);
+      let img = photo;
+      if (slot) {
+        img = await cachedImage(slot.url);
+        usedIds.push(slot.id);
+      }
+      const blob = await pngForDay(d.key, img);
+      zip.file(fileName(d.key), blob);
+      if (capOn) captions.push(captionFor(d.key) + "\n");
+    }
+    if (capOn) zip.file(`catchjj-week-${formatKey}-captions.txt`, captions.join("\n---\n\n"));
+    const out = await zip.generateAsync({ type: "blob" });
+    const stamp = weekStart || new Date().toISOString().slice(0, 10);
+    downloadBlob(out, `catchjj-week-${formatKey}-${stamp}.zip`);
+    dayKey = prev;
+    render();
+    await consumeUsedPhotos(usedIds);
+    const n = new Set(usedIds).size;
+    setBusy(false, n ? `Week saved with ${n} photo${n === 1 ? "" : "s"}. Removed from folder.` : "Week saved.");
+  } catch (e) {
+    dayKey = prev;
+    render();
+    setBusy(false, e.message || "Could not save week");
+  }
+}
+
+async function shareCurrent() {
+  if (!navigator.share || !navigator.canShare) return;
+  render();
+  const blob = await canvasBlob();
+  const file = new File([blob], fileName(dayKey), { type: "image/png" });
+  const data = { files: [file], title: "Catch JJ " + dayKey };
+  if (document.getElementById("captionOn").checked) {
+    data.text = document.getElementById("caption").value || captionFor(dayKey);
+  }
+  if (!navigator.canShare(data)) return;
+  await navigator.share(data);
+  await consumeUsedPhotos(photoId ? [photoId] : []);
+  document.getElementById("saveStatus").textContent = "Shared. Photo removed from folder.";
+}
+
+async function consumeUsedPhotos(ids) {
+  const unique = [...new Set((ids || []).filter(Boolean).map(Number))].filter(n => n > 0);
+  if (!unique.length) return;
+  photo = null;
+  photoId = null;
+  localStorage.removeItem(LIB_KEY);
+  try {
+    const res = await fetchApi(apiUrl("story-studio-library.php"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "consume", ids: unique }),
+    });
+    const data = await res.json();
+    const next = (data.photos || [])[0];
+    await loadLibrary(next ? next.id : null);
+  } catch (_) {
+    render();
+    await loadLibrary();
+  }
+}
+
+function useImage(img, id) {
+  photo = img;
+  photoId = id || null;
+  if (photoId) localStorage.setItem(LIB_KEY, String(photoId));
+  else localStorage.removeItem(LIB_KEY);
+  render();
+}
+
+function loadImageUrl(url, id) {
+  return cachedImage(url).then(img => {
+    useImage(img, id);
+    return img;
+  });
+}
+
+async function loadLibrary(preferId) {
+  const wrap = document.getElementById("library");
+  const status = document.getElementById("libStatus");
+  try {
+    const res = await fetchApi(apiUrl("story-studio-library.php"));
+    const data = await res.json();
+    if (!data.success) throw new Error(data.message || "Could not load photos");
+    const photos = data.photos || [];
+    libraryPhotos = photos;
+    wrap.innerHTML = "";
+    if (!photos.length) {
+      wrap.innerHTML = '<div class="lib-empty">No photos yet. Upload below.</div>';
+    }
+    photos.forEach(p => {
+      const el = document.createElement("div");
+      el.className = "lib-item" + (String(photoId) === String(p.id) ? " on" : "");
+      el.innerHTML = `<img alt="" src="${p.url}" /><button type="button" class="del" data-id="${p.id}" aria-label="Delete">×</button>`;
+      el.addEventListener("click", async (e) => {
+        if (e.target.closest(".del")) return;
+        wrap.querySelectorAll(".lib-item").forEach(n => n.classList.remove("on"));
+        el.classList.add("on");
+        await loadImageUrl(p.url, p.id);
+      });
+      el.querySelector(".del").addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (!confirm("Delete this photo from the folder?")) return;
+        await fetchApi(apiUrl("story-studio-library.php"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "delete", id: p.id }),
+        });
+        if (String(photoId) === String(p.id)) {
+          photo = null;
+          photoId = null;
+          localStorage.removeItem(LIB_KEY);
+          render();
+        }
+        loadLibrary();
+      });
+      wrap.appendChild(el);
+    });
+    status.textContent = photos.length
+      ? `${photos.length} in folder · swipe the graphic to change photo · Save week uses 1 per day`
+      : "Upload photos, then swipe the graphic to change them.";
+
+    const wantId = preferId || photoId || localStorage.getItem(LIB_KEY);
+    const match = photos.find(p => String(p.id) === String(wantId)) || (!photo ? photos[0] : null);
+    if (match && String(photoId) !== String(match.id)) {
+      wrap.querySelectorAll(".lib-item").forEach(n => n.classList.toggle("on", n.querySelector(".del")?.dataset.id === String(match.id)));
+      await loadImageUrl(match.url, match.id);
+    } else if (!photos.length) {
+      photo = null;
+      photoId = null;
+      localStorage.removeItem(LIB_KEY);
+      render();
+    }
+  } catch (e) {
+    libraryPhotos = [];
+    wrap.innerHTML = `<div class="lib-empty">${e.message || "Could not load photos"}</div>`;
+  }
+}
+
+async function imageFileToJpeg(file) {
+  let source = null;
+  try {
+    source = await createImageBitmap(file);
+  } catch (_) {
+    source = await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("This photo could not be read. Try a JPG screenshot."));
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  const max = 1920;
+  let w = source.width;
+  let h = source.height;
+  if (Math.max(w, h) > max) {
+    const s = max / Math.max(w, h);
+    w = Math.round(w * s);
+    h = Math.round(h * s);
+  }
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  c.getContext("2d").drawImage(source, 0, 0, w, h);
+  if (source.close) source.close();
+  const blob = await new Promise(resolve => c.toBlob(resolve, "image/jpeg", 0.85));
+  if (!blob) throw new Error("Could not convert photo");
+  const base = String(file.name || "photo").replace(/\.[^.]+$/, "") || "photo";
+  try {
+    return new File([blob], base + ".jpg", { type: "image/jpeg" });
+  } catch (_) {
+    blob._uploadName = base + ".jpg";
+    return blob;
+  }
+}
+
+async function uploadPhotos(fileList) {
+  const picked = Array.from(fileList || []).filter(Boolean);
+  const status = document.getElementById("libStatus");
+  if (!picked.length) {
+    status.textContent = "No photos selected.";
+    return;
+  }
+  status.textContent = picked.length === 1 ? "Preparing photo…" : `Preparing ${picked.length} photos…`;
+  let uploaded = [];
+  try {
+    const jpegs = [];
+    for (let i = 0; i < picked.length; i++) {
+      status.textContent = `Preparing ${i + 1}/${picked.length}…`;
+      jpegs.push(await imageFileToJpeg(picked[i]));
+    }
+    const previewUrl = URL.createObjectURL(jpegs[0]);
+    const preview = new Image();
+    preview.onload = () => useImage(preview, photoId);
+    preview.src = previewUrl;
+
+    for (let i = 0; i < jpegs.length; i++) {
+      status.textContent = `Uploading ${i + 1}/${jpegs.length}…`;
+      const body = new FormData();
+      body.append("action", "upload");
+      body.append("photo", jpegs[i], jpegs[i].name || jpegs[i]._uploadName || "photo.jpg");
+      const res = await fetchApi(apiUrl("story-studio-library.php"), {
+        method: "POST",
+        body,
+      }, 60000);
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        throw new Error(res.ok ? "Server did not return JSON" : "Upload blocked (HTTP " + res.status + ")");
+      }
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Upload failed");
+      }
+      const batch = data.photos || (data.photo ? [data.photo] : []);
+      uploaded = uploaded.concat(batch);
+    }
+    const first = uploaded[0];
+    if (first) {
+      photoId = first.id;
+      localStorage.setItem(LIB_KEY, String(photoId));
+    }
+    status.textContent = uploaded.length > 1
+      ? `${uploaded.length} photos uploaded.`
+      : "Photo uploaded.";
+    await loadLibrary(first ? first.id : null);
+  } catch (e) {
+    status.textContent = e.message || "Upload failed.";
+    if (uploaded.length) await loadLibrary(uploaded[0].id);
+  }
+}
+
+async function loadSchedule() {
+  const res = await fetchApi(apiUrl("story-studio-schedule.php"));
+  const data = await res.json();
+  if (!res.ok || !data.success) throw new Error(data.message || "Could not load timetable");
+  SCHEDULE = data.schedule || SCHEDULE;
+  weekStart = data.week_start || "";
+  document.getElementById("weekLabel").textContent =
+    (data.week_label || "Website schedule") + " · 1080 posters";
+  setDay(data.default_day || "monday");
+}
+
+async function ensureAdmin() {
+  try {
+    const res = await fetchApi(apiUrl("admin-auth.php"));
+    const data = await res.json();
+    if (data.success && data.authenticated && data.user?.role === "admin") return true;
+    if (data && data.authenticated === false) {
+      document.body.innerHTML = `<div class="gate">Admin only.<br><br>Open Story Studio from the staff app.</div>`;
+      return false;
+    }
+  } catch (_) {}
+  return true;
+}
+
+try {
+  document.getElementById("photo").addEventListener("change", e => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length) uploadPhotos(files);
+  });
+  ["biasX", "biasY", "contrast", "lang"].forEach(id => {
+    document.getElementById(id).addEventListener("input", render);
+  });
+  document.getElementById("captionOn").addEventListener("change", () => {
+    document.getElementById("captionWrap").hidden = !document.getElementById("captionOn").checked;
+    refreshCaption();
+  });
+  document.getElementById("copyCap").onclick = async () => {
+    const text = document.getElementById("caption").value || captionFor(dayKey);
+    await navigator.clipboard.writeText(text);
+    document.getElementById("saveStatus").textContent = "Caption copied.";
+  };
+  document.getElementById("formats").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-format]");
+    if (btn) setFormat(btn.dataset.format);
+  });
+  document.getElementById("baseColor").addEventListener("input", e => setBaseColor(e.target.value, false));
+  document.getElementById("baseColor").addEventListener("change", e => setBaseColor(e.target.value, true));
+  document.getElementById("baseColorHex").addEventListener("change", e => setBaseColor(e.target.value, true));
+  document.getElementById("baseColorHex").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      setBaseColor(e.target.value, true);
+    }
+  });
+  document.getElementById("days").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-key]");
+    if (btn) setDay(btn.dataset.key);
+  });
+  document.getElementById("reload").onclick = render;
+  document.getElementById("saveDay").onclick = saveDay;
+  document.getElementById("saveWeek").onclick = saveWeek;
+  document.getElementById("shareBtn").onclick = () => shareCurrent().catch(() => {});
+} catch (e) {
+  console.error(e);
+}
+
+try {
+  const probe = new File([new Blob(['x'], { type: 'image/png' })], 'x.png', { type: 'image/png' });
+  if (navigator.share && navigator.canShare && navigator.canShare({ files: [probe] })) {
+    document.getElementById("shareBtn").hidden = false;
+  }
+} catch (_) {}
+
+try { buildDays(); } catch (e) { console.error(e); }
+try { bindGraphicSwipe(); } catch (e) { console.error(e); }
+(async function init() {
+  try {
+    setCanvasSize();
+    try {
+      setBaseColor(localStorage.getItem(COLOR_KEY) || DEFAULT_COLOR, false);
+      if (!localStorage.getItem(COLOR_RECENT_KEY)) rememberColor(baseColor);
+      else renderRecentColors();
+    } catch (_) {
+      setBaseColor(DEFAULT_COLOR, false);
+    }
+    setDay("monday");
+    if (!(await ensureAdmin())) return;
+    loadFonts().then(() => render());
+    try {
+      await loadSchedule();
+    } catch (e) {
+      const msg = (e && e.name === "AbortError")
+        ? "Timetable timed out — pull to retry"
+        : (e.message || "Could not load timetable");
+      document.getElementById("weekLabel").textContent = msg;
+      setDay("monday");
+    }
+    try {
+      await loadLibrary();
+    } catch (_) {}
+  } catch (e) {
+    const el = document.getElementById("weekLabel");
+    if (el) el.textContent = e.message || "Studio failed to start";
+  }
+})();
+</script>
+</body>
+</html>

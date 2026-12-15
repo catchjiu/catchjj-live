@@ -1,0 +1,209 @@
+# =========================================================================
+# Catch Jiu Jitsu - Server Configuration
+# =========================================================================
+
+# Default document: keep the marketing site on index.php (catchjj.com) even if index.html exists.
+DirectoryIndex index.php index.html
+
+# Enable URL rewriting
+RewriteEngine On
+
+# Set the base path for all rewrite rules
+RewriteBase /
+
+# =========================================================================
+# URL REWRITING & REDIRECTION
+# =========================================================================
+
+# =========================================================================
+# CLEAN URLS - Specific Rules (Processed First)
+# =========================================================================
+
+# Individual blog post - /blog/post-slug
+RewriteRule ^blog/([a-zA-Z0-9\-]+)/?$ blog_post.php?slug=$1 [L,QSA]
+
+# Blog with filters - /blog/category/category-name
+RewriteRule ^blog/category/([a-zA-Z0-9\-]+)/?$ blog.php?category=$1 [L,QSA]
+
+# Blog search - /blog/search/query
+RewriteRule ^blog/search/([^/]+)/?$ blog.php?search=$1 [L,QSA]
+
+# Blog listing page
+RewriteRule ^blog/?$ blog.php [L,QSA]
+
+# Public member login — force root login.php (serves login.html).
+# Without this, some servers treat /login as a directory or fall through to DirectoryIndex
+# and you get the marketing homepage (index.php) + its index.php?api= fetches instead of the form.
+RewriteRule ^login/?$ login.php [L,QSA]
+
+# 1-to-1 pack booking system
+RewriteRule ^1to1/?$ 1to1/index.php [L,QSA]
+RewriteRule ^1to1/enter/?$ 1to1/enter.php [L,QSA]
+RewriteRule ^1to1/dashboard/?$ 1to1/dashboard.php [L,QSA]
+RewriteRule ^1to1/class/?$ 1to1/class.php [L,QSA]
+RewriteRule ^1to1/admin/?$ 1to1/admin/index.php [L,QSA]
+RewriteRule ^1to1/api/?$ 1to1/api.php [L,QSA]
+
+# Public FAQ — optional friendly URLs map to language-specific PHP pages
+RewriteRule ^faq/en/?$ faq-en.php [L,QSA]
+RewriteRule ^faq/zh/?$ faq-zh.php [L,QSA]
+
+# Referral popup preview — serve UTF-8 PHP (static .html lacks charset on some hosts)
+RewriteRule ^referral-popup\.html$ referral-popup.php [R=301,L,QSA]
+
+# Sitemap
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# Admin dashboard
+RewriteRule ^admin/?$ admin/admin_dashboard.php [L,QSA]
+
+# Admin "view as" member — must be explicit: the generic /admin/(name) rule uses R=302 and
+# nginx configs often omit this path, which can 404 and fall back to the site homepage.
+RewriteRule ^admin/view_as/?$ admin/view_as.php [L,QSA]
+
+# Admin blog management
+RewriteRule ^admin/blog/?$ admin/manage_blog.php [L,QSA]
+
+# Admin create blog post
+RewriteRule ^admin/blog/create/?$ admin/create_blog_post.php [L,QSA]
+
+# Admin edit blog post - /admin/blog/edit/post-id
+RewriteRule ^admin/blog/edit/([0-9]+)/?$ admin/edit_blog_post.php?id=$1 [L,QSA]
+
+# Handle app directories (React apps, etc.) - must be before general rules
+# Allow app directories to be served directly without PHP processing
+# Common typo: folder is class-schedule (not class-schdule)
+RewriteRule ^app/class-schdule/?$ app/class-schedule/ [R=301,L,NC]
+# Old folder name (class-schedule2 → class-schedule)
+RewriteRule ^app/class-schedule2/?(.*)$ app/class-schedule/$1 [R=301,L,NC]
+
+# Match /app/ at domain root or after one path segment (e.g. MAMP: /catchjj/app/…)
+RewriteCond %{REQUEST_URI} ^(/[^/]+)?/app/ [NC]
+RewriteRule ^ - [L]
+
+# =========================================================================
+# ADMIN CLEAN URL FIX
+# nginx can't reverse clean URLs in subdirectories, so redirect any cached
+# clean URL (e.g. admin/manage_members) back to its .php file (302 = not cached)
+# =========================================================================
+RewriteRule ^admin/([^./]+)/?$ /admin/$1.php [R=302,L,QSA]
+
+# =========================================================================
+# CLEAN URLS - General Rules
+# =========================================================================
+
+# Homepage inline JSON API — keep index.php?api=... as-is (no 301 to /index?...).
+# Avoids an extra redirect hop and odd browser/CDN caching when the marketing page
+# fetch()es index.php?api=get_plans / get_classes.
+RewriteCond %{QUERY_STRING} (^|&)api= [NC]
+RewriteCond %{REQUEST_URI} index\.php [NC]
+RewriteRule .* - [L]
+
+# Redirect .php requests to clean URLs (SEO friendly)
+# Exclude app, admin, and api — class-schedule + other clients call /api/*.php; redirecting breaks
+# fetch() (301 to http:// causes mixed-content blocking on https pages).
+RewriteCond %{REQUEST_METHOD} !POST
+RewriteCond %{REQUEST_URI} !^(/[^/]+)?/app/ [NC]
+RewriteCond %{REQUEST_URI} !^(/[^/]+)?/admin/ [NC]
+RewriteCond %{REQUEST_URI} !^(/[^/]+)?/api/ [NC]
+RewriteCond %{REQUEST_URI} !^(/[^/]+)?/1to1/ [NC]
+# Do not 301 /login.php → /login (clean URL). Some stacks serve an empty/wrong response for /login; login.php is the canonical member login.
+RewriteCond %{REQUEST_URI} !^(.*/)?login\.php$ [NC]
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.php[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# Internal rewrite: clean URLs to .php files
+# Exclude app, admin, and api (api/*.php is canonical; optional clean URLs could be added later)
+RewriteCond %{REQUEST_URI} !^(/[^/]+)?/app/ [NC]
+RewriteCond %{REQUEST_URI} !^(/[^/]+)?/admin/ [NC]
+RewriteCond %{REQUEST_URI} !^(/[^/]+)?/api/ [NC]
+RewriteCond %{REQUEST_URI} !^(/[^/]+)?/1to1/ [NC]
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^(.*)$ $1.php [L,QSA]
+
+
+# =========================================================================
+# SECURITY & PERFORMANCE
+# =========================================================================
+
+# Test if mod_rewrite is working (remove in production)
+RewriteRule ^test-rewrite/?$ test-rewrite.php [L,QSA]
+
+# Block access to sensitive files and directories (but allow admin access)
+RewriteRule ^(includes|config|backup)/ - [F,L]
+
+# Block access to backup files
+RewriteRule \.(bak|backup|old|tmp)$ - [F,L]
+
+# HTTPS is enforced by 20i at the edge — no redirect needed here.
+# www → non-www only:
+RewriteCond %{HTTP_HOST} ^www\.catchjj\.com$ [NC]
+RewriteRule ^(.*)$ https://catchjj.com/$1 [R=301,L]
+
+# =========================================================================
+# PHP CONFIGURATION
+# =========================================================================
+
+# Ensure UTF-8 for static HTML (Chinese copy on referral popup, etc.)
+AddDefaultCharset UTF-8
+
+# Do NOT run .html through PHP globally — it breaks static SPAs under /app/ on PHP-FPM (wrong MIME /
+# download prompts) and you have no <?php in .html files. Use .php for server-side pages (e.g.
+# index.php for the homepage at catchjj.com).
+
+# PHP limits are configured in .user.ini (PHP-FPM reads it automatically).
+# Never use php_value/php_flag here — this server runs PHP-FPM, not mod_php.
+
+# Security headers
+Header always set X-Content-Type-Options nosniff
+# SAMEORIGIN so staff apps can embed /app/class-schedule in an iframe (DENY breaks Schedule tab).
+Header always set X-Frame-Options SAMEORIGIN
+Header always set X-XSS-Protection "1; mode=block"
+
+# Enable compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+</IfModule>
+
+# Cache static files
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/pdf "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType application/x-javascript "access plus 1 month"
+    ExpiresByType application/x-shockwave-flash "access plus 1 month"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresDefault "access plus 2 days"
+</IfModule>
+
+# Prevent access to sensitive files
+<Files "*.sql">
+    Order allow,deny
+    Deny from all
+</Files>
+
+<Files "*.log">
+    Order allow,deny
+    Deny from all
+</Files>
+
+<Files ".htaccess">
+    Order allow,deny
+    Deny from all
+</Files>

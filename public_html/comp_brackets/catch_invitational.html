@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catch Invitational - Live Tournament Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .tournament-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #4a5568;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filters {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 10px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .current-match {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(255, 215, 0, 0.3);
+            text-align: center;
+        }
+
+        .current-match h2 {
+            color: #744210;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .match-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .match-detail {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .match-detail h3 {
+            color: #744210;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .match-detail p {
+            color: #2d3748;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .competitors {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .competitor {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+            min-width: 200px;
+            transition: all 0.3s ease;
+        }
+
+        .competitor.winner {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .competitor h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .competitor.winner h3 {
+            color: white;
+        }
+
+        .vs {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #744210;
+        }
+
+        .matches-list {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .matches-list h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .match-item {
+            display: grid;
+            grid-template-columns: 60px 80px 1fr 200px 200px 120px 100px;
+            gap: 15px;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .match-item:hover {
+            background: #f7fafc;
+        }
+
+        .match-item.current {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border-radius: 8px;
+            margin: 5px 0;
+        }
+
+        .match-item.completed {
+            background: #f0fff4;
+        }
+
+        .match-number {
+            font-weight: 700;
+            color: #667eea;
+            text-align: center;
+        }
+
+        .match-time {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .match-division {
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .match-competitors {
+            color: #4a5568;
+        }
+
+        .match-duration {
+            color: #718096;
+            text-align: center;
+        }
+
+        .match-status {
+            text-align: center;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .status-in-progress {
+            background: #fef5e7;
+            color: #d69e2e;
+        }
+
+        .status-completed {
+            background: #f0fff4;
+            color: #38a169;
+        }
+
+        .status-cancelled {
+            background: #fed7d7;
+            color: #e53e3e;
+        }
+
+        .round-indicator {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .round-indicator.not-needed {
+            background: linear-gradient(135deg, #a0aec0, #718096);
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #4a5568;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .no-matches {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+
+        .no-matches i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #cbd5e0;
+        }
+
+        @media (max-width: 768px) {
+            .match-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .competitors {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .vs {
+                transform: rotate(90deg);
+            }
+
+            .filter-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-trophy"></i> Catch Invitational</h1>
+            <p>Live Tournament Results & Match Updates</p>
+        </div>
+
+        <div class="tournament-stats" id="tournamentStats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalMatches">-</div>
+                <div class="stat-label">Total Matches</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedMatches">-</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="inProgressMatches">-</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingMatches">-</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="divisionFilter">Filter by Division</label>
+                    <select id="divisionFilter">
+                        <option value="">All Divisions</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="statusFilter">Filter by Status</label>
+                    <select id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="searchMatch">Search Match</label>
+                    <input type="number" id="searchMatch" placeholder="Match number">
+                </div>
+            </div>
+        </div>
+
+        <div id="currentMatchSection" class="current-match" style="display: none;">
+            <h2>Current Match</h2>
+            <div class="match-info" id="currentMatchInfo">
+                <!-- Current match info will be populated here -->
+            </div>
+            <div class="competitors" id="currentCompetitors">
+                <!-- Current competitors will be populated here -->
+            </div>
+        </div>
+
+        <div class="matches-list">
+            <h2>All Matches</h2>
+            <div id="matchesList">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading matches...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMatch = null;
+        let allMatches = [];
+
+        // Load matches on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadMatches();
+            loadDivisions();
+            
+            // Auto-refresh every 30 seconds
+            setInterval(loadMatches, 30000);
+        });
+
+        // Load all matches
+        async function loadMatches() {
+            try {
+                const response = await fetch('get_matches.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    allMatches = data.matches;
+                    displayMatches(data.matches);
+                    updateTournamentStats(data.matches);
+                    updateCurrentMatch();
+                } else {
+                    console.error('Error loading matches:', data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // Load divisions for filter
+        async function loadDivisions() {
+            try {
+                const response = await fetch('get_divisions.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const select = document.getElementById('divisionFilter');
+                    data.divisions.forEach(division => {
+                        const option = document.createElement('option');
+                        option.value = division.id;
+                        option.textContent = division.name;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading divisions:', error);
+            }
+        }
+
+        // Update tournament statistics
+        function updateTournamentStats(matches) {
+            const total = matches.length;
+            const completed = matches.filter(m => m.status === 'completed').length;
+            const inProgress = matches.filter(m => m.status === 'in_progress').length;
+            const pending = matches.filter(m => m.status === 'pending').length;
+
+            document.getElementById('totalMatches').textContent = total;
+            document.getElementById('completedMatches').textContent = completed;
+            document.getElementById('inProgressMatches').textContent = inProgress;
+            document.getElementById('pendingMatches').textContent = pending;
+        }
+
+        // Display matches in the list
+        function displayMatches(matches) {
+            const container = document.getElementById('matchesList');
+            
+            if (matches.length === 0) {
+                container.innerHTML = `
+                    <div class="no-matches">
+                        <i class="fas fa-search"></i>
+                        <h3>No matches found</h3>
+                        <p>Try adjusting your filters</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = matches.map(match => {
+                const roundInfo = getBestOf3RoundInfo(match);
+                const isNotNeeded = roundInfo === 'Not needed';
+                return `
+                <div class="match-item ${match.status} ${match.match_number === currentMatch?.match_number ? 'current' : ''}">
+                    <div class="match-number">#${match.match_number}</div>
+                    <div class="match-time">${match.start_time}</div>
+                    <div class="match-division">${match.division_name}${roundInfo ? ` <span class="round-indicator ${isNotNeeded ? 'not-needed' : ''}">${roundInfo}</span>` : ''}</div>
+                    <div class="match-competitors">${match.competitor1} vs ${match.competitor2}</div>
+                    <div class="match-duration">${match.duration_minutes} min</div>
+                    <div class="match-status status-${match.status}">${match.status.replace('_', ' ')}</div>
+                    <div class="match-result">
+                        ${match.winner ? `<strong>Winner: ${match.winner}</strong>` : '-'}
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        // Get Best of 3 round information
+        function getBestOf3RoundInfo(match) {
+            if (match.round_type !== 'Best of 3 Series') return null;
+            
+            // Get all matches for this division with the same competitors
+            const divisionMatches = allMatches.filter(m => 
+                m.division_id === match.division_id && 
+                m.competitor1 === match.competitor1 && 
+                m.competitor2 === match.competitor2
+            ).sort((a, b) => a.match_number - b.match_number);
+            
+            // Find the current match index in the series
+            const currentIndex = divisionMatches.findIndex(m => m.match_number === match.match_number);
+            
+            // Count completed matches in this series
+            const completedMatches = divisionMatches.filter(m => m.status === 'completed');
+            const completedCount = completedMatches.length;
+            
+            // Check if someone has won twice (series is decided)
+            const competitor1Wins = completedMatches.filter(m => m.winner === match.competitor1).length;
+            const competitor2Wins = completedMatches.filter(m => m.winner === match.competitor2).length;
+            const seriesDecided = competitor1Wins >= 2 || competitor2Wins >= 2;
+            
+            // Determine round number based on position in series
+            if (currentIndex === 0) {
+                return '1 of 1';
+            } else if (currentIndex === 1) {
+                if (seriesDecided) {
+                    return 'Not needed';
+                }
+                return '1 of 2';
+            } else if (currentIndex === 2) {
+                if (seriesDecided) {
+                    return 'Not needed';
+                }
+                return '1 of 3 (if needed)';
+            }
+            
+            return null;
+        }
+
+        // Update current match display
+        function updateCurrentMatch() {
+            const inProgressMatch = allMatches.find(match => match.status === 'in_progress');
+            
+            if (inProgressMatch) {
+                currentMatch = inProgressMatch;
+                document.getElementById('currentMatchSection').style.display = 'block';
+                
+                const roundInfo = getBestOf3RoundInfo(inProgressMatch);
+                const isNotNeeded = roundInfo === 'Not needed';
+                document.getElementById('currentMatchInfo').innerHTML = `
+                    <div class="match-detail">
+                        <h3>Match Number</h3>
+                        <p>#${inProgressMatch.match_number}</p>
+                    </div>
+                    <div class="match-detail">
+                        <h3>Division</h3>
+                        <p>${inProgressMatch.division_name}${roundInfo ? ` <span class="round-indicator ${isNotNeeded ? 'not-needed' : ''}">${roundInfo}</span>` : ''}</p>
+                    </div>
+                    <div class="match-detail">
+                        <h3>Round</h3>
+                        <p>${inProgressMatch.round_type}</p>
+                    </div>
+                    <div class="match-detail">
+                        <h3>Duration</h3>
+                        <p>${inProgressMatch.duration_minutes} minutes</p>
+                    </div>
+                `;
+
+                document.getElementById('currentCompetitors').innerHTML = `
+                    <div class="competitor">
+                        <h3>${inProgressMatch.competitor1}</h3>
+                    </div>
+                    <div class="vs">VS</div>
+                    <div class="competitor">
+                        <h3>${inProgressMatch.competitor2}</h3>
+                    </div>
+                `;
+            } else {
+                document.getElementById('currentMatchSection').style.display = 'none';
+            }
+        }
+
+        // Filter matches
+        document.getElementById('divisionFilter').addEventListener('change', filterMatches);
+        document.getElementById('statusFilter').addEventListener('change', filterMatches);
+        document.getElementById('searchMatch').addEventListener('input', filterMatches);
+
+        function filterMatches() {
+            const divisionFilter = document.getElementById('divisionFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const searchMatch = document.getElementById('searchMatch').value;
+
+            let filtered = allMatches;
+
+            if (divisionFilter) {
+                filtered = filtered.filter(match => match.division_id === divisionFilter);
+            }
+
+            if (statusFilter) {
+                filtered = filtered.filter(match => match.status === statusFilter);
+            }
+
+            if (searchMatch) {
+                filtered = filtered.filter(match => match.match_number.toString().includes(searchMatch));
+            }
+
+            displayMatches(filtered);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<?php
+/**
+ * Web Push VAPID keys for Member Update admin notifications.
+ *
+ * 1. Copy this file to push_config.local.php (same directory).
+ * 2. Generate keys: visit /scripts/generate-vapid-keys.php while logged in as admin,
+ *    or use https://vapidkeys.com/ and paste below.
+ * 3. Add push_config.local.php to .gitignore on production.
+ */
+return [
+    'vapid_public_key'  => 'REPLACE_WITH_BASE64URL_PUBLIC_KEY',
+    'vapid_private_key' => 'REPLACE_WITH_BASE64URL_PRIVATE_KEY',
+    'vapid_subject'     => 'mailto:info@catchjj.com',
+    // Optional: for HTTP cron trigger (cron/push_daily_notifications.php?key=...)
+    'cron_secret'       => '',
+];

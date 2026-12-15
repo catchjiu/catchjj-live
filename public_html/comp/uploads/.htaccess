@@ -1,0 +1,14 @@
+# Protect uploaded files from direct access
+# Only allow access through PHP scripts
+
+# Deny access to all files
+<FilesMatch ".*">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Allow access to images only through PHP scripts
+<FilesMatch "\.(jpg|jpeg|png|gif)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>

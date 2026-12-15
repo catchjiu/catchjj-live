@@ -1,0 +1,50 @@
+# robots.txt for Catch Jiu Jitsu
+# https://catchjj.com/robots.txt
+
+User-agent: *
+Allow: /
+
+# Disallow admin and private areas
+Disallow: /admin/
+Disallow: /coach/
+Disallow: /comp_coach/
+Disallow: /coach_organisation/
+Disallow: /offline_coach_org/
+Disallow: /Bracket software/
+Disallow: /PHPMailer/
+Disallow: /phpqrcode/
+Disallow: /api/
+
+# Disallow sensitive files
+Disallow: /*.sql$
+Disallow: /*.log$
+Disallow: /*.bak$
+Disallow: /*.backup$
+Disallow: /*.old$
+Disallow: /*.tmp$
+
+# Disallow query parameters that don't add value
+Disallow: /*?*error=*
+Disallow: /*?*debug=*
+Disallow: /*?*test=*
+
+# Allow important query parameters
+Allow: /*?slug=*
+Allow: /*?id=*
+Allow: /*?category=*
+Allow: /*?search=*
+
+# Sitemap location
+Sitemap: https://catchjj.com/sitemap.xml
+
+# LLMs.txt — machine-readable academy summary for AI assistants
+LLMs: https://catchjj.com/llms.txt
+
+# Crawl delay (optional - adjust if needed)
+# Crawl-delay: 1
+
+
+
+
+
+
