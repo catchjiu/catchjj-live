@@ -10,7 +10,7 @@ RUN apt-get update \
 # Apache: mod_rewrite + mod_headers, allow .htaccess overrides
 RUN a2enmod rewrite headers expires \
  && sed -ri 's!AllowOverride None!AllowOverride All!g' /etc/apache2/apache2.conf \
- && printf 'ServerName localhost\n' > /etc/apache2/conf-available/servername.conf && a2enconf servername
+ && printf 'ServerName https://localhost:443\nUseCanonicalName Off\nSetEnvIf X-Forwarded-Proto "https" HTTPS=on\n' > /etc/apache2/conf-available/servername.conf && a2enconf servername
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-catchjj.ini
 COPY docker/entrypoint.sh /usr/local/bin/catchjj-entrypoint

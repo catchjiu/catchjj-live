@@ -109,6 +109,8 @@ RewriteCond %{REQUEST_URI} !^(/[^/]+)?/api/ [NC]
 RewriteCond %{REQUEST_URI} !^(/[^/]+)?/1to1/ [NC]
 # Do not 301 /login.php → /login (clean URL). Some stacks serve an empty/wrong response for /login; login.php is the canonical member login.
 RewriteCond %{REQUEST_URI} !^(.*/)?login\.php$ [NC]
+# Keep index.php?lang=... as-is (language switch sets a cookie then reloads index.php).
+RewriteCond %{REQUEST_URI} !^/index\.php$ [NC]
 RewriteCond %{THE_REQUEST} \s/+(.+?)\.php[\s?] [NC]
 RewriteRule ^ /%1 [R=301,L]
 
