@@ -3,7 +3,8 @@
 require_once __DIR__ . '/class_booking_time_helpers.php';
 
 /**
- * Mark regular + trial bookings as attended/completed once class end time has passed.
+ * Mark regular + trial bookings as attended once class end time has passed.
+ * (trial_bookings.status enum is 'scheduled','attended','no_show','cancelled'.)
  * Skips cancelled, no_show, waitlist, and already-attended bookings.
  *
  * @return array{regular: int, trial: int}
@@ -60,7 +61,7 @@ function autoMarkAttendedForFinishedClasses($link, $since_date = null) {
 
     $trial_sql = "UPDATE trial_bookings tb
                   JOIN classes c ON tb.class_id = c.id
-                  SET tb.status = 'completed'
+                  SET tb.status = 'attended'
                   WHERE tb.booking_date >= ?
                     AND tb.status = 'scheduled'
                     AND TIMESTAMP(tb.booking_date, c.end_time) <= NOW()";
@@ -101,7 +102,7 @@ function _autoMarkAttendedRows($link, $class_id, $booking_date) {
 
     $trial_sql = "UPDATE trial_bookings tb
                   JOIN classes c ON tb.class_id = c.id
-                  SET tb.status = 'completed'
+                  SET tb.status = 'attended'
                   WHERE tb.class_id = ?
                     AND tb.booking_date = ?
                     AND tb.status = 'scheduled'

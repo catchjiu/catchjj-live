@@ -41,7 +41,12 @@ try {
         && $_SESSION['admin_loggedin'] === true
         && $viewerRole === 'admin';
 
-    autoMarkAttendedForFinishedClasses($link);
+    // Auto-attendance is best-effort: a failure here must not stop the schedule from loading.
+    try {
+        autoMarkAttendedForFinishedClasses($link);
+    } catch (Throwable $autoErr) {
+        error_log('weekly-schedule.php: auto-attendance skipped: ' . $autoErr->getMessage());
+    }
 
     // Week Navigation Logic
     $week_offset = isset($_GET['week']) ? (int)$_GET['week'] : 0;
