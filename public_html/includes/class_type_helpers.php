@@ -87,6 +87,7 @@ function homepage_fetch_schedule_classes($link)
             $row['program'] = $program;
             $row['is_comp'] = $hasComp ? (int) ($row['is_comp'] ?? 0) : 0;
             $row['start_disp'] = date('g:i A', strtotime((string) $row['start_time']));
+            $row['start_disp_24'] = date('H:i', strtotime((string) $row['start_time']));
             $rows[] = $row;
         }
         $res->close();
@@ -202,14 +203,15 @@ function homepage_schedule_is_kids_class(array $row)
         }
     }
 
-    if ($program === 'adult') {
-        return false;
-    }
-
     $nameBlob = strtolower((string) ($row['name'] ?? '')) . ' ' . (string) ($row['name_zh'] ?? '');
 
-    if (preg_match('/\b(kids?|children\'?s?|youth|junior|teens?|幼兒|兒童|青少年|小孩)\b/ui', $nameBlob)) {
+    if (preg_match('/\b(kids?|children\'?s?|youth|junior|teens?|幼兒|兒童|青少年|小孩)\b/ui', $nameBlob)
+        || preg_match('/\bcct\b/i', $nameBlob)) {
         return true;
+    }
+
+    if ($program === 'adult') {
+        return false;
     }
 
     if (homepage_schedule_name_has_child_ages($nameBlob)) {
@@ -274,6 +276,14 @@ function homepage_schedule_age_category_for_row(array $row): string
     }
 
     $program = strtolower((string) ($row['program'] ?? 'adult'));
+    $nameBlob = strtolower((string) ($row['name'] ?? '')) . ' ' . (string) ($row['name_zh'] ?? '');
+    if (preg_match('/\b(kids?|youth|幼兒|兒童)\b/ui', $nameBlob) || preg_match('/\bcct\b/i', $nameBlob)
+        || preg_match('/[56][\-–]8|6[\-–]8/u', $nameBlob)) {
+        return 'youth';
+    }
+    if (preg_match('/\bjunior\b|\bteens?\b/ui', $nameBlob) || preg_match('/9[\-–]15/u', $nameBlob)) {
+        return 'junior';
+    }
     if (in_array($program, ['youth', 'junior', 'mixed', 'adult'], true)) {
         return $program;
     }
@@ -372,6 +382,13 @@ function homepage_schedule_row_age_label(array $row, $lang = 'en')
 
     $program = strtolower((string) ($row['program'] ?? 'adult'));
     $classType = class_type_normalize((string) ($row['class_type'] ?? 'bjj'));
+    $nameBlob = strtolower((string) ($row['name'] ?? '')) . ' ' . (string) ($row['name_zh'] ?? '');
+    if (preg_match('/6[\-–]8/u', $nameBlob)) {
+        return homepage_schedule_format_age_range('6-8', $lang);
+    }
+    if (preg_match('/5[\-–]8/u', $nameBlob)) {
+        return homepage_schedule_format_age_range('5-8', $lang);
+    }
 
     $byProgram = [
         'youth'  => '5-8',
@@ -379,7 +396,10 @@ function homepage_schedule_row_age_label(array $row, $lang = 'en')
         'mixed'  => '5-15',
         'adult'  => '16+',
     ];
-    if (isset($byProgram[$program])) {
+    if (isset($byProgram[$program]) && !homepage_schedule_is_kids_class($row)) {
+        return homepage_schedule_format_age_range($byProgram[$program], $lang);
+    }
+    if (isset($byProgram[$program]) && in_array($program, ['youth', 'junior', 'mixed'], true)) {
         return homepage_schedule_format_age_range($byProgram[$program], $lang);
     }
 
@@ -461,7 +481,7 @@ function homepage_schedule_trial_button(array $row, $lang = 'en', ?string $sched
         return ['show' => false];
     }
 
-    $bookTrialLabel = $lang === 'zh' ? '預約試聽' : 'BOOK TRIAL';
+    $bookTrialLabel = $lang === 'zh' ? '預約體驗' : 'BOOK TRIAL';
 
     if (homepage_schedule_is_judo_class($row)) {
         return ['show' => false];

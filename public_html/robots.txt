@@ -37,9 +37,6 @@ Allow: /*?search=*
 # Sitemap location
 Sitemap: https://catchjj.com/sitemap.xml
 
-# LLMs.txt — machine-readable academy summary for AI assistants
-LLMs: https://catchjj.com/llms.txt
-
 # Crawl delay (optional - adjust if needed)
 # Crawl-delay: 1
 

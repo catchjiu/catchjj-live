@@ -29,7 +29,7 @@ $adultScheduleRows = (isset($link) && $link instanceof mysqli)
     : grapplers_schedule_fallback('adult', true);
 
 $pageTitle = '成人柔術班（16+ 歲）｜高雄巴西柔術｜Catch Jiu Jitsu';
-$pageDescription = '高雄 16 歲以上巴西柔術：初學友善、全國賽事隊深度，BJJ＋柔道＋摔角一館搞定。立即預約免費試聽。';
+$pageDescription = '高雄 16 歲以上巴西柔術：初學友善、全國賽事隊深度，BJJ＋柔道＋摔角一館搞定。立即預約免費體驗。';
 $ogImage = SITE_URL . '/dan-2.jpg';
 
 // ── JSON-LD @graph ───
@@ -305,7 +305,7 @@ $grapplersHeroImageFallback = 'https://placehold.co/1200x800/1a1a22/a78bfa?text=
 $grapplersHeroEyebrow = '成人柔術班 · 16+ 歲';
 $grapplersHeroTitleHtml = '練出真功夫。<span class="text-gradient">零基礎也歡迎。</span>';
 $grapplersHeroDescription = '高雄成人巴西柔術——初學友善、限制引導式教學、拍地文化優先，以及曾在台灣最高層級比賽過的教練團隊。';
-$grapplersHeroCtaPrimary = '預約免費試聽';
+$grapplersHeroCtaPrimary = '預約免費體驗';
 $grapplersHeroCtaSecondary = '了解我們怎麼教';
 include __DIR__ . '/includes/grapplers_hero.php';
 ?>
@@ -377,7 +377,7 @@ include __DIR__ . '/includes/grapplers_hero.php';
             </div>
 
             <div class="text-center mt-12">
-                <button type="button" class="js-open-trial-modal inline-flex bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 px-8 rounded-xl shadow-lg shadow-violet-900/30 transition hover:scale-[1.02]">預約免費試聽</button>
+                <button type="button" class="js-open-trial-modal inline-flex bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 px-8 rounded-xl shadow-lg shadow-violet-900/30 transition hover:scale-[1.02]">預約免費體驗</button>
                 <p class="text-slate-500 text-sm mt-4">無需承諾。教練會帶領新手入門，對練強度依你的程度調整。</p>
             </div>
         </section>
@@ -632,7 +632,7 @@ include __DIR__ . '/includes/grapplers_hero.php';
                 </div>
                 <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
                     <a href="index-zh.php" class="inline-flex justify-center border border-white/15 hover:border-violet-500/40 text-slate-200 font-semibold py-3 px-6 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] transition">查看所有課程（首頁）</a>
-                    <button type="button" class="js-open-trial-modal inline-flex justify-center bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-violet-900/30 transition">預約免費試聽</button>
+                    <button type="button" class="js-open-trial-modal inline-flex justify-center bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-violet-900/30 transition">預約免費體驗</button>
                 </div>
             </div>
         </section>
@@ -649,7 +649,7 @@ include __DIR__ . '/includes/grapplers_hero.php';
                     ['q' => '這是不是只給想比賽的人？', 'a' => '不是。比賽完全自願。許多會員為體能、紓壓、信心與社群而練。教練同樣支持休閒與競賽路線。'],
                     ['q' => '我在其他道館練過怎麼辦？', 'a' => '我們先看你的習慣與安全，再整合到合適程度。寧可重建基礎，也不讓自我跳過步驟。多數轉館都很順利。'],
                     ['q' => '一週要練幾次？', 'a' => '每週兩次可維持穩定進步。三次以上若恢復得過來會更快。但先從每週 2 次開始，再慢慢增加。穩定比偶爾拼命重要。'],
-                    ['q' => '第一堂課要帶什麼？', 'a' => '免費試聽：合身運動服（無拉鍊、無飾品）。之後上道服課可再買道服——工作人員可協助尺寸。無道服課穿緊身衣與短褲。'],
+                    ['q' => '第一堂課要帶什麼？', 'a' => '免費體驗：合身運動服（無拉鍊、無飾品）。之後上道服課可再買道服——工作人員可協助尺寸。無道服課穿緊身衣與短褲。'],
                     ['q' => '多久才會覺得自己知道在做什麼？', 'a' => '多數初學者在第 3–4 個月會感到稱職。你還不會是高手，但會理解位置、逃脫與如何安全對練。持續訓練後，真正的進步才會啟動。'],
                 ];
                 foreach ($adultFaqs as $faq):
@@ -670,7 +670,7 @@ include __DIR__ . '/includes/grapplers_hero.php';
         <section class="container mx-auto px-4 py-14 md:py-16 max-w-5xl">
             <div class="cjj-panel rounded-2xl p-8 md:p-10 transition">
                 <h2 class="text-3xl font-bold text-slate-100 mb-2">費用與報名</h2>
-                <p class="text-slate-400 mb-8">成人會員方案——新台幣計價。無長期綁約。先免費試聽，看看 Catch 是否適合你的生活。</p>
+                <p class="text-slate-400 mb-8">成人會員方案——新台幣計價。無長期綁約。先免費體驗，看看 Catch 是否適合你的生活。</p>
 
                 <div class="grid md:grid-cols-2 gap-4 mb-10 max-w-2xl mx-auto">
                     <div class="rounded-xl border border-white/10 bg-white/[0.03] p-6 text-center hover:border-violet-500/40 transition">
@@ -711,14 +711,14 @@ include __DIR__ . '/includes/grapplers_hero.php';
                     </div>
                     <div class="rounded-xl bg-gradient-to-br from-amber-500/10 to-orange-500/5 border border-amber-500/30 p-6">
                         <h3 class="font-bold text-slate-100 mb-3">我們的建議</h3>
-                        <p class="text-slate-300 text-sm leading-relaxed mb-4">先免費試聽。若感覺對了，買十堂券，看看教學法與社群是否符合你的目標。準備好了再升級月票。</p>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-4">先免費體驗。若感覺對了，買十堂券，看看教學法與社群是否符合你的目標。準備好了再升級月票。</p>
                         <p class="text-slate-400 text-xs">沒有壓力、沒有長期綁約。我們在你滿意時才賺到錢——不是把你綁住。</p>
                     </div>
                 </div>
 
                 <div class="text-center mt-10">
                     <p class="text-slate-400 text-sm mb-6">準備開始了嗎？</p>
-                    <button type="button" class="js-open-trial-modal inline-flex bg-violet-600 hover:bg-violet-500 text-white font-bold py-4 px-10 rounded-xl shadow-lg shadow-violet-900/40 transition hover:scale-[1.02]">預約免費試聽</button>
+                    <button type="button" class="js-open-trial-modal inline-flex bg-violet-600 hover:bg-violet-500 text-white font-bold py-4 px-10 rounded-xl shadow-lg shadow-violet-900/40 transition hover:scale-[1.02]">預約免費體驗</button>
                 </div>
             </div>
         </section>
@@ -742,7 +742,7 @@ include __DIR__ . '/includes/grapplers_hero.php';
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8">
-                    <button type="button" class="js-open-trial-modal inline-flex justify-center bg-white text-violet-800 hover:bg-slate-100 font-bold py-4 px-12 rounded-xl shadow-lg transition hover:scale-[1.02]">預約試聽</button>
+                    <button type="button" class="js-open-trial-modal inline-flex justify-center bg-white text-violet-800 hover:bg-slate-100 font-bold py-4 px-12 rounded-xl shadow-lg transition hover:scale-[1.02]">預約體驗</button>
                     <a href="faq-zh.php" class="inline-flex justify-center border border-white/30 hover:border-white text-white font-semibold py-4 px-12 rounded-xl transition bg-white/5 hover:bg-white/10">先看常見問題</a>
                 </div>
 

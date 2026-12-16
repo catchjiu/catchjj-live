@@ -41,14 +41,13 @@ if (!isset($_GET['api'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php require_once __DIR__ . '/google_analytics.php'; ?>
-    <title>Kids BJJ Kaohsiung | Brazilian Jiu Jitsu & Martial Arts | Catch Jiu Jitsu</title>
-    <meta name="description" content="Kaohsiung's top kids BJJ gym. Expert Brazilian Jiu Jitsu classes for children and adults in Qianjin District — youth (5–8), junior (9–15), and adult 16+. Book a free trial today.">
-    <meta name="keywords" content="kids BJJ Kaohsiung, Kaohsiung BJJ, jiu jitsu Kaohsiung, Brazilian Jiu Jitsu Kaohsiung, kids martial arts Kaohsiung, kids judo Kaohsiung, Kaohsiung judo, BJJ Kaohsiung, Catch Jiu Jitsu">
+    <title>Catch Jiu Jitsu | BJJ Kaohsiung: Kids &amp; Adult Brazilian Jiu-Jitsu, Judo</title>
+    <meta name="description" content="Brazilian Jiu-Jitsu in Kaohsiung for kids and adults. Classes for youth, juniors, and adults 16+, plus judo. Book a free trial in Qianjin District.">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://catchjj.com/">
 
     <link rel="alternate" hreflang="en" href="https://catchjj.com/">
-    <link rel="alternate" hreflang="zh-TW" href="https://catchjj.com/index-zh.php">
+    <link rel="alternate" hreflang="zh-TW" href="https://catchjj.com/index-zh">
     <link rel="alternate" hreflang="x-default" href="https://catchjj.com/">
 
     <?php require_once "seo_helper.php"; ?>
@@ -64,10 +63,12 @@ if (!isset($_GET['api'])) {
     
     // Output Open Graph and Twitter Card tags
     outputSEOTags(
-        "Kids BJJ Kaohsiung | Catch Jiu Jitsu",
-        "Kaohsiung's top kids BJJ gym. Brazilian Jiu Jitsu and martial arts for children and adults in Qianjin District. Book a free trial today!",
+        "Catch Jiu Jitsu | BJJ Kaohsiung: Kids & Adult Brazilian Jiu-Jitsu, Judo",
+        "Brazilian Jiu-Jitsu in Kaohsiung for kids and adults. Classes for youth, juniors, and adults 16+, plus judo. Book a free trial in Qianjin District.",
         SITE_URL . '/logo.png',
-        SITE_URL . '/'
+        SITE_URL . '/',
+        'website',
+        'en_US'
     );
 
     // Structured data — all three schemas output in <head>
@@ -76,16 +77,7 @@ if (!isset($_GET['api'])) {
     outputStructuredData(getFAQSchema());
     ?>
     
-    <script src="https://cdn.tailwindcss.com" defer></script>
-    <script defer>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="/css/catchjj.css">
     <link rel="icon" href="/favicon.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -261,21 +253,49 @@ if (!isset($_GET['api'])) {
         .hero-carousel-copy .cjj-hero-subtitle + #open-contact-modal-top {
             margin-top: 1.4rem !important;
         }
-        #open-contact-modal-top,
-        #open-contact-modal-bottom {
-            background: rgba(255, 255, 255, 0.04) !important;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        #open-contact-modal-top {
+            background: #7c3aed !important;
+            border: 1px solid #7c3aed !important;
             color: #ffffff !important;
-            font-weight: 600;
-            font-size: 0.75rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            padding: 0.85rem 2.4rem;
-            border-radius: 6px;
-            box-shadow: none;
-            transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.06em;
+            text-transform: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 24px rgba(124, 58, 237, 0.35);
+        }
+        #open-contact-modal-bottom {
+            background: #7c3aed !important;
+            border: 1px solid #7c3aed !important;
+            color: #ffffff !important;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.06em;
+            text-transform: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 0.75rem;
+        }
+        .cjj-hero-h1 {
+            font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+            font-weight: 800;
+            font-size: clamp(1.35rem, 4.2vw, 2.35rem);
+            letter-spacing: -0.03em;
+            color: #fff;
+            line-height: 1.15;
+            text-transform: none;
+            text-shadow: 0 2px 24px rgba(0,0,0,0.85);
+        }
+        .cjj-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; justify-content: center; align-items: center; margin-top: 1.5rem; }
+        .cjj-hero-secondary { color: #e2e8f0; font-weight: 600; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 4px; }
+        .cjj-lang-toggle { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; margin-right: 0.75rem; }
+        .cjj-lang-toggle a { color: #94a3b8; }
+        .cjj-lang-toggle .is-current { color: #c4b5fd; }
+        .cjj-sticky-bar { display: none; }
+        @media (max-width: 767px) {
+            .cjj-sticky-bar { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: rgba(12,12,15,0.96); border-top: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom)); justify-content: space-around; }
+            .cjj-sticky-bar a { color: #e2e8f0; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; text-align: center; text-decoration: none; padding: 0.35rem; }
+            body { padding-bottom: 4.5rem; }
         }
         #open-contact-modal-top:hover,
         #open-contact-modal-bottom:hover {
@@ -646,21 +666,19 @@ if (!isset($_GET['api'])) {
     </style>
 </head>
 <body class="bg-[#08080a] text-slate-200 antialiased">
-<noscript>
-<div aria-hidden="true" lang="en" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;">
-<h1>Catch Jiu Jitsu — Kaohsiung kids BJJ and martial arts academy</h1>
-<p>Brazilian Jiu Jitsu, judo, and wrestling for ages 5+ in Qianjin District, Kaohsiung City.</p>
-</div>
-</noscript>
 <nav class="bg-[#0c0c0f]/95 backdrop-blur-md border-b border-white/[0.06] fixed top-0 left-0 right-0 z-40 shadow-[0_8px_30px_rgba(0,0,0,0.35)]" id="navbar">
 <div class="container mx-auto px-4">
 <div class="flex justify-between items-center h-20">
 <a aria-label="Catch Jiu Jitsu Academy — Home" class="cjj-nav-brand flex items-center shrink-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" href="#home">
-<img alt="" class="cjj-nav-brand-logo" height="32" width="32" onerror="this.onerror=null;this.src='logo.png';" src="small%20logo.png"/>
+<img alt="Catch Jiu Jitsu" class="cjj-nav-brand-logo" height="32" width="32" onerror="this.onerror=null;this.src='/logo.png';" src="/small%20logo.png"/>
 <span class="cjj-nav-brand-text">Catch Jiu Jitsu Academy</span>
 </a>
 <div class="cjj-nav-mobile-toggle flex items-center">
-<a class="cjj-nav-login focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" href="/login.php">Log In</a>
+<div class="cjj-lang-toggle" lang="en">
+<span class="is-current">EN</span>
+<span aria-hidden="true">|</span>
+<a href="/index-zh?lang=zh">中文</a>
+</div>
 <button class="text-slate-200 hover:text-violet-400 focus:outline-none transition-colors" id="mobile-menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu">
 <svg class="h-6 w-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M4 6h16M4 12h16m-7 6h7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
@@ -670,26 +688,20 @@ if (!isset($_GET['api'])) {
 </div>
 </div>
 <div class="bg-[#0c0c0f] border-t border-white/10" id="mobile-menu">
+<a class="block w-full text-left py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#weekly-schedule">Schedule</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#about">About</a>
-<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="youth-grapplers.php">Youth BJJ</a>
-<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="junior-grapplers.php">Junior BJJ</a>
-<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="adult-grapplers.php">Adult BJJ</a>
+<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="/youth-grapplers.php">Youth BJJ</a>
+<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="/junior-grapplers.php">Junior BJJ</a>
+<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="/adult-grapplers.php">Adult BJJ</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#coaches">Coaches</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#pricing">Pricing</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#testimonials">Testimonials</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#gallery">Gallery</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#faq">FAQ</a>
-<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="/blog.php">Blog</a>
-<a class="block w-full text-left py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#weekly-schedule">Schedule</a>
+<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="/blog">Blog</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#location">Location</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#contact">Contact</a>
-<div class="cjj-nav-menu-lang py-3 px-4 border-t border-white/10">
-<div class="flex items-center space-x-4 text-base mt-2">
-<span class="font-bold text-violet-400">English</span>
-<span class="text-slate-600">|</span>
-<a class="font-normal text-slate-500 hover:text-violet-400 transition-colors" href="index-zh.php?lang=zh">中文</a>
-</div>
-</div>
+<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="/login.php">Log in</a>
 </div>
 </nav>
 <div class="ticker-wrap" id="ticker-wrap" aria-label="Latest news and achievements" role="marquee">
@@ -702,11 +714,12 @@ if (!isset($_GET['api'])) {
 <div aria-hidden="true" class="absolute inset-0 z-0 bg-[#0c0c0f]" id="hero-carousel-track"></div>
 <div class="absolute inset-0 z-[1] bg-gradient-to-b from-black/70 via-[#08080a]/80 to-[#08080a] pointer-events-none"></div>
 <div class="hero-carousel-copy relative z-[2] text-center py-12 md:py-16 px-4 w-full max-w-4xl mx-auto">
-<h1 class="text-4xl md:text-6xl font-black text-slate-100 tracking-tight reveal">
-<span class="cjj-hero-cinematic">Catch Jiu Jitsu</span>
-</h1>
-<p class="cjj-hero-subtitle mt-4 text-lg md:text-2xl font-semibold text-slate-100 reveal reveal-delay-1">Kaohsiung's Premier Jiu Jitsu Academy</p>
-<button class="mt-6 bg-violet-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-violet-900/40 transition hover:bg-violet-500 hover:scale-105 reveal reveal-delay-2" id="open-contact-modal-top">Book a Free Trial Class</button>
+<p class="cjj-hero-cinematic reveal">Catch Jiu Jitsu</p>
+<h1 class="cjj-hero-h1 mt-4 reveal reveal-delay-1">Brazilian Jiu-Jitsu in Kaohsiung – Kids &amp; Adults</h1>
+<div class="cjj-hero-actions reveal reveal-delay-2">
+<button class="bg-violet-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-violet-900/40 transition hover:bg-violet-500" id="open-contact-modal-top" type="button">Book a Free Trial Class</button>
+<a class="cjj-hero-secondary" href="#weekly-schedule">Schedule &amp; prices</a>
+</div>
 </div>
 </header>
 <div class="section-divider" aria-hidden="true">
@@ -759,19 +772,19 @@ if (!isset($_GET['api'])) {
 <h2 class="text-3xl font-bold text-slate-100 border-b-4 border-yellow-500 pb-2 inline-block">Meet the Coaches</h2>
 <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
 <div class="reveal reveal-delay-1">
-<img alt="Dan Reid" class="cjj-coach-photo-btn w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" id="open-dan-modal-photo" src="IMG_8762.jpg"/>
+<img alt="Dan Reid" class="cjj-coach-photo-btn w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" id="open-dan-modal-photo" src="/IMG_8762.webp" width="128" height="128" loading="lazy" onerror="this.onerror=null;this.src='/IMG_8762.jpg';"/>
 <h3 class="mt-4 text-xl font-bold text-slate-100">Dan Reid</h3>
 <p class="text-slate-400">Head Coach</p>
 <button class="mt-2 text-sm text-violet-400 hover:text-violet-300 hover:underline" id="open-dan-modal">View Resume</button>
 </div>
 <div class="reveal reveal-delay-2">
-<img alt="Steven Lee" class="cjj-coach-photo-btn w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" id="open-steven-modal-photo" src="steven (1).jpg"/>
+<img alt="Steven Lee" class="cjj-coach-photo-btn w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" id="open-steven-modal-photo" src="/steven-1.webp" width="128" height="128" loading="lazy" onerror="this.onerror=null;this.src='/steven%20(1).jpg';"/>
 <h3 class="mt-4 text-xl font-bold text-slate-100">Steven Lee</h3>
 <p class="text-slate-400">Judo Coach</p>
 <button class="mt-2 text-sm text-violet-400 hover:text-violet-300 hover:underline" id="open-steven-modal">View Resume</button>
 </div>
 <div class="reveal reveal-delay-3">
-<img alt="Xiaoniu" class="cjj-coach-photo-btn w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" id="open-xiaoniu-modal-photo" src="xiaoniu.jpg"/>
+<img alt="Xiaoniu" class="cjj-coach-photo-btn w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" id="open-xiaoniu-modal-photo" src="/xiaoniu.webp" width="128" height="128" loading="lazy" onerror="this.onerror=null;this.src='/xiaoniu.jpg';"/>
 <h3 class="mt-4 text-xl font-bold text-slate-100">Xiaoniu</h3>
 <p class="text-slate-400">Wrestling Coach</p>
 <button class="mt-2 text-sm text-violet-400 hover:text-violet-300 hover:underline" id="open-xiaoniu-modal">View Resume</button>
@@ -789,10 +802,10 @@ if (!isset($_GET['api'])) {
 <div>
 <label class="text-lg font-semibold text-slate-100">1. Select Age Group</label>
 <div class="mt-2 flex rounded-lg overflow-hidden border border-white/10 shadow-sm" id="pricing-age-selector" role="group">
-<button class="pricing-age-btn w-full px-4 py-2 text-sm font-medium text-slate-400 bg-zinc-950 hover:bg-white/[0.06] focus:z-10 focus:ring-2 focus:ring-violet-500 transition-colors" data-age="adult" type="button">
+<button class="pricing-age-btn w-full px-4 py-2 text-sm font-medium text-white bg-violet-600 hover:bg-violet-700 focus:z-10 focus:ring-2 focus:ring-violet-500 focus:outline-none transition-colors" data-age="adult" type="button">
 <span>Adult</span>
 </button>
-<button class="pricing-age-btn w-full px-4 py-2 text-sm font-medium text-white bg-violet-600 hover:bg-violet-700 focus:z-10 focus:ring-2 focus:ring-violet-500 focus:outline-none transition-colors" data-age="child" type="button">
+<button class="pricing-age-btn w-full px-4 py-2 text-sm font-medium text-slate-400 bg-zinc-950 hover:bg-white/[0.06] focus:z-10 focus:ring-2 focus:ring-violet-500 transition-colors" data-age="child" type="button">
 <span>Child</span>
 </button>
 </div>
@@ -895,7 +908,7 @@ if (!isset($_GET['api'])) {
 </div>
 <aside class="space-y-8">
 <div class="cjj-panel p-6 text-center rounded-2xl transition reveal">
-<img alt="Head Instructor Dan Reid" class="w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/128x128/e0e0e0/333333?text=Dan';" src="IMG_8762.jpg"/>
+<img alt="Head Instructor Dan Reid" class="w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/128x128/e0e0e0/333333?text=Dan';" src="/IMG_8762.webp" width="128" height="128" loading="lazy" onerror="this.onerror=null;this.src='/IMG_8762.jpg';"/>
 <h3 class="mt-4 text-2xl font-bold text-slate-100">Coach Dan Reid</h3>
 <p class="text-slate-400 font-semibold">Head Instructor</p>
 <div class="mt-4 space-y-2 text-left">
@@ -987,13 +1000,13 @@ if (!isset($_GET['api'])) {
 </div>
 <div class="flex justify-center space-x-6">
 <a aria-label="Facebook" class="text-slate-500 hover:text-violet-400 transition" href="https://www.facebook.com/catchjiujitsu" rel="noopener noreferrer" target="_blank">
-<img alt="Facebook" class="w-8 h-8" src="facebook.png"/>
+<img alt="Facebook" class="w-8 h-8" src="/facebook.png" width="32" height="32"/>
 </a>
 <a aria-label="Instagram" class="text-slate-500 hover:text-violet-400 transition" href="https://www.instagram.com/catchjiujitsu" rel="noopener noreferrer" target="_blank">
-<img alt="Instagram" class="w-8 h-8" src="instagram.png"/>
+<img alt="Instagram" class="w-8 h-8" src="/instagram.png" width="32" height="32"/>
 </a>
 <a aria-label="Line" class="text-slate-500 hover:text-violet-400 transition" href="https://line.me/R/ti/p/@catchjiujitsu" rel="noopener noreferrer" target="_blank">
-<img alt="Line" class="w-8 h-8" src="line.png"/>
+<img alt="Line" class="w-8 h-8" src="/line.png" width="32" height="32"/>
 </a>
 </div>
 <div class="mt-8 pt-8 border-t border-white/10 text-sm text-slate-600">
@@ -1060,7 +1073,7 @@ Open LINE Chat
 <button class="flex items-center gap-1 text-sm text-slate-400 hover:text-slate-200 mb-4 transition" id="trial-back-to-choice" type="button">
 <span aria-hidden="true">←</span> Back
 </button>
-<form action="free_trial_handler.php" class="space-y-4" id="contact-form" method="POST">
+<form action="/free_trial_handler.php" class="space-y-4" id="contact-form" method="POST">
 <input id="user-language" name="language" type="hidden" value="en"/>
 <input name="contact_method" type="hidden" value="email"/>
 <!-- Honeypot field to catch bots -->
@@ -1071,23 +1084,23 @@ Open LINE Chat
 <input id="csrf-token" name="csrf_token" type="hidden"/>
 <div>
 <label class="block mb-2 text-sm font-medium text-slate-100" for="name">Name</label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="name" maxlength="50" minlength="2" name="name" pattern="[A-Za-z\s\u4e00-\u9fff]+" required="" title="Please enter a valid name (letters and spaces only)" type="text"/>
-<div class="text-xs text-slate-500 mt-1">Minimum 2 characters, letters and spaces only</div>
+<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="name" maxlength="80" minlength="2" name="name" autocomplete="name" required="" title="Please enter your name" type="text"/>
+<div class="text-xs text-slate-500 mt-1">Your full name</div>
 </div>
 <div>
 <label class="block mb-2 text-sm font-medium text-slate-100" for="age">Age</label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="age" max="100" min="3" name="age" required="" title="Please enter a valid age between 3 and 100" type="number"/>
+<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="age" max="100" min="3" name="age" autocomplete="off" inputmode="numeric" required="" title="Please enter a valid age between 3 and 100" type="number"/>
 <div class="text-xs text-slate-500 mt-1">Age must be between 3 and 100</div>
 </div>
 <div>
 <label class="block mb-2 text-sm font-medium text-slate-100" for="phone">Phone Number</label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="phone" name="phone" pattern="[\+]?[0-9\s\-\(\)]{8,20}" required="" title="Please enter a valid phone number" type="tel"/>
-<div class="text-xs text-slate-500 mt-1">Enter a valid phone number with country code if needed</div>
+<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="phone" name="phone" autocomplete="tel" title="Please enter a phone number" type="tel"/>
+<div class="text-xs text-slate-500 mt-1">Phone or email is enough</div>
 </div>
 <div>
 <label class="block mb-2 text-sm font-medium text-slate-100" for="email">Email</label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="email" name="email" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" required="" title="Please enter a valid email address" type="email"/>
-<div class="text-xs text-slate-500 mt-1">Enter a valid email address</div>
+<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="email" name="email" autocomplete="email" title="Please enter an email address" type="email"/>
+<div class="text-xs text-slate-500 mt-1">Phone or email is enough</div>
 </div>
 <!-- reCAPTCHA -->
 <div class="flex justify-center">
@@ -1123,9 +1136,9 @@ Open LINE Chat
 <div class="p-6 overflow-auto text-slate-300">
 <p class="mb-6">Coach Dan has been training Jiu Jitsu for 17 years and has actively competed throughout his career. Most recently winning the Marianas Pro in Taiwan at black belt. As well as a long and successful Jiu Jitsu career Dan also is an undefeated MMA fighter with a record of 5-0. Despite his competition success it is as a coach that he really shines, known for training some of the best combat sports athletes in the Country. Catch Jiu Jitsu has helped some of the best kids and adults in the Country shine at national and international competitions.</p>
 <div class="grid grid-cols-3 gap-4">
-<img alt="Dan in action" class="rounded-lg object-cover w-full h-full" src="dan-comp.jpg"/>
-<img alt="Dan coaching" class="rounded-lg object-cover w-full h-full" src="dan-2.jpg"/>
-<img alt="Dan with students" class="rounded-lg object-cover w-full h-full" src="dan-3.jpg"/>
+<img alt="Dan in action" class="rounded-lg object-cover w-full h-full" src="/dan-comp.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/dan-comp.jpg';"/>
+<img alt="Dan coaching" class="rounded-lg object-cover w-full h-full" src="/dan-2.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/dan-2.jpg';"/>
+<img alt="Dan with students" class="rounded-lg object-cover w-full h-full" src="/dan-3.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/dan-3.jpg';"/>
 </div>
 </div>
 </div>
@@ -1142,9 +1155,9 @@ Open LINE Chat
 <div class="p-6 overflow-auto text-slate-300">
 <p class="mb-6">Steven has been practicing judo for over a decade. After being introduced to it in junior high, he embarked on the path of a competitive athlete. Along this journey, he has won national championships and represented his country multiple times. However, for him, the most important aspect of judo is the etiquette it has taught him and the correct mindset it has instilled in him for facing life. Judo emphasizes Maximum Efficiency, Mutual Welfare and Benefit, and Yi-Xiang hopes to pass on the spirit of this motto to the children who attend his classes, fostering not only physical fitness but also mental well-being, allowing both mind and body to grow together.</p>
 <div class="grid grid-cols-3 gap-4">
-<img alt="Steven in action" class="rounded-lg object-cover w-full h-full" src="steven-comp.jpg"/>
-<img alt="Steven coaching" class="rounded-lg object-cover w-full h-full" src="steven-warm.jpg"/>
-<img alt="Steven with students" class="rounded-lg object-cover w-full h-full" src="steven3.jpg"/>
+<img alt="Steven in action" class="rounded-lg object-cover w-full h-full" src="/steven-comp.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/steven-comp.jpg';"/>
+<img alt="Steven coaching" class="rounded-lg object-cover w-full h-full" src="/steven-warm.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/steven-warm.jpg';"/>
+<img alt="Steven with students" class="rounded-lg object-cover w-full h-full" src="/steven3.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/steven3.jpg';"/>
 </div>
 </div>
 </div>
@@ -1161,9 +1174,9 @@ Open LINE Chat
 <div class="p-6 overflow-auto text-slate-300">
 <p class="mb-6">Coach Xiaoniu is a true Mixed Martial artist, having competed and won in many different styles. Xiaoniu is a 2 time national combat Jiu Jitsu Champion (earning a place in the national team) and runner up for national Jiu Jitsu championships. He is also an active MMA fighter as well as having competed in Kick boxing and Sanda. He is also Kaohsiung City wrestling champion and is known for his powerful takedowns.</p>
 <div class="grid grid-cols-3 gap-4">
-<img alt="Xiaoniu in action" class="rounded-lg object-cover w-full h-full" src="xiaoniu-comp.jpg"/>
-<img alt="Xiaoniu coaching" class="rounded-lg object-cover w-full h-full" src="xiaoniu-comp2.jpg"/>
-<img alt="Xiaoniu with students" class="rounded-lg object-cover w-full h-full" src="xiaoniu-comp3.jpg"/>
+<img alt="Xiaoniu in action" class="rounded-lg object-cover w-full h-full" src="/xiaoniu-comp.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/xiaoniu-comp.jpg';"/>
+<img alt="Xiaoniu coaching" class="rounded-lg object-cover w-full h-full" src="/xiaoniu-comp2.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/xiaoniu-comp2.jpg';"/>
+<img alt="Xiaoniu with students" class="rounded-lg object-cover w-full h-full" src="/xiaoniu-comp3.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/xiaoniu-comp3.jpg';"/>
 </div>
 </div>
 </div>
@@ -1178,7 +1191,7 @@ Open LINE Chat
                 const track = document.getElementById('ticker-track');
                 if (!track) return;
 
-                fetch(new URL('api/ticker.php?lang=en', window.location.href).href)
+                fetch('/api/ticker.php?lang=en')
                     .then(r => r.json())
                     .then(items => {
                         if (!items || !items.length) return;
@@ -1249,16 +1262,16 @@ Open LINE Chat
             // --- State Variables ---
             let allPlans = [];
             let allClasses = [];
-            let currentPricingFilter = { age: 'child', plan: '' }; // Default to child
+            let currentPricingFilter = { age: 'adult', plan: '' };
             let currentScheduleFilter = { age: 'child' }; // Default to child
             let currentImageIndex = 0;
             const galleryImages = [
-                { src: 'dan-comp.jpg',                                    alt: 'Head Coach Dan Reid competing in BJJ — Catch Jiu Jitsu Kaohsiung' },
-                { src: 'Untitled-2.jpg',                                  alt: 'Kids BJJ class training at Catch Jiu Jitsu Kaohsiung' },
-                { src: '4a4f8e22-dd0b-494c-8c02-71b2b65d1a25.jpg',       alt: 'Youth grappling training session — Catch Jiu Jitsu Kaohsiung' },
-                { src: '4c91677d-27ee-4e09-a2de-9176a97a56ff.jpg',       alt: 'Junior BJJ students sparring at Catch Jiu Jitsu Kaohsiung' },
-                { src: 'e3e4346e-9a39-41e6-a9f4-63f4eff4edde.jpg',       alt: 'Kids martial arts class Kaohsiung — Brazilian Jiu Jitsu for children' },
-                { src: 'Untitled-1.jpg',                                  alt: 'Catch Jiu Jitsu Kaohsiung gym — BJJ classes for all ages' },
+                { src: '/dan-comp.webp', fallback: '/dan-comp.jpg', alt: 'Head Coach Dan Reid competing in BJJ — Catch Jiu Jitsu Kaohsiung' },
+                { src: '/Untitled-2.webp', fallback: '/Untitled-2.jpg', alt: 'Kids BJJ class training at Catch Jiu Jitsu Kaohsiung' },
+                { src: '/4a4f8e22-dd0b-494c-8c02-71b2b65d1a25.webp', fallback: '/4a4f8e22-dd0b-494c-8c02-71b2b65d1a25.jpg', alt: 'Youth grappling training session — Catch Jiu Jitsu Kaohsiung' },
+                { src: '/4c91677d-27ee-4e09-a2de-9176a97a56ff.webp', fallback: '/4c91677d-27ee-4e09-a2de-9176a97a56ff.jpg', alt: 'Junior BJJ students sparring at Catch Jiu Jitsu Kaohsiung' },
+                { src: '/e3e4346e-9a39-41e6-a9f4-63f4eff4edde.webp', fallback: '/e3e4346e-9a39-41e6-a9f4-63f4eff4edde.jpg', alt: 'Kids martial arts class Kaohsiung — Brazilian Jiu Jitsu for children' },
+                { src: '/Untitled-1.webp', fallback: '/Untitled-1.jpg', alt: 'Catch Jiu Jitsu Kaohsiung gym — BJJ classes for all ages' },
             ];
 
             /** Homepage hero — crossfade carousel + subtle Ken Burns (same photos as gallery, “day at Catch”) */
@@ -1272,8 +1285,13 @@ Open LINE Chat
                     const img = document.createElement('img');
                     img.src = item.src;
                     img.alt = item.alt;
+                    img.width = 1280;
+                    img.height = 720;
                     img.loading = i === 0 ? 'eager' : 'lazy';
                     img.decoding = 'async';
+                    if (item.fallback) {
+                        img.onerror = function () { this.onerror = null; this.src = item.fallback; };
+                    }
                     if (i === 0) {
                         img.fetchPriority = 'high';
                     }
@@ -1390,11 +1408,21 @@ Open LINE Chat
                 }
 
                 // 2. Get a unique list of plan names (groups) for the buttons
-                const uniquePlanGroups = [...new Set(availablePlans.map(p => p.plan_name))];
+                let uniquePlanGroups = [...new Set(availablePlans.map(p => p.plan_name))];
+                const hideIf = (keepNeedle, dropNeedle) => {
+                    const hasKeep = uniquePlanGroups.some(n => n.toLowerCase().includes(keepNeedle));
+                    const hasDrop = uniquePlanGroups.some(n => n.toLowerCase().includes(dropNeedle));
+                    if (hasKeep && hasDrop) {
+                        uniquePlanGroups = uniquePlanGroups.filter(n => !n.toLowerCase().includes(dropNeedle));
+                    }
+                };
+                hideIf('unlimited', 'full-week');
+                hideIf('3 classes', '3 days');
 
-                // 3. If the current plan isn't available for this age, select the first one as default
+                // Prefer Unlimited over the cheapest add-on (Competition Team)
                 if (!uniquePlanGroups.includes(currentPricingFilter.plan)) {
-                    currentPricingFilter.plan = uniquePlanGroups[0] || '';
+                    const unlimited = uniquePlanGroups.find(n => /unlimited/i.test(n));
+                    currentPricingFilter.plan = unlimited || uniquePlanGroups[0] || '';
                 }
 
                 // 4. Render the plan type selector buttons
@@ -1708,10 +1736,9 @@ Open LINE Chat
                     throw new Error('Invalid form submission detected.');
                 }
                 
-                // Validate name
                 const name = formData.get('name').trim();
-                if (name.length < 2 || name.length > 50 || !/^[A-Za-z\s\u4e00-\u9fff]+$/.test(name)) {
-                    throw new Error('Please enter a valid name (2-50 characters, letters and spaces only).');
+                if (name.length < 2 || name.length > 80) {
+                    throw new Error('Please enter your name (at least 2 characters).');
                 }
                 
                 // Validate age
@@ -1720,15 +1747,15 @@ Open LINE Chat
                     throw new Error('Please enter a valid age between 3 and 100.');
                 }
                 
-                // Validate phone
                 const phone = formData.get('phone').trim();
-                if (!/^[\+]?[0-9\s\-\(\)]{8,20}$/.test(phone)) {
+                const email = formData.get('email').trim();
+                if (!phone && !email) {
+                    throw new Error('Please leave a phone number or an email address.');
+                }
+                if (phone && !/^[\+]?[0-9\s\-\(\)]{8,20}$/.test(phone)) {
                     throw new Error('Please enter a valid phone number.');
                 }
-                
-                // Validate email
-                const email = formData.get('email').trim();
-                if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) {
+                if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
                     throw new Error('Please enter a valid email address.');
                 }
                 
@@ -1755,12 +1782,9 @@ Open LINE Chat
                 // Validate based on field type
                 switch(field.name) {
                     case 'name':
-                        if (value.length < 2 || value.length > 50) {
+                        if (value.length < 2 || value.length > 80) {
                             isValid = false;
-                            errorMessage = 'Name must be between 2 and 50 characters.';
-                        } else if (!/^[A-Za-z\s\u4e00-\u9fff]+$/.test(value)) {
-                            isValid = false;
-                            errorMessage = 'Name can only contain letters and spaces.';
+                            errorMessage = 'Please enter your name.';
                         }
                         break;
                         
@@ -1773,14 +1797,13 @@ Open LINE Chat
                         break;
                         
                     case 'phone':
-                        if (!/^[\+]?[0-9\s\-\(\)]{8,20}$/.test(value)) {
+                        if (value && !/^[\+]?[0-9\s\-\(\)]{8,20}$/.test(value)) {
                             isValid = false;
                             errorMessage = 'Please enter a valid phone number.';
                         }
                         break;
-                        
                     case 'email':
-                        if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value)) {
+                        if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
                             isValid = false;
                             errorMessage = 'Please enter a valid email address.';
                         }
@@ -1868,8 +1891,8 @@ Open LINE Chat
                 scheduleGridContainer.innerHTML = `<div class="text-center p-8 text-slate-500">Loading schedule...</div>`;
 
                 try {
-                    const plansUrl = new URL('index.php?api=get_plans', window.location.href).href;
-                    const classesUrl = new URL('index.php?api=get_classes', window.location.href).href;
+                    const plansUrl = '/index.php?api=get_plans';
+                    const classesUrl = '/index.php?api=get_classes';
                     const [plansResponse, classesResponse] = await Promise.all([
                         fetch(plansUrl, { cache: 'no-store' }),
                         fetch(classesUrl, { cache: 'no-store' })
@@ -2051,7 +2074,7 @@ Open LINE Chat
                     submitBtn.disabled = true;
                     
                     // Submit to our local handler
-                    fetch(new URL('free_trial_handler.php', window.location.href).href, {
+                    fetch('/free_trial_handler.php', {
                         method: 'POST',
                         body: formData,
                         cache: 'no-store'
@@ -2419,7 +2442,11 @@ Open LINE Chat
             }
         };
     </script>
-<script async="" defer="" src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBv57iaT2fK57-1mTZ70uBpq4EH-8blmU0&amp;libraries=places&amp;callback=initGoogleMapsHomepage"></script>
-<script defer src="js/home_nav_scroll.js"></script>
+<?php require __DIR__ . '/includes/home_maps_loader.php'; ?>
+<nav class="cjj-sticky-bar" aria-label="Quick links">
+<a href="https://line.me/R/ti/p/@catchjiujitsu">LINE</a>
+<a href="#weekly-schedule">Schedule</a>
+<a href="#location">Map</a>
+</nav>
 </body>
 </html>
