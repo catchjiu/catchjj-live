@@ -12,6 +12,25 @@ RewriteEngine On
 RewriteBase /
 
 # =========================================================================
+# BLOCK MAINTENANCE / DUMP FILES (safety net; scripts are also removed)
+# Keep: reset_password.php, admin/reset_member_password.php, setup_ticker.php,
+#       admin/setup_ticker.php, admin/check_in*
+# =========================================================================
+
+# Member password reset and ticker setup (admin-authenticated) must stay reachable.
+RewriteCond %{REQUEST_URI} !/reset_password(\.php)?$ [NC]
+RewriteCond %{REQUEST_URI} !/admin/reset_member_password(\.php)?$ [NC]
+RewriteCond %{REQUEST_URI} !/setup_ticker(\.php)?$ [NC]
+RewriteCond %{REQUEST_URI} !/admin/setup_ticker(\.php)?$ [NC]
+RewriteRule (^|/)(setup_|reset_|force_|detect_|test_|debug_|fix_)[^/]+(\.php|\.html)?$ - [F,L]
+
+# check_* diagnostics, but not the real check-in kiosk pages
+RewriteCond %{REQUEST_URI} !/admin/check_in [NC]
+RewriteRule (^|/)check_[^/]+(\.php|\.html)?$ - [F,L]
+
+RewriteRule (^|/)(create_uploads_directory|assign_default_academy|database_health_check|index-test|update_to_traditional_chinese|update_academies_table|find_active_members|get_members_copy|db_config_switcher|20i_php_urls_fix)(\.php)?$ - [F,L]
+
+# =========================================================================
 # URL REWRITING & REDIRECTION
 # =========================================================================
 
@@ -130,9 +149,6 @@ RewriteRule ^(.*)$ $1.php [L,QSA]
 # SECURITY & PERFORMANCE
 # =========================================================================
 
-# Test if mod_rewrite is working (remove in production)
-RewriteRule ^test-rewrite/?$ test-rewrite.php [L,QSA]
-
 # Block access to sensitive files and directories (but allow admin access)
 RewriteRule ^(includes|config|backup)/ - [F,L]
 
@@ -194,18 +210,22 @@ Header always set X-XSS-Protection "1; mode=block"
     ExpiresDefault "access plus 2 days"
 </IfModule>
 
-# Prevent access to sensitive files
-<Files "*.sql">
-    Order allow,deny
-    Deny from all
-</Files>
-
-<Files "*.log">
-    Order allow,deny
-    Deny from all
-</Files>
-
-<Files ".htaccess">
-    Order allow,deny
-    Deny from all
-</Files>
+# Prevent access to sensitive files (docs, dumps, shell, config)
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)\.(md|sql|sh|ini|conf|log|bak|backup|old|tmp)$">
+        Require all denied
+    </FilesMatch>
+    <FilesMatch "(?i)^\.(htaccess|htpasswd|user\.ini)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(?i)\.(md|sql|sh|ini|conf|log|bak|backup|old|tmp)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+    <Files ".htaccess">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>

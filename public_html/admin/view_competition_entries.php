@@ -423,20 +423,8 @@ mysqli_stmt_close($stats_stmt);
                 <a href="create_grey_belt_divisions.php?competition_id=<?php echo $competition_id; ?>" class="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700">
                     <i class="fas fa-plus mr-2"></i>Create Grey Belt Divisions
                 </a>
-                <a href="check_competition_categories_structure.php" class="bg-orange-600 text-white px-4 py-2 rounded-md hover:bg-orange-700">
-                    <i class="fas fa-search mr-2"></i>Check Database Structure
-                </a>
                 <a href="update_participant_counts.php?competition_id=<?php echo $competition_id; ?>" class="bg-yellow-600 text-white px-4 py-2 rounded-md hover:bg-yellow-700">
                     <i class="fas fa-sync mr-2"></i>Update Participant Counts
-                </a>
-                <a href="debug_competition_entries.php?competition_id=<?php echo $competition_id; ?>" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700">
-                    <i class="fas fa-bug mr-2"></i>Debug Entries
-                </a>
-                <a href="fix_weight_class_format.php?competition_id=<?php echo $competition_id; ?>" class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">
-                    <i class="fas fa-tools mr-2"></i>Fix Weight Formats
-                </a>
-                <a href="fix_remaining_weight_formats.php?competition_id=<?php echo $competition_id; ?>" class="bg-pink-600 text-white px-4 py-2 rounded-md hover:bg-pink-700">
-                    <i class="fas fa-wrench mr-2"></i>Fix Edge Cases
                 </a>
                 <a href="manage_competitions.php" class="bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700">Back to Competitions</a>
             </div>

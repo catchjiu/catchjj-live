@@ -171,8 +171,7 @@ mysqli_close($link);
         
         <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
             <h3 class="text-lg font-semibold text-yellow-800 mb-2">Note</h3>
-            <p class="text-yellow-700">This is a simplified version of the admin dashboard. Some features may be limited if certain database tables are missing. Use the debug version to check which tables exist.</p>
-            <p class="mt-2"><a href="admin_dashboard_debug.php" class="text-blue-600 hover:underline">Run Database Check</a></p>
+            <p class="text-yellow-700">This is a simplified version of the admin dashboard. Some features may be limited if certain database tables are missing.</p>
         </div>
     </div>
 </body>
