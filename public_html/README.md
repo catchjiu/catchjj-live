@@ -47,16 +47,15 @@ The contact form now includes multiple layers of spam protection to prevent auto
 
 **reCAPTCHA Setup**: This implementation uses the existing reCAPTCHA configuration from `signup.html`:
 
-1. **Site Key**: `6Le_u6UrAAAAAOniBUtLGjUOe8IYbOfNMsbs5dNL` (already configured)
-2. **Secret Key**: `6Le_u6UrAAAAAE9ERywwb2spN0mAw7xa4JhrksRg` (already configured in `free_trial_handler.php`)
+1. **Site Key** (public): PHP forms read `RECAPTCHA_SITE_KEY` via `getenv`, falling back to `6LduCkkuAAAAAM7xbExnIN5k60KYjaE-JXUohKEB`. Static HTML (`signup.html`, `comp/signup.html`) hardcodes that same public key.
+2. **Secret Key**: set the `RECAPTCHA_SECRET_KEY` environment variable (read via `getenv` in the form handlers). Do not commit the secret.
 
 The reCAPTCHA keys are shared between the signup form and free trial contact form, providing consistent spam protection across the site.
 
-**Note**: If you need to change the reCAPTCHA keys, update both:
-- `index.html` (site key)
-- `free_trial_handler.php` (secret key)
-- `signup.html` (site key)
-- `signup_handler_simple.php` (secret key)
+**Note**: If you need to change the reCAPTCHA keys, update:
+- Coolify env `RECAPTCHA_SITE_KEY` (optional; PHP fallback is in `includes/recaptcha_site_key.php`)
+- Coolify env `RECAPTCHA_SECRET_KEY` (secret key; handlers read it with `getenv`)
+- Static HTML site keys in `signup.html` and `comp/signup.html`
 
 ## Form Submission Flow
 

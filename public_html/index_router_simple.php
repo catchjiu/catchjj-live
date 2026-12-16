@@ -39,13 +39,6 @@ $routes = [
     'register' => 'register.php',
     'dashboard' => 'dashboard.php',
     'profile' => 'profile.php',
-    
-    // Test pages
-    'test_php_urls' => 'test_php_urls.php',
-    'test-rewrite' => 'test-rewrite.php',
-    'check_server_config' => 'check_server_config.php',
-    'detect_20i_config' => 'detect_20i_config.php',
-    '20i_php_urls_fix' => '20i_php_urls_fix.php',
 ];
 
 // Handle blog post URLs (blog/post-slug)

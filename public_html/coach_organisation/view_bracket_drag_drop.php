@@ -131,9 +131,6 @@ try {
                                 <a href="view_brackets.php?competition_id=<?php echo $competition_id; ?>" class="btn btn-primary">
                                     <i class="fas fa-arrow-left me-2"></i>Back to Brackets
                                 </a>
-                                <a href="test_bracket_display.php" class="btn btn-secondary">
-                                    <i class="fas fa-eye me-2"></i>View Test Bracket
-                                </a>
                             </div>
                         </div>
                     </div>

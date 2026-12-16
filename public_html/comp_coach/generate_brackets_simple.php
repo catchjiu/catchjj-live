@@ -155,5 +155,4 @@ if ($_POST && isset($_POST['generate'])) {
     }
 }
 
-echo "<br><p><a href='debug_generate_brackets.php'>Back to Diagnostics</a></p>";
 ?>

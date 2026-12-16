@@ -6,6 +6,7 @@ error_reporting(E_ALL);
 
 require_once "db_config.php";
 require_once "includes/event_registration_helpers.php";
+require_once "includes/recaptcha_site_key.php";
 session_start();
 
 // --- Page Data Fetching (NO LOGIN REQUIRED) ---
@@ -215,7 +216,7 @@ mysqli_close($link);
                 
                 <!-- reCAPTCHA -->
                 <div class="flex justify-center">
-                    <div class="g-recaptcha" data-sitekey="6Le_u6UrAAAAAOniBUtLGjUOe8IYbOfNMsbs5dNL" data-callback="onGuestRecaptchaSuccess" data-expired-callback="onGuestRecaptchaExpired"></div>
+                    <div class="g-recaptcha" data-sitekey="<?php echo recaptcha_site_key_attr(); ?>" data-callback="onGuestRecaptchaSuccess" data-expired-callback="onGuestRecaptchaExpired"></div>
                 </div>
                 <div id="guest-recaptcha-error" class="text-red-500 text-sm text-center hidden lang" data-lang-en="Please complete the reCAPTCHA verification" data-lang-zh="請完成reCAPTCHA驗證">Please complete the reCAPTCHA verification</div>
                 

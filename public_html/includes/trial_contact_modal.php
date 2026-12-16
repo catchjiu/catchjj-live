@@ -5,6 +5,8 @@ declare(strict_types=1);
  * Book a Free Trial modal — LINE (recommended) or email form.
  * Set $trialContactLang to 'en' or 'zh' before including.
  */
+require_once __DIR__ . '/recaptcha_site_key.php';
+
 $trialContactLang = $trialContactLang ?? ($pageLang ?? 'en');
 $isZh = ($trialContactLang === 'zh');
 
@@ -124,7 +126,7 @@ $lineIcon = '<svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox
 <div class="text-xs text-slate-500 mt-1"><?php echo htmlspecialchars($trialCopy['email_hint'], ENT_QUOTES, 'UTF-8'); ?></div>
 </div>
 <div class="flex justify-center">
-<div class="g-recaptcha" data-callback="onRecaptchaSuccess" data-expired-callback="onRecaptchaExpired" data-sitekey="6Le_u6UrAAAAAOniBUtLGjUOe8IYbOfNMsbs5dNL"></div>
+<div class="g-recaptcha" data-callback="onRecaptchaSuccess" data-expired-callback="onRecaptchaExpired" data-sitekey="<?php echo recaptcha_site_key_attr(); ?>"></div>
 </div>
 <div class="text-red-500 text-sm text-center hidden" id="recaptcha-error"><?php echo htmlspecialchars($trialCopy['recaptcha_error'], ENT_QUOTES, 'UTF-8'); ?></div>
 <button type="submit" class="w-full text-white bg-violet-600 hover:bg-violet-500 focus:ring-4 focus:outline-none focus:ring-violet-900 font-medium rounded-lg text-sm px-5 py-2.5 text-center opacity-50 cursor-not-allowed" disabled id="submit-btn"><?php echo htmlspecialchars($trialCopy['submit'], ENT_QUOTES, 'UTF-8'); ?></button>
