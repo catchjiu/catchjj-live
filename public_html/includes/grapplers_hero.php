@@ -21,7 +21,7 @@ $grapplersHeroImageAlt = $grapplersHeroImageAlt ?? '';
 $grapplersHeroEyebrow = $grapplersHeroEyebrow ?? '';
 $grapplersHeroTitleHtml = $grapplersHeroTitleHtml ?? '';
 $grapplersHeroDescription = $grapplersHeroDescription ?? '';
-$grapplersHeroCtaPrimary = $grapplersHeroCtaPrimary ?? ($isZhHero ? '預約免費試聽課' : 'Book a Free Trial Class');
+$grapplersHeroCtaPrimary = $grapplersHeroCtaPrimary ?? ($isZhHero ? '預約免費體驗課' : 'Book a Free Trial Class');
 $grapplersHeroCtaSecondary = $grapplersHeroCtaSecondary ?? '';
 $grapplersHeroCtaSecondaryHref = $grapplersHeroCtaSecondaryHref ?? '#day-in-class';
 $grapplersHeroImageFallback = $grapplersHeroImageFallback ?? 'https://placehold.co/1200x800/1a1a22/a78bfa?text=BJJ';

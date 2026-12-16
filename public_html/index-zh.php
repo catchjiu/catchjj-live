@@ -32,14 +32,13 @@ if (!isset($_GET['api'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php require_once __DIR__ . '/google_analytics.php'; ?>
-    <title>高雄兒童巴西柔術｜Brazilian Jiu Jitsu｜Catch 柔術</title>
-    <meta name="description" content="高雄前金區兒童與成人的巴西柔術、柔道、摔跤整合訓練。Catch 柔術提供最專業的高雄巴西柔術兒童課程與青少年、成人班次。預約免費試聽。">
-    <meta name="keywords" content="高雄巴西柔術,高雄兒童巴西柔術,高雄柔術,高雄兒童武術,兒童巴西柔術,Catch柔術,Kids BJJ Kaohsiung">
+    <title>Catch 巴西柔術｜高雄巴西柔術・兒童與成人柔術、柔道</title>
+    <meta name="description" content="高雄前金區巴西柔術，兒童、青少年與成人課程，另有柔道。預約免費體驗。">
     <meta name="robots" content="index,follow">
-    <link rel="canonical" href="https://catchjj.com/index-zh.php">
+    <link rel="canonical" href="https://catchjj.com/index-zh">
 
     <link rel="alternate" hreflang="en" href="https://catchjj.com/">
-    <link rel="alternate" hreflang="zh-TW" href="https://catchjj.com/index-zh.php">
+    <link rel="alternate" hreflang="zh-TW" href="https://catchjj.com/index-zh">
     <link rel="alternate" hreflang="x-default" href="https://catchjj.com/">
 
     <?php require_once "seo_helper.php"; ?>
@@ -55,10 +54,12 @@ if (!isset($_GET['api'])) {
     
     // Output Open Graph and Twitter Card tags
     outputSEOTags(
-        "高雄兒童巴西柔術 | Catch 柔術 | Kids BJJ Kaohsiung",
-        "高雄市前金區專業的兒童與成人巴西柔術、柔道、摔跤整合訓練。線上預約免費試聽。",
+        "Catch 巴西柔術｜高雄巴西柔術・兒童與成人柔術、柔道",
+        "高雄前金區巴西柔術，兒童、青少年與成人課程，另有柔道。預約免費體驗。",
         SITE_URL . '/logo.png',
-        SITE_URL . '/index-zh.php'
+        SITE_URL . '/index-zh',
+        'website',
+        'zh_TW'
     );
 
     // Structured data — all three schemas output in <head>
@@ -67,16 +68,7 @@ if (!isset($_GET['api'])) {
     outputStructuredData(getFAQSchema());
     ?>
     
-    <script src="https://cdn.tailwindcss.com" defer></script>
-    <script defer>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="/css/catchjj.css">
     <link rel="icon" href="/favicon.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -252,21 +244,49 @@ if (!isset($_GET['api'])) {
         .hero-carousel-copy .cjj-hero-subtitle + #open-contact-modal-top {
             margin-top: 1.4rem !important;
         }
-        #open-contact-modal-top,
-        #open-contact-modal-bottom {
-            background: rgba(255, 255, 255, 0.04) !important;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        #open-contact-modal-top {
+            background: #7c3aed !important;
+            border: 1px solid #7c3aed !important;
             color: #ffffff !important;
-            font-weight: 600;
-            font-size: 0.75rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            padding: 0.85rem 2.4rem;
-            border-radius: 6px;
-            box-shadow: none;
-            transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.06em;
+            text-transform: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 24px rgba(124, 58, 237, 0.35);
+        }
+        #open-contact-modal-bottom {
+            background: #7c3aed !important;
+            border: 1px solid #7c3aed !important;
+            color: #ffffff !important;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.06em;
+            text-transform: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 0.75rem;
+        }
+        .cjj-hero-h1 {
+            font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+            font-weight: 800;
+            font-size: clamp(1.35rem, 4.2vw, 2.35rem);
+            letter-spacing: -0.03em;
+            color: #fff;
+            line-height: 1.15;
+            text-transform: none;
+            text-shadow: 0 2px 24px rgba(0,0,0,0.85);
+        }
+        .cjj-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; justify-content: center; align-items: center; margin-top: 1.5rem; }
+        .cjj-hero-secondary { color: #e2e8f0; font-weight: 600; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 4px; }
+        .cjj-lang-toggle { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; margin-right: 0.75rem; }
+        .cjj-lang-toggle a { color: #94a3b8; }
+        .cjj-lang-toggle .is-current { color: #c4b5fd; }
+        .cjj-sticky-bar { display: none; }
+        @media (max-width: 767px) {
+            .cjj-sticky-bar { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: rgba(12,12,15,0.96); border-top: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom)); justify-content: space-around; }
+            .cjj-sticky-bar a { color: #e2e8f0; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; text-align: center; text-decoration: none; padding: 0.35rem; }
+            body { padding-bottom: 4.5rem; }
         }
         #open-contact-modal-top:hover,
         #open-contact-modal-bottom:hover {
@@ -638,22 +658,19 @@ if (!isset($_GET['api'])) {
 </head>
 <body class="bg-[#08080a] text-slate-200 antialiased">
 <!-- noscript Chinese content — guarantees crawlers without JS execution see full keyword set -->
-<noscript>
-<div aria-hidden="true" lang="zh-Hant" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;">
-<h1>Catch 柔術 — 高雄兒童巴西柔術道場</h1>
-<p>高雄市前金區最專業的巴西柔術兒童課程。我們提供高雄的巴西柔術兒童訓練，涵蓋幼兒柔術（5–8歲）、青少年柔術（9–15歲）及成人巴西柔術（16歲以上）。高雄兒童武術、高雄柔術、高雄巴西柔術首選道場。</p>
-<address>高雄市前金區中華三路79號3樓 | 電話：請見網站</address>
-</div>
-</noscript>
 <nav class="bg-[#0c0c0f]/95 backdrop-blur-md border-b border-white/[0.06] fixed top-0 left-0 right-0 z-40 shadow-[0_8px_30px_rgba(0,0,0,0.35)]" id="navbar">
 <div class="container mx-auto px-4">
 <div class="flex justify-between items-center h-20">
 <a aria-label="Catch 柔術學院 — 首頁" class="cjj-nav-brand flex items-center shrink-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" href="#home">
-<img alt="" class="cjj-nav-brand-logo" height="32" width="32" onerror="this.onerror=null;this.src='logo.png';" src="small%20logo.png"/>
+<img alt="Catch 柔術" class="cjj-nav-brand-logo" height="32" width="32" onerror="this.onerror=null;this.src='/logo.png';" src="/small%20logo.png"/>
 <span class="cjj-nav-brand-text">Catch 柔術學院</span>
 </a>
 <div class="cjj-nav-mobile-toggle flex items-center">
-<a class="cjj-nav-login focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" href="/login.php">登入</a>
+<div class="cjj-lang-toggle" lang="zh-Hant">
+<a href="/?lang=en">EN</a>
+<span aria-hidden="true">|</span>
+<span class="is-current">中文</span>
+</div>
 <button class="text-slate-200 hover:text-violet-400 focus:outline-none transition-colors" id="mobile-menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu">
 <svg class="h-6 w-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M4 6h16M4 12h16m-7 6h7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
@@ -663,26 +680,20 @@ if (!isset($_GET['api'])) {
 </div>
 </div>
 <div class="bg-[#0c0c0f] border-t border-white/10" id="mobile-menu">
+<a class="block w-full text-left py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#weekly-schedule">課程表</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#about">關於</a>
-<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="youth-grapplers-zh.php">幼兒柔術</a>
-<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="junior-grapplers-zh.php">青少年柔術</a>
-<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="adult-grapplers-zh.php">成人柔術</a>
+<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="/youth-grapplers-zh.php">幼兒柔術</a>
+<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="/junior-grapplers-zh.php">青少年柔術</a>
+<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="/adult-grapplers-zh.php">成人柔術</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#coaches">教練</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#pricing">價格</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#testimonials">家長推薦</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#gallery">照片庫</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#faq">常見問題</a>
-<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="/blog.php">部落格</a>
-<a class="block w-full text-left py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#weekly-schedule">課程表</a>
+<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="/blog">部落格</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#location">位置</a>
 <a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="#contact">聯絡我們</a>
-<div class="cjj-nav-menu-lang py-3 px-4 border-t border-white/10">
-<div class="flex items-center space-x-4 text-base mt-2">
-<a class="font-normal text-slate-500 hover:text-violet-400 transition-colors" href="index.php?lang=en">English</a>
-<span class="text-slate-600">|</span>
-<span class="font-bold text-violet-400">中文</span>
-</div>
-</div>
+<a class="block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04] hover:text-slate-200 nav-link uppercase transition-colors" href="/login.php">登入</a>
 </div>
 </nav>
 <div class="ticker-wrap" id="ticker-wrap" aria-label="Latest news and achievements" role="marquee">
@@ -695,11 +706,12 @@ if (!isset($_GET['api'])) {
 <div aria-hidden="true" class="absolute inset-0 z-0 bg-[#0c0c0f]" id="hero-carousel-track"></div>
 <div class="absolute inset-0 z-[1] bg-gradient-to-b from-black/70 via-[#08080a]/80 to-[#08080a] pointer-events-none"></div>
 <div class="hero-carousel-copy relative z-[2] text-center py-12 md:py-16 px-4 w-full max-w-4xl mx-auto">
-<h1 class="text-4xl md:text-6xl font-black text-slate-100 tracking-tight reveal">
-<span class="cjj-hero-cinematic">Catch 柔術</span>
-</h1>
-<p class="cjj-hero-subtitle mt-4 text-lg md:text-2xl font-semibold text-slate-100 reveal reveal-delay-1">高雄頂級柔術學院</p>
-<button class="mt-6 bg-violet-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-violet-900/40 transition hover:bg-violet-500 hover:scale-105 reveal reveal-delay-2" id="open-contact-modal-top">預約免費試聽課</button>
+<p class="cjj-hero-cinematic reveal">Catch 柔術</p>
+<h1 class="cjj-hero-h1 mt-4 reveal reveal-delay-1">高雄巴西柔術｜兒童・青少年・成人</h1>
+<div class="cjj-hero-actions reveal reveal-delay-2">
+<button class="bg-violet-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-violet-900/40 transition hover:bg-violet-500" id="open-contact-modal-top" type="button">預約免費體驗課</button>
+<a class="cjj-hero-secondary" href="#weekly-schedule">課表與價格</a>
+</div>
 </div>
 </header>
 <div class="section-divider" aria-hidden="true">
@@ -756,19 +768,19 @@ if (!isset($_GET['api'])) {
 <h2 class="text-3xl font-bold text-slate-100 border-b-4 border-yellow-500 pb-2 inline-block">認識教練</h2>
 <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
 <div class="reveal reveal-delay-1">
-<img alt="Dan Reid" class="cjj-coach-photo-btn w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" id="open-dan-modal-photo" src="IMG_8762.jpg"/>
+<img alt="Dan Reid" class="cjj-coach-photo-btn w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" id="open-dan-modal-photo" src="/IMG_8762.webp" width="128" height="128" loading="lazy" onerror="this.onerror=null;this.src='/IMG_8762.jpg';"/>
 <h3 class="mt-4 text-xl font-bold text-slate-100">Dan Reid</h3>
 <p class="text-slate-400">總教練</p>
 <button class="mt-2 text-sm text-violet-400 hover:text-violet-300 hover:underline" id="open-dan-modal">查看履歷</button>
 </div>
 <div class="reveal reveal-delay-2">
-<img alt="Steven Lee" class="cjj-coach-photo-btn w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" id="open-steven-modal-photo" src="steven (1).jpg"/>
+<img alt="Steven Lee" class="cjj-coach-photo-btn w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" id="open-steven-modal-photo" src="/steven-1.webp" width="128" height="128" loading="lazy" onerror="this.onerror=null;this.src='/steven%20(1).jpg';"/>
 <h3 class="mt-4 text-xl font-bold text-slate-100">Steven Lee</h3>
 <p class="text-slate-400">柔道教練</p>
 <button class="mt-2 text-sm text-violet-400 hover:text-violet-300 hover:underline" id="open-steven-modal">查看履歷</button>
 </div>
 <div class="reveal reveal-delay-3">
-<img alt="Xiaoniu" class="cjj-coach-photo-btn w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" id="open-xiaoniu-modal-photo" src="xiaoniu.jpg"/>
+<img alt="Xiaoniu" class="cjj-coach-photo-btn w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" id="open-xiaoniu-modal-photo" src="/xiaoniu.webp" width="128" height="128" loading="lazy" onerror="this.onerror=null;this.src='/xiaoniu.jpg';"/>
 <h3 class="mt-4 text-xl font-bold text-slate-100">Xiaoniu</h3>
 <p class="text-slate-400">摔跤教練</p>
 <button class="mt-2 text-sm text-violet-400 hover:text-violet-300 hover:underline" id="open-xiaoniu-modal">查看履歷</button>
@@ -786,10 +798,10 @@ if (!isset($_GET['api'])) {
 <div>
 <label class="text-lg font-semibold text-slate-100">1. 選擇年齡組</label>
 <div class="mt-2 flex rounded-lg overflow-hidden border border-white/10 shadow-sm" id="pricing-age-selector" role="group">
-<button class="pricing-age-btn w-full px-4 py-2 text-sm font-medium text-slate-400 bg-zinc-950 hover:bg-white/[0.06] focus:z-10 focus:ring-2 focus:ring-violet-500 transition-colors" data-age="adult" type="button">
+<button class="pricing-age-btn w-full px-4 py-2 text-sm font-medium text-white bg-violet-600 hover:bg-violet-700 focus:z-10 focus:ring-2 focus:ring-violet-500 focus:outline-none transition-colors" data-age="adult" type="button">
 <span>成人</span>
 </button>
-<button class="pricing-age-btn w-full px-4 py-2 text-sm font-medium text-white bg-violet-600 hover:bg-violet-700 focus:z-10 focus:ring-2 focus:ring-violet-500 focus:outline-none transition-colors" data-age="child" type="button">
+<button class="pricing-age-btn w-full px-4 py-2 text-sm font-medium text-slate-400 bg-zinc-950 hover:bg-white/[0.06] focus:z-10 focus:ring-2 focus:ring-violet-500 transition-colors" data-age="child" type="button">
 <span>兒童</span>
 </button>
 </div>
@@ -893,7 +905,7 @@ if (!isset($_GET['api'])) {
 </div>
 <aside class="space-y-8">
 <div class="cjj-panel p-6 text-center rounded-2xl transition reveal">
-<img alt="Head Instructor Dan Reid" class="w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/128x128/e0e0e0/333333?text=Dan';" src="IMG_8762.jpg"/>
+<img alt="Head Instructor Dan Reid" class="w-32 h-32 rounded-full mx-auto shadow-lg border-4 border-slate-600 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/128x128/e0e0e0/333333?text=Dan';" src="/IMG_8762.webp" width="128" height="128" loading="lazy" onerror="this.onerror=null;this.src='/IMG_8762.jpg';"/>
 <h3 class="mt-4 text-2xl font-bold text-slate-100">丹・里德教練</h3>
 <p class="text-slate-400 font-semibold">總教練</p>
 <div class="mt-4 space-y-2 text-left">
@@ -959,11 +971,11 @@ if (!isset($_GET['api'])) {
 </div>
 <section class="mt-16 text-center cjj-panel p-10 rounded-2xl transition reveal" id="contact">
 <h2 class="text-3xl font-bold text-slate-100">準備好加入樂趣了嗎？</h2>
-<p class="mt-2 text-slate-400 max-w-2xl mx-auto">立即報名參加免費試聽課程，看看為什麼孩子和家長都喜歡 Catch 柔術。無需任何經驗！</p>
+<p class="mt-2 text-slate-400 max-w-2xl mx-auto">立即報名參加免費體驗課程，看看為什麼孩子和家長都喜歡 Catch 柔術。無需任何經驗！</p>
 <p class="mt-4 text-sm text-slate-500 leading-relaxed">
 <span lang="zh-Hant">成人與兒童巴西柔術及柔道 — 高雄</span>
 </p>
-<button class="mt-6 bg-violet-600 text-white font-bold py-4 px-8 rounded-xl shadow-lg shadow-violet-900/40 transition hover:bg-violet-500 hover:scale-105" id="open-contact-modal-bottom">預約免費試聽課</button>
+<button class="mt-6 bg-violet-600 text-white font-bold py-4 px-8 rounded-xl shadow-lg shadow-violet-900/40 transition hover:bg-violet-500 hover:scale-105" id="open-contact-modal-bottom">預約免費體驗課</button>
 </section>
 </div>
 <div class="section-divider" aria-hidden="true">
@@ -987,13 +999,13 @@ if (!isset($_GET['api'])) {
 </div>
 <div class="flex justify-center space-x-6">
 <a aria-label="Facebook" class="text-slate-500 hover:text-violet-400 transition" href="https://www.facebook.com/catchjiujitsu" rel="noopener noreferrer" target="_blank">
-<img alt="Facebook" class="w-8 h-8" src="facebook.png"/>
+<img alt="Facebook" class="w-8 h-8" src="/facebook.png" width="32" height="32"/>
 </a>
 <a aria-label="Instagram" class="text-slate-500 hover:text-violet-400 transition" href="https://www.instagram.com/catchjiujitsu" rel="noopener noreferrer" target="_blank">
-<img alt="Instagram" class="w-8 h-8" src="instagram.png"/>
+<img alt="Instagram" class="w-8 h-8" src="/instagram.png" width="32" height="32"/>
 </a>
 <a aria-label="Line" class="text-slate-500 hover:text-violet-400 transition" href="https://line.me/R/ti/p/@catchjiujitsu" rel="noopener noreferrer" target="_blank">
-<img alt="Line" class="w-8 h-8" src="line.png"/>
+<img alt="Line" class="w-8 h-8" src="/line.png" width="32" height="32"/>
 </a>
 </div>
 <div class="mt-8 pt-8 border-t border-white/10 text-sm text-slate-600">
@@ -1033,7 +1045,7 @@ if (!isset($_GET['api'])) {
 <div class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 hidden" id="contact-modal">
 <div class="bg-[#121216] text-slate-200 border border-white/[0.08] rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col">
 <header class="flex items-center justify-between p-4 border-b border-white/10">
-<h3 class="text-2xl font-bold text-slate-100">預約免費試聽課</h3>
+<h3 class="text-2xl font-bold text-slate-100">預約免費體驗課</h3>
 <button class="text-slate-500 hover:text-slate-100 text-3xl" id="close-contact-modal">×</button>
 </header>
 <div class="p-6 overflow-auto" id="form-container">
@@ -1043,7 +1055,7 @@ if (!isset($_GET['api'])) {
 <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-[#06C755] bg-[#06C755]/20 px-2 py-0.5 rounded-full mb-3">推薦</span>
 <h4 class="text-lg font-bold text-slate-100 mb-1">透過 LINE 聯絡我們</h4>
 <p class="text-sm text-slate-400 mb-4">點擊下方按鈕開啟對話。請告訴我們您的姓名、年齡，以及希望來訪的時間。</p>
-<a class="flex items-center justify-center gap-2 w-full text-white font-semibold rounded-lg text-sm px-5 py-3 text-center transition hover:brightness-110" href="https://line.me/R/oaMessage/@catchjiujitsu/?%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E9%A0%90%E7%B4%84%E5%85%8D%E8%B2%BB%E8%A9%A6%E8%81%BD%E8%AA%B2" rel="noopener noreferrer" style="background-color:#06C755" target="_blank">
+<a class="flex items-center justify-center gap-2 w-full text-white font-semibold rounded-lg text-sm px-5 py-3 text-center transition hover:brightness-110" href="https://line.me/R/oaMessage/@catchjiujitsu/?%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E9%A0%90%E7%B4%84%E5%85%8D%E8%B2%BB%E9%AB%94%E9%A9%97%E8%AA%B2" rel="noopener noreferrer" style="background-color:#06C755" target="_blank">
 <svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
 開啟 LINE 對話
 </a>
@@ -1060,7 +1072,7 @@ if (!isset($_GET['api'])) {
 <button class="flex items-center gap-1 text-sm text-slate-400 hover:text-slate-200 mb-4 transition" id="trial-back-to-choice" type="button">
 <span aria-hidden="true">←</span> 返回
 </button>
-<form action="free_trial_handler.php" class="space-y-4" id="contact-form" method="POST">
+<form action="/free_trial_handler.php" class="space-y-4" id="contact-form" method="POST">
 <input id="user-language" name="language" type="hidden" value="zh"/>
 <input name="contact_method" type="hidden" value="email"/>
 <!-- Honeypot field to catch bots -->
@@ -1071,23 +1083,23 @@ if (!isset($_GET['api'])) {
 <input id="csrf-token" name="csrf_token" type="hidden"/>
 <div>
 <label class="block mb-2 text-sm font-medium text-slate-100" for="name">姓名</label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="name" maxlength="50" minlength="2" name="name" pattern="[A-Za-z\s\u4e00-\u9fff]+" required="" title="Please enter a valid name (letters and spaces only)" type="text"/>
-<div class="text-xs text-slate-500 mt-1">最少2個字符，僅限字母和空格</div>
+<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="name" maxlength="80" minlength="2" name="name" autocomplete="name" required="" title="請輸入姓名" type="text"/>
+<div class="text-xs text-slate-500 mt-1">您的姓名</div>
 </div>
 <div>
 <label class="block mb-2 text-sm font-medium text-slate-100" for="age">年齡</label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="age" max="100" min="3" name="age" required="" title="Please enter a valid age between 3 and 100" type="number"/>
+<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="age" max="100" min="3" name="age" autocomplete="off" inputmode="numeric" required="" title="Please enter a valid age between 3 and 100" type="number"/>
 <div class="text-xs text-slate-500 mt-1">年齡必須在3到100之間</div>
 </div>
 <div>
 <label class="block mb-2 text-sm font-medium text-slate-100" for="phone">電話號碼</label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="phone" name="phone" pattern="[\+]?[0-9\s\-\(\)]{8,20}" required="" title="Please enter a valid phone number" type="tel"/>
-<div class="text-xs text-slate-500 mt-1">請輸入有效的電話號碼，如需要可包含國家代碼</div>
+<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="phone" name="phone" autocomplete="tel" title="請輸入電話" type="tel"/>
+<div class="text-xs text-slate-500 mt-1">電話或電子郵件擇一即可</div>
 </div>
 <div>
 <label class="block mb-2 text-sm font-medium text-slate-100" for="email">電子郵件</label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="email" name="email" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" required="" title="Please enter a valid email address" type="email"/>
-<div class="text-xs text-slate-500 mt-1">請輸入有效的電子郵件地址</div>
+<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="email" name="email" autocomplete="email" title="請輸入電子郵件" type="email"/>
+<div class="text-xs text-slate-500 mt-1">電話或電子郵件擇一即可</div>
 </div>
 <!-- reCAPTCHA -->
 <div class="flex justify-center">
@@ -1123,9 +1135,9 @@ if (!isset($_GET['api'])) {
 <div class="p-6 overflow-auto text-slate-300">
 <p class="mb-6">Dan 教練練習柔術已有 17 年，並在職業生涯中積極參賽。最近，他在台灣 Marianas Pro 黑帶組奪冠。除了漫長而成功的柔術生涯外，Dan 也是一位不敗的綜合格鬥選手，戰績為 5 勝 0 負。儘管他在比賽中成就斐然，作為教練才真正發光發熱，以培養國內頂尖格鬥運動員而聞名。Catch 柔術已協助國內許多優秀的兒童與成人學員，在全國及國際賽事中大放異彩。</p>
 <div class="grid grid-cols-3 gap-4">
-<img alt="Dan in action" class="rounded-lg object-cover w-full h-full" src="dan-comp.jpg"/>
-<img alt="Dan coaching" class="rounded-lg object-cover w-full h-full" src="dan-2.jpg"/>
-<img alt="Dan with students" class="rounded-lg object-cover w-full h-full" src="dan-3.jpg"/>
+<img alt="Dan in action" class="rounded-lg object-cover w-full h-full" src="/dan-comp.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/dan-comp.jpg';"/>
+<img alt="Dan coaching" class="rounded-lg object-cover w-full h-full" src="/dan-2.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/dan-2.jpg';"/>
+<img alt="Dan with students" class="rounded-lg object-cover w-full h-full" src="/dan-3.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/dan-3.jpg';"/>
 </div>
 </div>
 </div>
@@ -1142,9 +1154,9 @@ if (!isset($_GET['api'])) {
 <div class="p-6 overflow-auto text-slate-300">
 <p class="mb-6">義翔練習柔道已經十餘年。從國中開始接觸後，他便踏上了選手的這條路。在這條路上，他拿過全國賽的冠軍，也當過幾次國手。然而，對他而言最重要的還是柔道教會了他許多的禮儀，也帶給了他面對人生應有的正確心態。柔道講求「精力善用，自他共榮」，義翔希望可以把這句話的精神傳遞給來上他的課的小朋友們，不只健身也健心，讓身心一起成長。</p>
 <div class="grid grid-cols-3 gap-4">
-<img alt="Steven in action" class="rounded-lg object-cover w-full h-full" src="steven-comp.jpg"/>
-<img alt="Steven coaching" class="rounded-lg object-cover w-full h-full" src="steven-warm.jpg"/>
-<img alt="Steven with students" class="rounded-lg object-cover w-full h-full" src="steven3.jpg"/>
+<img alt="Steven in action" class="rounded-lg object-cover w-full h-full" src="/steven-comp.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/steven-comp.jpg';"/>
+<img alt="Steven coaching" class="rounded-lg object-cover w-full h-full" src="/steven-warm.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/steven-warm.jpg';"/>
+<img alt="Steven with students" class="rounded-lg object-cover w-full h-full" src="/steven3.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/steven3.jpg';"/>
 </div>
 </div>
 </div>
@@ -1161,9 +1173,9 @@ if (!isset($_GET['api'])) {
 <div class="p-6 overflow-auto text-slate-300">
 <p class="mb-6">小牛教練是一位真正的綜合格鬥家，曾在多種不同風格的比賽中獲勝。小牛是兩屆全國搏擊柔術冠軍（並入選國家隊），也是全國柔術錦標賽的亞軍。他還是一名活躍的綜合格鬥選手，並曾參加過踢拳和散打比賽。他也是高雄市的摔跤冠軍，以其強力的摔法而聞名。</p>
 <div class="grid grid-cols-3 gap-4">
-<img alt="Xiaoniu in action" class="rounded-lg object-cover w-full h-full" src="xiaoniu-comp.jpg"/>
-<img alt="Xiaoniu coaching" class="rounded-lg object-cover w-full h-full" src="xiaoniu-comp2.jpg"/>
-<img alt="Xiaoniu with students" class="rounded-lg object-cover w-full h-full" src="xiaoniu-comp3.jpg"/>
+<img alt="Xiaoniu in action" class="rounded-lg object-cover w-full h-full" src="/xiaoniu-comp.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/xiaoniu-comp.jpg';"/>
+<img alt="Xiaoniu coaching" class="rounded-lg object-cover w-full h-full" src="/xiaoniu-comp2.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/xiaoniu-comp2.jpg';"/>
+<img alt="Xiaoniu with students" class="rounded-lg object-cover w-full h-full" src="/xiaoniu-comp3.webp" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='/xiaoniu-comp3.jpg';"/>
 </div>
 </div>
 </div>
@@ -1178,7 +1190,7 @@ if (!isset($_GET['api'])) {
                 const track = document.getElementById('ticker-track');
                 if (!track) return;
 
-                fetch(new URL('api/ticker.php?lang=zh', window.location.href).href)
+                fetch('/api/ticker.php?lang=zh')
                     .then(r => r.json())
                     .then(items => {
                         if (!items || !items.length) return;
@@ -1249,16 +1261,16 @@ if (!isset($_GET['api'])) {
             // --- State Variables ---
             let allPlans = [];
             let allClasses = [];
-            let currentPricingFilter = { age: 'child', plan: '' }; // Default to child
+            let currentPricingFilter = { age: 'adult', plan: '' };
             let currentScheduleFilter = { age: 'child' }; // Default to child
             let currentImageIndex = 0;
             const galleryImages = [
-                { src: 'dan-comp.jpg',                                    alt: 'Head Coach Dan Reid competing in BJJ — Catch Jiu Jitsu Kaohsiung 高雄巴西柔術' },
-                { src: 'Untitled-2.jpg',                                  alt: 'Kids BJJ class training at Catch Jiu Jitsu Kaohsiung 高雄兒童巴西柔術課程' },
-                { src: '4a4f8e22-dd0b-494c-8c02-71b2b65d1a25.jpg',       alt: 'Youth grappling training session — Catch Jiu Jitsu Kaohsiung 高雄青少年柔術' },
-                { src: '4c91677d-27ee-4e09-a2de-9176a97a56ff.jpg',       alt: 'Junior BJJ students sparring at Catch Jiu Jitsu 高雄前金區兒童柔術' },
-                { src: 'e3e4346e-9a39-41e6-a9f4-63f4eff4edde.jpg',       alt: 'Kids martial arts class Kaohsiung — Brazilian Jiu Jitsu for children 高雄兒童武術' },
-                { src: 'Untitled-1.jpg',                                  alt: 'Catch Jiu Jitsu Kaohsiung gym — BJJ classes for all ages 高雄巴西柔術道場' },
+                { src: '/dan-comp.webp', fallback: '/dan-comp.jpg', alt: 'Head Coach Dan Reid competing in BJJ — Catch Jiu Jitsu Kaohsiung 高雄巴西柔術' },
+                { src: '/Untitled-2.webp', fallback: '/Untitled-2.jpg', alt: 'Kids BJJ class training at Catch Jiu Jitsu Kaohsiung 高雄兒童巴西柔術課程' },
+                { src: '/4a4f8e22-dd0b-494c-8c02-71b2b65d1a25.webp', fallback: '/4a4f8e22-dd0b-494c-8c02-71b2b65d1a25.jpg', alt: 'Youth grappling training session — Catch Jiu Jitsu Kaohsiung 高雄青少年柔術' },
+                { src: '/4c91677d-27ee-4e09-a2de-9176a97a56ff.webp', fallback: '/4c91677d-27ee-4e09-a2de-9176a97a56ff.jpg', alt: 'Junior BJJ students sparring at Catch Jiu Jitsu 高雄前金區兒童柔術' },
+                { src: '/e3e4346e-9a39-41e6-a9f4-63f4eff4edde.webp', fallback: '/e3e4346e-9a39-41e6-a9f4-63f4eff4edde.jpg', alt: 'Kids martial arts class Kaohsiung — Brazilian Jiu Jitsu for children 高雄兒童武術' },
+                { src: '/Untitled-1.webp', fallback: '/Untitled-1.jpg', alt: 'Catch Jiu Jitsu Kaohsiung gym — BJJ classes for all ages 高雄巴西柔術道場' },
             ];
 
             /** Homepage hero — crossfade carousel + subtle Ken Burns (same photos as gallery, “day at Catch”) */
@@ -1272,8 +1284,13 @@ if (!isset($_GET['api'])) {
                     const img = document.createElement('img');
                     img.src = item.src;
                     img.alt = item.alt;
+                    img.width = 1280;
+                    img.height = 720;
                     img.loading = i === 0 ? 'eager' : 'lazy';
                     img.decoding = 'async';
+                    if (item.fallback) {
+                        img.onerror = function () { this.onerror = null; this.src = item.fallback; };
+                    }
                     if (i === 0) {
                         img.fetchPriority = 'high';
                     }
@@ -1391,11 +1408,20 @@ if (!isset($_GET['api'])) {
                 }
 
                 // 2. Get a unique list of plan names (groups) for the buttons
-                const uniquePlanGroups = [...new Set(availablePlans.map(p => p.plan_name))];
+                let uniquePlanGroups = [...new Set(availablePlans.map(p => p.plan_name))];
+                const hideIf = (keepNeedle, dropNeedle) => {
+                    const hasKeep = uniquePlanGroups.some(n => n.toLowerCase().includes(keepNeedle));
+                    const hasDrop = uniquePlanGroups.some(n => n.toLowerCase().includes(dropNeedle));
+                    if (hasKeep && hasDrop) {
+                        uniquePlanGroups = uniquePlanGroups.filter(n => !n.toLowerCase().includes(dropNeedle));
+                    }
+                };
+                hideIf('unlimited', 'full-week');
+                hideIf('3 classes', '3 days');
 
-                // 3. If the current plan isn't available for this age, select the first one as default
                 if (!uniquePlanGroups.includes(currentPricingFilter.plan)) {
-                    currentPricingFilter.plan = uniquePlanGroups[0] || '';
+                    const unlimited = uniquePlanGroups.find(n => /unlimited/i.test(n));
+                    currentPricingFilter.plan = unlimited || uniquePlanGroups[0] || '';
                 }
 
                 // 4. Render the plan type selector buttons
@@ -1723,10 +1749,9 @@ if (!isset($_GET['api'])) {
                     throw new Error('Invalid form submission detected.');
                 }
                 
-                // Validate name
                 const name = formData.get('name').trim();
-                if (name.length < 2 || name.length > 50 || !/^[A-Za-z\s\u4e00-\u9fff]+$/.test(name)) {
-                    throw new Error('Please enter a valid name (2-50 characters, letters and spaces only).');
+                if (name.length < 2 || name.length > 80) {
+                    throw new Error('請輸入姓名（至少2個字）。');
                 }
                 
                 // Validate age
@@ -1735,16 +1760,16 @@ if (!isset($_GET['api'])) {
                     throw new Error('Please enter a valid age between 3 and 100.');
                 }
                 
-                // Validate phone
                 const phone = formData.get('phone').trim();
-                if (!/^[\+]?[0-9\s\-\(\)]{8,20}$/.test(phone)) {
-                    throw new Error('Please enter a valid phone number.');
-                }
-                
-                // Validate email
                 const email = formData.get('email').trim();
-                if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) {
-                    throw new Error('Please enter a valid email address.');
+                if (!phone && !email) {
+                    throw new Error('請留下電話或電子郵件（擇一即可）。');
+                }
+                if (phone && !/^[\+]?[0-9\s\-\(\)]{8,20}$/.test(phone)) {
+                    throw new Error('請輸入有效的電話號碼。');
+                }
+                if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    throw new Error('請輸入有效的電子郵件地址。');
                 }
                 
                 return true;
@@ -1770,12 +1795,9 @@ if (!isset($_GET['api'])) {
                 // Validate based on field type
                 switch(field.name) {
                     case 'name':
-                        if (value.length < 2 || value.length > 50) {
+                        if (value.length < 2 || value.length > 80) {
                             isValid = false;
-                            errorMessage = 'Name must be between 2 and 50 characters.';
-                        } else if (!/^[A-Za-z\s\u4e00-\u9fff]+$/.test(value)) {
-                            isValid = false;
-                            errorMessage = 'Name can only contain letters and spaces.';
+                            errorMessage = '請輸入姓名。';
                         }
                         break;
                         
@@ -1788,16 +1810,15 @@ if (!isset($_GET['api'])) {
                         break;
                         
                     case 'phone':
-                        if (!/^[\+]?[0-9\s\-\(\)]{8,20}$/.test(value)) {
+                        if (value && !/^[\+]?[0-9\s\-\(\)]{8,20}$/.test(value)) {
                             isValid = false;
-                            errorMessage = 'Please enter a valid phone number.';
+                            errorMessage = '請輸入有效的電話號碼。';
                         }
                         break;
-                        
                     case 'email':
-                        if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value)) {
+                        if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
                             isValid = false;
-                            errorMessage = 'Please enter a valid email address.';
+                            errorMessage = '請輸入有效的電子郵件地址。';
                         }
                         break;
                 }
@@ -1883,8 +1904,8 @@ if (!isset($_GET['api'])) {
                 scheduleGridContainer.innerHTML = `<div class="text-center p-8 text-slate-500">正在載入課表…</div>`;
 
                 try {
-                    const plansUrl = new URL('index.php?api=get_plans', window.location.href).href;
-                    const classesUrl = new URL('index.php?api=get_classes', window.location.href).href;
+                    const plansUrl = '/index.php?api=get_plans';
+                    const classesUrl = '/index.php?api=get_classes';
                     const [plansResponse, classesResponse] = await Promise.all([
                         fetch(plansUrl, { cache: 'no-store' }),
                         fetch(classesUrl, { cache: 'no-store' })
@@ -2066,7 +2087,7 @@ if (!isset($_GET['api'])) {
                     submitBtn.disabled = true;
                     
                     // Submit to our local handler
-                    fetch(new URL('free_trial_handler.php', window.location.href).href, {
+                    fetch('/free_trial_handler.php', {
                         method: 'POST',
                         body: formData,
                         cache: 'no-store'
@@ -2450,7 +2471,11 @@ if (!isset($_GET['api'])) {
             }
         };
     </script>
-<script async="" defer="" src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBv57iaT2fK57-1mTZ70uBpq4EH-8blmU0&amp;libraries=places&amp;callback=initGoogleMapsHomepage"></script>
-<script defer src="js/home_nav_scroll.js"></script>
+<?php require __DIR__ . '/includes/home_maps_loader.php'; ?>
+<nav class="cjj-sticky-bar" aria-label="快速連結">
+<a href="https://line.me/R/ti/p/@catchjiujitsu">LINE</a>
+<a href="#weekly-schedule">課表</a>
+<a href="#location">地圖</a>
+</nav>
 </body>
 </html>

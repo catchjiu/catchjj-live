@@ -29,7 +29,7 @@ $juniorScheduleRows = (isset($link) && $link instanceof mysqli)
     : grapplers_schedule_fallback('junior', true);
 
 $pageTitle = '青少年柔術班（9–15 歲）｜高雄巴西柔術｜Catch Jiu Jitsu';
-$pageDescription = '高雄 9–15 歲巴西柔術：與幼兒班相同的腰帶標準，教學節奏貼近成長中的運動員。立即預約免費試聽。';
+$pageDescription = '高雄 9–15 歲巴西柔術：與幼兒班相同的腰帶標準，教學節奏貼近成長中的運動員。立即預約免費體驗。';
 $ogImage = SITE_URL . '/4c91677d-27ee-4e09-a2de-9176a97a56ff.jpg';
 
 // ── JSON-LD @graph (Course, Person, BreadcrumbList, ImageObject, WebPage) ───
@@ -400,7 +400,7 @@ include __DIR__ . '/includes/grapplers_hero.php';
             </div>
 
             <div class="text-center mt-12">
-                <button type="button" class="js-open-trial-modal inline-flex bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 px-8 rounded-xl shadow-lg shadow-violet-900/30 transition hover:scale-[1.02]">預約免費試聽課</button>
+                <button type="button" class="js-open-trial-modal inline-flex bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 px-8 rounded-xl shadow-lg shadow-violet-900/30 transition hover:scale-[1.02]">預約免費體驗課</button>
                 <p class="text-slate-500 text-sm mt-4">無需承諾。教練會帶領新學員與家長。強度永遠配合經驗。</p>
             </div>
         </section>
@@ -658,7 +658,7 @@ include __DIR__ . '/includes/grapplers_hero.php';
                 </div>
                 <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
                     <a href="index-zh.php" class="inline-flex justify-center border border-white/15 hover:border-violet-500/40 text-slate-200 font-semibold py-3 px-6 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] transition">查看全部課程（首頁）</a>
-                    <button type="button" class="js-open-trial-modal inline-flex justify-center bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-violet-900/30 transition">預約免費試聽</button>
+                    <button type="button" class="js-open-trial-modal inline-flex justify-center bg-violet-600 hover:bg-violet-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-violet-900/30 transition">預約免費體驗</button>
                 </div>
             </div>
         </section>
@@ -675,7 +675,7 @@ include __DIR__ . '/includes/grapplers_hero.php';
                     ['q' => '一週該練幾次？', 'a' => '我們接受的最低頻率是一週兩次；只練一週一次的孩子進步不夠，也會拖慢全班。一週三次或更多，你會明顯看見他們快速進步。'],
                     ['q' => '對學業壓力或焦慮有幫助嗎？', 'a' => '許多家長都有同感。可預測的結構、誠實回饋，以及在壓力下解題，能讓焦慮的孩子更踏實。有些孩子會寫訓練筆記，有些只是睡得更好了。'],
                     ['q' => '霸凌或小團體問題呢？', 'a' => '尊重與照顧搭檔在 Catch 不容妥協。我們主動避免小圈子，也會表揚願意幫助他人的孩子。教練記得每位學員的名字與困難點。若覺得哪裡不對，請立刻告訴我們。'],
-                    ['q' => '第一堂課要帶什麼？', 'a' => '免費試聽：合身運動服（無拉鍊、無飾品）、水壺。入會後：品質好的青少年道服能保護手指、也代表投入——館內協助尺寸。衛生與修剪指甲是基本要求。'],
+                    ['q' => '第一堂課要帶什麼？', 'a' => '免費體驗：合身運動服（無拉鍊、無飾品）、水壺。入會後：品質好的青少年道服能保護手指、也代表投入——館內協助尺寸。衛生與修剪指甲是基本要求。'],
                 ];
                 foreach ($juniorFaqs as $faq):
                 ?>
@@ -695,7 +695,7 @@ include __DIR__ . '/includes/grapplers_hero.php';
         <section class="container mx-auto px-4 py-14 md:py-16 max-w-5xl">
             <div class="cjj-panel rounded-2xl p-8 md:p-10 transition">
                 <h2 class="text-3xl font-bold text-slate-100 mb-2">如何開始（無壓力）</h2>
-                <p class="text-slate-400 mb-8">免費試聽課，之後彈性月費方案。無長期綁約。許多家庭一起訓練，可享手足優惠。</p>
+                <p class="text-slate-400 mb-8">免費體驗課，之後彈性月費方案。無長期綁約。許多家庭一起訓練，可享手足優惠。</p>
 
                 <div class="grid md:grid-cols-3 gap-4 mb-10">
                     <div class="rounded-xl border border-white/10 bg-white/[0.03] p-6 text-center hover:border-violet-500/40 transition">
@@ -746,7 +746,7 @@ include __DIR__ . '/includes/grapplers_hero.php';
                     </div>
                     <div class="rounded-xl bg-gradient-to-br from-amber-500/10 to-orange-500/5 border border-amber-500/30 p-6">
                         <h3 class="font-bold text-slate-100 mb-3">實話實說</h3>
-                        <p class="text-slate-300 text-sm leading-relaxed mb-4">先免費試聽——不需信用卡。若孩子喜歡、你也看見成長，再選適合家庭作息與預算的方案。</p>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-4">先免費體驗——不需信用卡。若孩子喜歡、你也看見成長，再選適合家庭作息與預算的方案。</p>
                         <p class="text-slate-400 text-xs mb-3">我們提供手足優惠——許多家庭一起訓練。彈性排課。無長期綁約。</p>
                         <p class="text-slate-400 text-xs italic">我們在家長滿意、看見真實進步時才成長——不是把你綁住。</p>
                     </div>
@@ -754,7 +754,7 @@ include __DIR__ . '/includes/grapplers_hero.php';
 
                 <div class="text-center mt-10">
                     <p class="text-slate-400 text-sm mb-6">準備開始了嗎？</p>
-                    <button type="button" class="js-open-trial-modal inline-flex bg-violet-600 hover:bg-violet-500 text-white font-bold py-4 px-10 rounded-xl shadow-lg shadow-violet-900/40 transition hover:scale-[1.02]">預約免費試聽課</button>
+                    <button type="button" class="js-open-trial-modal inline-flex bg-violet-600 hover:bg-violet-500 text-white font-bold py-4 px-10 rounded-xl shadow-lg shadow-violet-900/40 transition hover:scale-[1.02]">預約免費體驗課</button>
                 </div>
             </div>
         </section>
@@ -778,7 +778,7 @@ include __DIR__ . '/includes/grapplers_hero.php';
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8">
-                    <button type="button" class="js-open-trial-modal inline-flex justify-center bg-white text-violet-800 hover:bg-slate-100 font-bold py-4 px-12 rounded-xl shadow-lg transition hover:scale-[1.02]">預約試聽</button>
+                    <button type="button" class="js-open-trial-modal inline-flex justify-center bg-white text-violet-800 hover:bg-slate-100 font-bold py-4 px-12 rounded-xl shadow-lg transition hover:scale-[1.02]">預約體驗</button>
                     <a href="faq-zh.php" class="inline-flex justify-center border border-white/30 hover:border-white text-white font-semibold py-4 px-12 rounded-xl transition bg-white/5 hover:bg-white/10">先看常見問題</a>
                 </div>
 

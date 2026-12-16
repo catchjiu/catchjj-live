@@ -11,24 +11,24 @@ $trialContactLang = $trialContactLang ?? ($pageLang ?? 'en');
 $isZh = ($trialContactLang === 'zh');
 
 $trialCopy = $isZh ? [
-    'title' => '預約免費試聽課',
+    'title' => '預約免費體驗課',
     'intro' => '選擇聯絡方式 — 大多數人透過 LINE 聯絡我們，回覆最快。',
     'recommended' => '推薦',
     'line_heading' => '透過 LINE 聯絡我們',
     'line_body' => '點擊下方按鈕開啟對話。請告訴我們您的姓名、年齡，以及希望來訪的時間。',
     'line_btn' => '開啟 LINE 對話',
-    'line_url' => 'https://line.me/R/oaMessage/@catchjiujitsu/?%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E9%A0%90%E7%B4%84%E5%85%8D%E8%B2%BB%E8%A9%A6%E8%81%BD%E8%AA%B2',
+    'line_url' => 'https://line.me/R/oaMessage/@catchjiujitsu/?%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E9%A0%90%E7%B4%84%E5%85%8D%E8%B2%BB%E9%AB%94%E9%A9%97%E8%AA%B2',
     'or' => '或',
     'email_choice' => '改以電子郵件提交',
     'back' => '返回',
     'name' => '姓名',
-    'name_hint' => '最少2個字符，僅限字母和空格',
+    'name_hint' => '請輸入您的姓名',
     'age' => '年齡',
     'age_hint' => '年齡必須在3到100之間',
     'phone' => '電話號碼',
-    'phone_hint' => '請輸入有效的電話號碼，如需要可包含國家代碼',
+    'phone_hint' => '電話或電子郵件擇一即可',
     'email' => '電子郵件',
-    'email_hint' => '請輸入有效的電子郵件地址',
+    'email_hint' => '電話或電子郵件擇一即可',
     'recaptcha_error' => '請完成reCAPTCHA驗證',
     'submit' => '提交請求',
 ] : [
@@ -43,13 +43,13 @@ $trialCopy = $isZh ? [
     'email_choice' => 'Submit via email instead',
     'back' => 'Back',
     'name' => 'Name',
-    'name_hint' => 'Minimum 2 characters, letters and spaces only',
+    'name_hint' => 'Your full name',
     'age' => 'Age',
     'age_hint' => 'Age must be between 3 and 100',
     'phone' => 'Phone Number',
-    'phone_hint' => 'Enter a valid phone number with country code if needed',
+    'phone_hint' => 'Phone or email is enough',
     'email' => 'Email',
-    'email_hint' => 'Enter a valid email address',
+    'email_hint' => 'Phone or email is enough',
     'recaptcha_error' => 'Please complete the reCAPTCHA verification',
     'submit' => 'Submit Request',
 ];
@@ -98,7 +98,7 @@ $lineIcon = '<svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox
 <button type="button" class="flex items-center gap-1 text-sm text-slate-400 hover:text-slate-200 mb-4 transition" id="trial-back-to-choice">
 <span aria-hidden="true">←</span> <?php echo htmlspecialchars($trialCopy['back'], ENT_QUOTES, 'UTF-8'); ?>
 </button>
-<form action="free_trial_handler.php" class="space-y-4" id="contact-form" method="POST">
+<form action="/free_trial_handler.php" class="space-y-4" id="contact-form" method="POST">
 <input id="user-language" name="language" type="hidden" value="<?php echo $isZh ? 'zh' : 'en'; ?>"/>
 <input name="contact_method" type="hidden" value="email"/>
 <div class="absolute left-[-9999px] top-[-9999px] opacity-0 pointer-events-none">
@@ -107,22 +107,22 @@ $lineIcon = '<svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox
 <input id="csrf-token" name="csrf_token" type="hidden"/>
 <div>
 <label class="block mb-2 text-sm font-medium text-slate-100" for="trial-name"><?php echo htmlspecialchars($trialCopy['name'], ENT_QUOTES, 'UTF-8'); ?></label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="trial-name" maxlength="50" minlength="2" name="name" pattern="[A-Za-z\s\u4e00-\u9fff]+" required title="<?php echo $isZh ? '請輸入有效姓名' : 'Please enter a valid name (letters and spaces only)'; ?>" type="text"/>
+<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="trial-name" maxlength="80" minlength="2" name="name" autocomplete="name" required title="<?php echo $isZh ? '請輸入姓名' : 'Please enter your name'; ?>" type="text"/>
 <div class="text-xs text-slate-500 mt-1"><?php echo htmlspecialchars($trialCopy['name_hint'], ENT_QUOTES, 'UTF-8'); ?></div>
 </div>
 <div>
 <label class="block mb-2 text-sm font-medium text-slate-100" for="trial-age"><?php echo htmlspecialchars($trialCopy['age'], ENT_QUOTES, 'UTF-8'); ?></label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="trial-age" max="100" min="3" name="age" required title="<?php echo $isZh ? '請輸入有效年齡' : 'Please enter a valid age between 3 and 100'; ?>" type="number"/>
+<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="trial-age" max="100" min="3" name="age" autocomplete="off" inputmode="numeric" required title="<?php echo $isZh ? '請輸入有效年齡' : 'Please enter a valid age between 3 and 100'; ?>" type="number"/>
 <div class="text-xs text-slate-500 mt-1"><?php echo htmlspecialchars($trialCopy['age_hint'], ENT_QUOTES, 'UTF-8'); ?></div>
 </div>
 <div>
 <label class="block mb-2 text-sm font-medium text-slate-100" for="trial-phone"><?php echo htmlspecialchars($trialCopy['phone'], ENT_QUOTES, 'UTF-8'); ?></label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="trial-phone" name="phone" pattern="[\+]?[0-9\s\-\(\)]{8,20}" required title="<?php echo $isZh ? '請輸入有效電話' : 'Please enter a valid phone number'; ?>" type="tel"/>
+<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="trial-phone" name="phone" autocomplete="tel" title="<?php echo $isZh ? '請輸入電話' : 'Please enter a phone number'; ?>" type="tel"/>
 <div class="text-xs text-slate-500 mt-1"><?php echo htmlspecialchars($trialCopy['phone_hint'], ENT_QUOTES, 'UTF-8'); ?></div>
 </div>
 <div>
 <label class="block mb-2 text-sm font-medium text-slate-100" for="trial-email"><?php echo htmlspecialchars($trialCopy['email'], ENT_QUOTES, 'UTF-8'); ?></label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="trial-email" name="email" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" required title="<?php echo $isZh ? '請輸入有效電子郵件' : 'Please enter a valid email address'; ?>" type="email"/>
+<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="trial-email" name="email" autocomplete="email" title="<?php echo $isZh ? '請輸入電子郵件' : 'Please enter an email address'; ?>" type="email"/>
 <div class="text-xs text-slate-500 mt-1"><?php echo htmlspecialchars($trialCopy['email_hint'], ENT_QUOTES, 'UTF-8'); ?></div>
 </div>
 <div class="flex justify-center">

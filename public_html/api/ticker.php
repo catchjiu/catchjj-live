@@ -23,7 +23,7 @@ $fallback_en = [
 ];
 
 $fallback_zh = [
-    ['id' => 0, 'message' => '免費試聽課開放預約 — 立即預約', 'icon' => '🎯'],
+    ['id' => 0, 'message' => '免費體驗課開放預約 — 立即預約', 'icon' => '🎯'],
     ['id' => 0, 'message' => 'Google 五星好評', 'icon' => '⭐'],
     ['id' => 0, 'message' => '高雄頂級巴西柔術學院', 'icon' => '🥋'],
 ];
@@ -36,15 +36,22 @@ function ticker_json_response(array $items): void
     exit;
 }
 
+function ticker_fix_display(string $msg): string
+{
+    $msg = str_replace('拿下金！', '拿下金牌！', $msg);
+    $msg = str_replace('試聽', '體驗', $msg);
+    return $msg;
+}
+
 function ticker_pick_message(array $row, string $lang): string
 {
     if ($lang === 'zh') {
         $zh = trim((string) ($row['message_zh'] ?? ''));
         if ($zh !== '') {
-            return $zh;
+            return ticker_fix_display($zh);
         }
     }
-    return (string) ($row['message'] ?? '');
+    return ticker_fix_display((string) ($row['message'] ?? ''));
 }
 
 if (file_exists($cache_file) && (time() - filemtime($cache_file)) < $cache_ttl) {
@@ -52,6 +59,12 @@ if (file_exists($cache_file) && (time() - filemtime($cache_file)) < $cache_ttl) 
     if ($cached !== false) {
         $decoded = json_decode($cached, true);
         if (is_array($decoded) && !empty($decoded)) {
+            foreach ($decoded as &$item) {
+                if (isset($item['message'])) {
+                    $item['message'] = ticker_fix_display((string) $item['message']);
+                }
+            }
+            unset($item);
             ticker_json_response($decoded);
         }
     }

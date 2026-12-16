@@ -69,8 +69,8 @@ $language = $_POST['language'] ?? 'en';
 $contact_method = $_POST['contact_method'] ?? 'email';
 
 // Validate required fields
-if (empty($name) || empty($age) || empty($phone) || empty($email)) {
-    echo json_encode(['success' => false, 'message' => 'Please fill in all required fields']);
+if (empty($name) || empty($age) || (empty($phone) && empty($email))) {
+    echo json_encode(['success' => false, 'message' => 'Please fill in your name, age, and a phone number or email']);
     exit;
 }
 
@@ -149,13 +149,13 @@ Catch Jiu Jitsu Website
         // Send confirmation email to the person who requested the trial (in their language)
         if ($language === 'zh') {
             // Chinese email
-            $user_subject = '免費試聽課申請確認 - Catch 柔術';
+            $user_subject = '免費體驗課申請確認 - Catch 柔術';
             $user_message = "
 親愛的 $name，
 
-感謝您對 Catch 柔術的興趣！我們已收到您的免費試聽課申請。
+感謝您對 Catch 柔術的興趣！我們已收到您的免費體驗課申請。
 
-我們的團隊將在24小時內與您聯繫，安排您的免費試聽課。
+我們的團隊將在24小時內與您聯繫，安排您的免費體驗課。
 
 在此期間，如果您有任何問題，請隨時與我們聯繫。
 
@@ -189,7 +189,7 @@ Catch Jiu Jitsu Team
         
         // Return success message in user's language
         if ($language === 'zh') {
-            $success_message = '謝謝您！您的免費試聽課申請已成功提交。我們將在24小時內與您聯繫安排課程。';
+            $success_message = '謝謝您！您的免費體驗課申請已成功提交。我們將在24小時內與您聯繫安排課程。';
         } else {
             $success_message = 'Thank you! Your free trial request has been submitted successfully. We will contact you within 24 hours to schedule your class.';
         }

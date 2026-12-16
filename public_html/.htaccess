@@ -7,9 +7,21 @@ DirectoryIndex index.php index.html
 
 # Enable URL rewriting
 RewriteEngine On
+ErrorDocument 404 /404.php
 
 # Set the base path for all rewrite rules
 RewriteBase /
+
+# HTTP → HTTPS (preserve path). Skip localhost. Honour the Coolify/proxy proto header.
+RewriteCond %{HTTP_HOST} !^localhost [NC]
+RewriteCond %{HTTP_HOST} !^127\.0\.0\.1$
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# www → non-www, keep path, always https
+RewriteCond %{HTTP_HOST} ^www\.catchjj\.com$ [NC]
+RewriteRule ^(.*)$ https://catchjj.com/$1 [R=301,L]
 
 # =========================================================================
 # BLOCK MAINTENANCE / DUMP FILES (safety net; scripts are also removed)
@@ -49,6 +61,9 @@ RewriteRule ^blog/search/([^/]+)/?$ blog.php?search=$1 [L,QSA]
 
 # Blog listing page
 RewriteRule ^blog/?$ blog.php [L,QSA]
+
+# Chinese homepage (canonical clean URL)
+RewriteRule ^index-zh/?$ index-zh.php [L,QSA]
 
 # Public member login — force root login.php (serves login.html).
 # Without this, some servers treat /login as a directory or fall through to DirectoryIndex
@@ -131,7 +146,7 @@ RewriteCond %{REQUEST_URI} !^(.*/)?login\.php$ [NC]
 # Keep index.php?lang=... as-is (language switch sets a cookie then reloads index.php).
 RewriteCond %{REQUEST_URI} !^/index\.php$ [NC]
 RewriteCond %{THE_REQUEST} \s/+(.+?)\.php[\s?] [NC]
-RewriteRule ^ /%1 [R=301,L]
+RewriteRule ^ https://%{HTTP_HOST}/%1 [R=301,L]
 
 # Internal rewrite: clean URLs to .php files
 # Exclude app, admin, and api (api/*.php is canonical; optional clean URLs could be added later)
@@ -144,6 +159,12 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}\.php -f
 RewriteRule ^(.*)$ $1.php [L,QSA]
 
+# Unknown URLs — real 404 page (do not fall through to the homepage)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/404\.php$ [NC]
+RewriteRule ^ 404.php [L]
+
 
 # =========================================================================
 # SECURITY & PERFORMANCE
@@ -154,11 +175,6 @@ RewriteRule ^(includes|config|backup)/ - [F,L]
 
 # Block access to backup files
 RewriteRule \.(bak|backup|old|tmp)$ - [F,L]
-
-# HTTPS is enforced by 20i at the edge — no redirect needed here.
-# www → non-www only:
-RewriteCond %{HTTP_HOST} ^www\.catchjj\.com$ [NC]
-RewriteRule ^(.*)$ https://catchjj.com/$1 [R=301,L]
 
 # =========================================================================
 # PHP CONFIGURATION
@@ -191,23 +207,34 @@ Header always set X-XSS-Protection "1; mode=block"
     AddOutputFilterByType DEFLATE application/rss+xml
     AddOutputFilterByType DEFLATE application/javascript
     AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE application/json
+</IfModule>
+<IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
 </IfModule>
 
-# Cache static files
+# Long cache for images / CSS / JS
 <IfModule mod_expires.c>
     ExpiresActive On
-    ExpiresByType image/jpg "access plus 1 month"
-    ExpiresByType image/jpeg "access plus 1 month"
-    ExpiresByType image/gif "access plus 1 month"
-    ExpiresByType image/png "access plus 1 month"
-    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType text/css "access plus 1 year"
     ExpiresByType application/pdf "access plus 1 month"
-    ExpiresByType text/javascript "access plus 1 month"
-    ExpiresByType application/javascript "access plus 1 month"
-    ExpiresByType application/x-javascript "access plus 1 month"
-    ExpiresByType application/x-shockwave-flash "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType application/x-javascript "access plus 1 year"
     ExpiresByType image/x-icon "access plus 1 year"
     ExpiresDefault "access plus 2 days"
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(ico|jpg|jpeg|png|gif|webp|svg|css|js)$">
+        Header set Cache-Control "public, max-age=31536000"
+    </FilesMatch>
 </IfModule>
 
 # Prevent access to sensitive files (docs, dumps, shell, config)
@@ -227,5 +254,5 @@ Header always set X-XSS-Protection "1; mode=block"
     <Files ".htaccess">
         Order allow,deny
         Deny from all
-    </FilesMatch>
+    </Files>
 </IfModule>

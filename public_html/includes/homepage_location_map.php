@@ -23,17 +23,21 @@ $mapTitle = $isZh ? 'Catch 柔術' : 'Catch Jiu Jitsu';
 </h2>
 <p class="mt-4 text-lg text-slate-500 max-w-2xl mx-auto">
 <?= $isZh
-    ? 'Catch 柔術位於高雄市前金區，歡迎預約免費試聽課前來參觀。'
+    ? 'Catch 柔術位於高雄市前金區，歡迎預約免費體驗課前來參觀。'
     : 'Catch Jiu Jitsu is in Qianjin District, Kaohsiung — visit us for a free trial class.' ?>
 </p>
 </div>
 <div class="rounded-xl overflow-hidden border border-white/10 shadow-lg shadow-black/30 w-full aspect-[16/9] md:aspect-[21/9] max-h-[420px]">
 <div
 aria-label="<?= htmlspecialchars($mapTitle, ENT_QUOTES, 'UTF-8') ?> — Google Maps"
-class="w-full h-full min-h-[240px] bg-[#1a1a1f]"
+class="w-full h-full min-h-[240px] bg-[#1a1a1f] relative"
 id="cjj-location-map"
 role="img"
-></div>
+>
+<button type="button" id="cjj-load-map" class="absolute inset-0 z-10 flex items-center justify-center text-sm font-semibold text-slate-200 bg-black/40 hover:bg-black/55">
+<?= $isZh ? '點擊載入地圖' : 'Tap to load map' ?>
+</button>
+</div>
 </div>
 <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 text-sm">
 <address class="not-italic text-slate-400 text-center leading-relaxed">

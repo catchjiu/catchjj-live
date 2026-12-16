@@ -169,7 +169,7 @@ function signage_fetch_announcements($link, $activeOnly = false)
 function signage_fallback_announcements()
 {
     return [
-        ['icon' => '🎯', 'message' => 'Free trial class available — book today', 'message_zh' => '免費試聽課開放預約，立即預約'],
+        ['icon' => '🎯', 'message' => 'Free trial class available — book today', 'message_zh' => '免費體驗課開放預約，立即預約'],
         ['icon' => '🥋', 'message' => "Kaohsiung's premier Jiu-Jitsu academy", 'message_zh' => '高雄頂級巴西柔術學院'],
         ['icon' => '⭐', 'message' => '5-star reviewed on Google', 'message_zh' => 'Google 五星好評'],
         ['icon' => '📅', 'message' => 'Classes for all ages and levels', 'message_zh' => '適合各年齡層與程度的課程'],
