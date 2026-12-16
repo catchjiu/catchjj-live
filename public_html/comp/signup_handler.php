@@ -49,7 +49,11 @@ require '../PHPMailer/src/PHPMailer.php';
 require '../PHPMailer/src/SMTP.php';
 
 // --- reCAPTCHA Verification ---
-$recaptcha_secret = "6Le_u6UrAAAAAE9ERywwb2spN0mAw7xa4JhrksRg";
+$recaptcha_secret = getenv('RECAPTCHA_SECRET_KEY');
+if ($recaptcha_secret === false || $recaptcha_secret === '') {
+    echo json_encode(["success" => false, "message" => "reCAPTCHA is not configured."]);
+    exit;
+}
 $recaptcha_response = $_POST['g-recaptcha-response'] ?? '';
 $response = file_get_contents("https://www.google.com/recaptcha/api/siteverify?secret=".$recaptcha_secret."&response=".$recaptcha_response);
 $response_keys = json_decode($response, true);

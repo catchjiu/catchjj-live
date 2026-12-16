@@ -30,22 +30,18 @@ register_shutdown_function(function() {
     }
 });
 
+require_once "db_config.php";
+require 'PHPMailer/src/Exception.php';
+require 'PHPMailer/src/PHPMailer.php';
+require 'PHPMailer/src/SMTP.php';
+
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+use PHPMailer\PHPMailer\SMTP;
+
 try {
-    // Include the database config
-    require_once "db_config.php"; 
-    
     // Start the session
     session_start();
-    
-    // Include PHPMailer files FIRST
-    require 'PHPMailer/src/Exception.php';
-    require 'PHPMailer/src/PHPMailer.php';
-    require 'PHPMailer/src/SMTP.php';
-    
-    // THEN use the classes
-    use PHPMailer\PHPMailer\PHPMailer;
-    use PHPMailer\PHPMailer\Exception;
-    use PHPMailer\PHPMailer\SMTP;
 
     // --- Form Processing ---
     if($_SERVER["REQUEST_METHOD"] == "POST"){
@@ -63,7 +59,11 @@ try {
         }
 
         // --- reCAPTCHA Verification ---
-        $recaptcha_secret = "6Le_u6UrAAAAAE9ERywwb2spN0mAw7xa4JhrksRg";
+        $recaptcha_secret = getenv('RECAPTCHA_SECRET_KEY');
+        if ($recaptcha_secret === false || $recaptcha_secret === '') {
+            echo json_encode(["success" => false, "message" => "reCAPTCHA is not configured."]);
+            exit();
+        }
         $recaptcha_response = $_POST['g-recaptcha-response'] ?? '';
         
         // Debug logging - log all POST data
@@ -433,7 +433,7 @@ try {
         echo json_encode(["success" => false, "message" => "Invalid request method."]);
         exit();
     }
-} catch (Exception $e) {
+} catch (\Exception $e) {
     // Catch any other unexpected errors
     error_log("Unexpected error during signup process: " . $e->getMessage());
     ob_end_clean(); // Clear any output buffer

@@ -42,7 +42,11 @@ try {
     if($_SERVER["REQUEST_METHOD"] == "POST"){
         
         // --- reCAPTCHA Verification ---
-        $recaptcha_secret = "6Le_u6UrAAAAAE9ERywwb2spN0mAw7xa4JhrksRg";
+        $recaptcha_secret = getenv('RECAPTCHA_SECRET_KEY');
+        if ($recaptcha_secret === false || $recaptcha_secret === '') {
+            echo json_encode(["success" => false, "message" => "reCAPTCHA is not configured."]);
+            exit();
+        }
         $recaptcha_response = $_POST['g-recaptcha-response'] ?? '';
         
         if (empty($recaptcha_response)) {

@@ -324,12 +324,6 @@ foreach ($competitors as $competitor) {
                 <a href="generate_pdf_advanced.php" class="btn" style="background: #6c757d; color: white; text-decoration: none; padding: 10px 20px; border-radius: 4px;">
                     <i class="fas fa-file-alt"></i> HTML Version
                 </a>
-                <a href="test_pdf_export.html" class="btn" style="background: #6c757d; color: white; text-decoration: none; padding: 10px 20px; border-radius: 4px;">
-                    <i class="fas fa-bug"></i> Test PDF
-                </a>
-                <a href="debug_competitions.php" class="btn" style="background: #17a2b8; color: white; text-decoration: none; padding: 10px 20px; border-radius: 4px;">
-                    <i class="fas fa-info"></i> Debug Data
-                </a>
                 <div id="updateStatus" style="color: #28a745; font-weight: 500;"></div>
             </div>
         </div>
