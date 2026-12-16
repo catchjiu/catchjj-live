@@ -38,12 +38,12 @@ $heroTrackId = $heroCarouselId . '-track';
     if (!track) return;
 
     var galleryImages = [
-        { src: 'dan-comp.jpg', alt: 'Head Coach Dan Reid competing in BJJ — Catch Jiu Jitsu Kaohsiung' },
-        { src: 'Untitled-2.jpg', alt: 'Kids BJJ class training at Catch Jiu Jitsu Kaohsiung' },
-        { src: '4a4f8e22-dd0b-494c-8c02-71b2b65d1a25.jpg', alt: 'Youth grappling training session — Catch Jiu Jitsu Kaohsiung' },
-        { src: '4c91677d-27ee-4e09-a2de-9176a97a56ff.jpg', alt: 'Junior BJJ students sparring at Catch Jiu Jitsu Kaohsiung' },
-        { src: 'e3e4346e-9a39-41e6-a9f4-63f4eff4edde.jpg', alt: 'Kids martial arts class Kaohsiung — Brazilian Jiu Jitsu for children' },
-        { src: 'Untitled-1.jpg', alt: 'Catch Jiu Jitsu Kaohsiung gym — BJJ classes for all ages' }
+        { src: '/dan-comp.webp', fallback: '/dan-comp.jpg', alt: 'Head Coach Dan Reid competing in BJJ — Catch Jiu Jitsu Kaohsiung' },
+        { src: '/Untitled-2.webp', fallback: '/Untitled-2.jpg', alt: 'Kids BJJ class training at Catch Jiu Jitsu Kaohsiung' },
+        { src: '/4a4f8e22-dd0b-494c-8c02-71b2b65d1a25.webp', fallback: '/4a4f8e22-dd0b-494c-8c02-71b2b65d1a25.jpg', alt: 'Youth grappling training session — Catch Jiu Jitsu Kaohsiung' },
+        { src: '/4c91677d-27ee-4e09-a2de-9176a97a56ff.webp', fallback: '/4c91677d-27ee-4e09-a2de-9176a97a56ff.jpg', alt: 'Junior BJJ students sparring at Catch Jiu Jitsu Kaohsiung' },
+        { src: '/e3e4346e-9a39-41e6-a9f4-63f4eff4edde.webp', fallback: '/e3e4346e-9a39-41e6-a9f4-63f4eff4edde.jpg', alt: 'Kids martial arts class Kaohsiung — Brazilian Jiu Jitsu for children' },
+        { src: '/Untitled-1.webp', fallback: '/Untitled-1.jpg', alt: 'Catch Jiu Jitsu Kaohsiung gym — BJJ classes for all ages' }
     ];
 
     galleryImages.forEach(function (item, i) {
@@ -52,6 +52,9 @@ $heroTrackId = $heroCarouselId . '-track';
         var img = document.createElement('img');
         img.src = item.src;
         img.alt = item.alt;
+        img.width = 1280;
+        img.height = 720;
+        if (item.fallback) { img.onerror = function () { this.onerror = null; this.src = item.fallback; }; }
         img.loading = i === 0 ? 'eager' : 'lazy';
         img.decoding = 'async';
         if (i === 0) {

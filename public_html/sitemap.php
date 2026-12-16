@@ -12,6 +12,7 @@ $baseUrl = 'https://catchjj.com';
 
 $staticUrls = [
     ['/',                  'weekly',  '1.0'],
+    ['/index-zh',         'weekly',  '1.0'],
     ['/blog',             'daily',   '0.9'],
     ['/attendance_public','daily',   '0.8'],
     ['/champions',        'weekly',  '0.8'],
@@ -48,9 +49,9 @@ foreach ($staticUrls as $url) {
 
     echo "  <url>\n";
     echo "    <loc>$loc</loc>\n";
-    if ($url[0] === '/') {
+    if ($url[0] === '/' || $url[0] === '/index-zh') {
         $homeEn = htmlspecialchars($baseUrl . '/', ENT_XML1, 'UTF-8');
-        $homeZh = htmlspecialchars($baseUrl . '/index-zh.php', ENT_XML1, 'UTF-8');
+        $homeZh = htmlspecialchars($baseUrl . '/index-zh', ENT_XML1, 'UTF-8');
         echo "    <xhtml:link rel=\"alternate\" hreflang=\"en\"    href=\"$homeEn\"/>\n";
         echo "    <xhtml:link rel=\"alternate\" hreflang=\"zh-TW\" href=\"$homeZh\"/>\n";
         echo "    <xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"$homeEn\"/>\n";

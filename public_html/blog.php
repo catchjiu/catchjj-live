@@ -8,8 +8,8 @@ require_once 'db_config.php';
 require_once 'blog_language_handler.php';
 
 $canonical_url = 'https://catchjj.com/blog';
-$blog_meta_description = t('blog_subtitle', 'Latest news, training tips, and updates from Catch Jiu Jitsu');
-$location_keywords = 'Kaohsiung BJJ, Kaohsiung Jiu Jitsu, BJJ Kaohsiung, Brazilian Jiu Jitsu Kaohsiung';
+$blog_meta_description = 'News, training notes, and gym updates from Catch Jiu Jitsu in Kaohsiung.';
+$blog_page_title = 'Catch Jiu Jitsu Blog | BJJ news from Kaohsiung';
 
 // Load all posts initially for infinite scroll
 $posts_per_page = 100; // Load all posts initially
@@ -65,13 +65,15 @@ if ($result) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php include 'google_analytics.php'; ?>
-    <title><?php echo t('blog_title', 'Catch Jiu Jitsu Blog'); ?> - Catch Jiu Jitsu</title>
-    <meta name="description" content="<?php echo htmlspecialchars($blog_meta_description . ' ' . $location_keywords, ENT_QUOTES, 'UTF-8'); ?>">
-    <meta name="keywords" content="<?php echo htmlspecialchars($location_keywords . ', Catch Jiu Jitsu Blog, BJJ training', ENT_QUOTES, 'UTF-8'); ?>">
+    <title><?php echo htmlspecialchars($blog_page_title, ENT_QUOTES, 'UTF-8'); ?></title>
+    <meta name="description" content="<?php echo htmlspecialchars($blog_meta_description, ENT_QUOTES, 'UTF-8'); ?>">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="<?php echo htmlspecialchars($canonical_url, ENT_QUOTES, 'UTF-8'); ?>">
-    <link rel="icon" type="image/png" href="favicon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="alternate" hreflang="en" href="<?php echo htmlspecialchars($canonical_url, ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="alternate" hreflang="zh-TW" href="<?php echo htmlspecialchars($canonical_url, ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="alternate" hreflang="x-default" href="<?php echo htmlspecialchars($canonical_url, ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/css/catchjj.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -79,8 +81,10 @@ if ($result) {
     <?php require_once __DIR__ . '/includes/marketing_heading_styles.php'; ?>
 
     <!-- Open Graph Meta Tags for Social Media Sharing -->
-    <meta property="og:title" content="<?php echo t('blog_title', 'Catch Jiu Jitsu Blog'); ?> - Catch Jiu Jitsu">
-    <meta property="og:description" content="<?php echo htmlspecialchars($blog_meta_description . ' ' . $location_keywords, ENT_QUOTES, 'UTF-8'); ?>">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="zh_TW">
+    <meta property="og:title" content="<?php echo htmlspecialchars($blog_page_title, ENT_QUOTES, 'UTF-8'); ?>">
+    <meta property="og:description" content="<?php echo htmlspecialchars($blog_meta_description, ENT_QUOTES, 'UTF-8'); ?>">
     <meta property="og:image" content="https://catchjj.com/blog-og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -91,8 +95,8 @@ if ($result) {
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="<?php echo t('blog_title', 'Catch Jiu Jitsu Blog'); ?> - Catch Jiu Jitsu">
-    <meta name="twitter:description" content="<?php echo htmlspecialchars($blog_meta_description . ' ' . $location_keywords, ENT_QUOTES, 'UTF-8'); ?>">
+    <meta name="twitter:title" content="<?php echo htmlspecialchars($blog_page_title, ENT_QUOTES, 'UTF-8'); ?>">
+    <meta name="twitter:description" content="<?php echo htmlspecialchars($blog_meta_description, ENT_QUOTES, 'UTF-8'); ?>">
     <meta name="twitter:image" content="https://catchjj.com/blog-og-image.jpg">
     <style>
         *,*::before,*::after{box-sizing:border-box}
@@ -196,7 +200,7 @@ require_once __DIR__ . '/includes/marketing_hero_carousel.php';
                 <?php foreach ($posts as $post): 
                     $localized = getLocalizedPostContent($post);
                 ?>
-                    <a href="blog_post.php?slug=<?php echo urlencode($post['slug']); ?>" class="blog-card">
+                    <a href="/blog/<?php echo rawurlencode($post['slug']); ?>" class="blog-card">
                         <div class="blog-card-image">
                             <?php if ($post['featured_image']): ?>
                                 <img src="<?php echo htmlspecialchars($post['featured_image']); ?>" 

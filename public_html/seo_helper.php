@@ -82,6 +82,20 @@ function getOrganizationSchema() {
  * Generate LocalBusiness Schema
  */
 function getLocalBusinessSchema($openingHours = null) {
+    $defaultHours = [
+        [
+            '@type'     => 'OpeningHoursSpecification',
+            'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+            'opens'     => '07:00',
+            'closes'    => '21:00',
+        ],
+        [
+            '@type'     => 'OpeningHoursSpecification',
+            'dayOfWeek' => ['Saturday', 'Sunday'],
+            'opens'     => '07:00',
+            'closes'    => '18:00',
+        ],
+    ];
     $schema = [
         '@context' => 'https://schema.org',
         '@type' => 'LocalBusiness',
@@ -99,12 +113,9 @@ function getLocalBusinessSchema($openingHours = null) {
         ],
         'telephone' => BUSINESS_PHONE,
         'priceRange' => '$$',
-        'sameAs' => array_values(BUSINESS_SOCIAL)
+        'sameAs' => array_values(BUSINESS_SOCIAL),
+        'openingHoursSpecification' => $openingHours ?? $defaultHours,
     ];
-    
-    if ($openingHours) {
-        $schema['openingHoursSpecification'] = $openingHours;
-    }
     
     return $schema;
 }
@@ -250,13 +261,13 @@ function getSportsActivityLocationSchema($openingHours = null) {
         [
             '@type'     => 'OpeningHoursSpecification',
             'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-            'opens'     => '10:00',
+            'opens'     => '07:00',
             'closes'    => '21:00',
         ],
         [
             '@type'     => 'OpeningHoursSpecification',
             'dayOfWeek' => ['Saturday', 'Sunday'],
-            'opens'     => '10:00',
+            'opens'     => '07:00',
             'closes'    => '18:00',
         ],
     ];
@@ -448,11 +459,13 @@ function outputStructuredData($schema) {
 /**
  * Generate Open Graph meta tags
  */
-function getOpenGraphTags($title, $description, $image = null, $url = null, $type = 'website') {
+function getOpenGraphTags($title, $description, $image = null, $url = null, $type = 'website', $locale = 'en_US') {
     $imageUrl = $image ?: SITE_URL . '/logo.png';
+    $locale = ($locale === 'zh_TW' || $locale === 'zh-TW') ? 'zh_TW' : 'en_US';
+    $altLocale = $locale === 'zh_TW' ? 'en_US' : 'zh_TW';
     $tags = [
-        '<meta property="og:locale" content="zh_TW">',
-        '<meta property="og:locale:alternate" content="en_US">',
+        '<meta property="og:locale" content="' . $locale . '">',
+        '<meta property="og:locale:alternate" content="' . $altLocale . '">',
         '<meta property="og:type" content="' . htmlspecialchars($type, ENT_QUOTES, 'UTF-8') . '">',
         '<meta property="og:site_name" content="' . htmlspecialchars(SITE_NAME, ENT_QUOTES, 'UTF-8') . '">',
         '<meta property="og:title" content="' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '">',
@@ -488,10 +501,10 @@ function getTwitterCardTags($title, $description, $image = null, $cardType = 'su
 /**
  * Output complete SEO meta tags (Open Graph + Twitter Cards)
  */
-function outputSEOTags($title, $description, $image = null, $url = null, $type = 'website') {
+function outputSEOTags($title, $description, $image = null, $url = null, $type = 'website', $locale = 'en_US') {
     require_once __DIR__ . '/google_analytics.php';
     outputGoogleAnalytics();
-    echo getOpenGraphTags($title, $description, $image, $url, $type) . "\n";
+    echo getOpenGraphTags($title, $description, $image, $url, $type, $locale) . "\n";
     echo getTwitterCardTags($title, $description, $image) . "\n";
 }
 

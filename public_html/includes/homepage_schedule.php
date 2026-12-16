@@ -390,7 +390,7 @@ $daysShort = $isZh
 
         <?php if ($isZh): ?>
 
-            兒童試聽僅開放週三、週五或週六（柔道課程不提供試聽）。請預約這些時段的課程體驗。
+            兒童體驗僅開放週三、週五或週六（柔道課程不提供體驗）。請預約這些時段的課程體驗。
 
         <?php else: ?>
 
@@ -486,7 +486,7 @@ $daysShort = $isZh
 
                     <div class="cjj-sched-class">
 
-                        <span class="cjj-sched-time"><?php echo htmlspecialchars((string) $c['start_disp'], ENT_QUOTES, 'UTF-8'); ?></span>
+                        <span class="cjj-sched-time"><?php echo htmlspecialchars((string) ($isZh ? ($c['start_disp_24'] ?? $c['start_disp']) : $c['start_disp']), ENT_QUOTES, 'UTF-8'); ?></span>
 
                         <div class="cjj-sched-tags">
 

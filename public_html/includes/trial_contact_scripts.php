@@ -14,12 +14,13 @@ $isZh = ($trialContactLang === 'zh');
         waitBeforeResubmit: '請等待 {seconds} 秒後再提交。',
         tooManyAttempts: '提交次數過多，請稍後再試。',
         sending: '傳送中…',
-        success: '謝謝您！您的免費試聽課申請已成功提交。我們將在24小時內與您聯繫安排課程。',
+        success: '謝謝您！您的免費體驗課申請已成功提交。我們將在24小時內與您聯繫安排課程。',
         genericError: '發生錯誤，請再試一次。',
-        invalidName: '請輸入有效姓名（2–50個字符，僅限字母和空格）。',
+        invalidName: '請輸入姓名（至少2個字）。',
         invalidAge: '請輸入3到100之間的有效年齡。',
         invalidPhone: '請輸入有效的電話號碼。',
         invalidEmail: '請輸入有效的電子郵件地址。',
+        phoneOrEmail: '請留下電話或電子郵件（擇一即可）。',
         honeypot: '表單提交無效。'
     } : {
         recaptchaRequired: 'Please complete the reCAPTCHA verification.',
@@ -28,10 +29,11 @@ $isZh = ($trialContactLang === 'zh');
         sending: 'Sending...',
         success: 'Thank you! Your free trial request has been submitted successfully. We will contact you within 24 hours to schedule your class.',
         genericError: 'An error occurred. Please try again.',
-        invalidName: 'Please enter a valid name (2-50 characters, letters and spaces only).',
+        invalidName: 'Please enter your name (at least 2 characters).',
         invalidAge: 'Please enter a valid age between 3 and 100.',
         invalidPhone: 'Please enter a valid phone number.',
         invalidEmail: 'Please enter a valid email address.',
+        phoneOrEmail: 'Please leave a phone number or an email address.',
         honeypot: 'Invalid form submission detected.'
     };
 
@@ -146,17 +148,16 @@ $isZh = ($trialContactLang === 'zh');
         function validateFormData(formData) {
             if (formData.get('website')) throw new Error(messages.honeypot);
             var name = (formData.get('name') || '').trim();
-            if (name.length < 2 || name.length > 50 || !/^[A-Za-z\s\u4e00-\u9fff]+$/.test(name)) {
+            if (name.length < 2 || name.length > 80) {
                 throw new Error(messages.invalidName);
             }
             var age = parseInt(formData.get('age'), 10);
             if (isNaN(age) || age < 3 || age > 100) throw new Error(messages.invalidAge);
             var phone = (formData.get('phone') || '').trim();
-            if (!/^[\+]?[0-9\s\-\(\)]{8,20}$/.test(phone)) throw new Error(messages.invalidPhone);
             var email = (formData.get('email') || '').trim();
-            if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) {
-                throw new Error(messages.invalidEmail);
-            }
+            if (!phone && !email) throw new Error(messages.phoneOrEmail);
+            if (phone && !/^[\+]?[0-9\s\-\(\)]{8,20}$/.test(phone)) throw new Error(messages.invalidPhone);
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error(messages.invalidEmail);
         }
 
         document.querySelectorAll('.js-open-trial-modal').forEach(function (btn) {
@@ -203,7 +204,7 @@ $isZh = ($trialContactLang === 'zh');
                     var originalText = submitBtn.textContent;
                     submitBtn.textContent = messages.sending;
                     submitBtn.disabled = true;
-                    fetch(new URL('free_trial_handler.php', window.location.href).href, {
+                    fetch('/free_trial_handler.php', {
                         method: 'POST',
                         body: formData,
                         cache: 'no-store'

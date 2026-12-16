@@ -108,8 +108,8 @@ $metaDesc = $zhAvailable ? $zhContent['excerpt'] : $enContent['excerpt'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Bilingual title so Google indexes both language keyword sets -->
-    <title><?php echo htmlspecialchars($metaTitle); ?> - <?php echo t('blog_title', 'Catch Jiu Jitsu Blog'); ?></title>
-    <link rel="icon" type="image/png" href="favicon.png">
+    <title><?php echo htmlspecialchars($enContent['title']); ?> | Catch Jiu Jitsu</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
     <meta name="description" content="<?php echo htmlspecialchars($metaDesc); ?>">
     <!-- Always include Chinese keywords — Google reads these regardless of render language -->
     <meta name="keywords" content="高雄巴西柔術, 高雄兒童巴西柔術, 高雄柔術, 高雄兒童武術, 兒童巴西柔術, Kaohsiung BJJ, kids BJJ Kaohsiung, Brazilian Jiu Jitsu Kaohsiung, Catch Jiu Jitsu">
@@ -136,16 +136,15 @@ $metaDesc = $zhAvailable ? $zhContent['excerpt'] : $enContent['excerpt'];
         : SITE_URL . '/logo.png';
     $postUrl = $post_canonical_url;
 
-    outputSEOTags($metaTitle . ' - Catch Jiu Jitsu Blog', $metaDesc, $postImage, $postUrl, 'article');
+    outputSEOTags($enContent['title'] . ' | Catch Jiu Jitsu', $enContent['excerpt'], $postImage, $postUrl, 'article', 'en_US');
 
-    // Article JSON-LD — headline uses Chinese title so Google's zh-TW index gets the right signal
+    // One Article JSON-LD per post
     $articleSchema = [
         '@context'         => 'https://schema.org',
         '@type'            => 'Article',
-        'headline'         => $zhAvailable ? $zhContent['title'] : $enContent['title'],
-        'alternativeHeadline' => $zhAvailable ? $enContent['title'] : null,
-        'description'      => $metaDesc,
-        'inLanguage'       => $zhAvailable ? 'zh-Hant-TW' : 'en',
+        'headline'         => $enContent['title'],
+        'description'      => $enContent['excerpt'],
+        'inLanguage'       => 'en',
         'image'            => $postImage,
         'url'              => $postUrl,
         'datePublished'    => date('c', strtotime($post['created_at'])),
@@ -166,7 +165,7 @@ $metaDesc = $zhAvailable ? $zhContent['excerpt'] : $enContent['excerpt'];
     ];
     outputStructuredData($articleSchema);
     ?>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/catchjj.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -1069,33 +1068,6 @@ $metaDesc = $zhAvailable ? $zhContent['excerpt'] : $enContent['excerpt'];
     <div class="footer">
         <p>&copy; <?php echo date('Y'); ?> Catch Jiu Jitsu. All rights reserved.</p>
     </div>
-    <?php
-    // Output Article Schema for SEO
-    if (file_exists('seo_helper.php')) {
-        if (!empty($post['featured_image'])) {
-            $articleImage = preg_match('/^https?:\/\//i', $post['featured_image'])
-                ? $post['featured_image']
-                : SITE_URL . '/' . ltrim($post['featured_image'], '/');
-        } else {
-            $articleImage = SITE_URL . '/logo.png';
-        }
-        $articleUrl = $post_canonical_url;
-        $publishedDate = !empty($post['published_at']) ? date('c', strtotime($post['published_at'])) : date('c', strtotime($post['created_at']));
-        $modifiedDate = !empty($post['updated_at']) ? date('c', strtotime($post['updated_at'])) : $publishedDate;
-        
-        $articleSchema = getArticleSchema(
-            $localized['title'],
-            $postDescription,
-            $post['author_name'] ?? 'Catch Jiu Jitsu',
-            $publishedDate,
-            $modifiedDate,
-            $articleImage,
-            $articleUrl
-        );
-        
-        outputStructuredData($articleSchema);
-    }
-    ?>
     
     <script>
     const postId = <?php echo $post['id']; ?>;
