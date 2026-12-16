@@ -3,6 +3,7 @@ require __DIR__ . '/includes/homepage_api.php';
 require_once __DIR__ . '/includes/app_paths.php';
 require_once __DIR__ . '/db_config.php';
 require_once __DIR__ . '/includes/class_type_helpers.php';
+require_once __DIR__ . '/includes/recaptcha_site_key.php';
 if (APP_BASE_PATH !== '') {
     app_start_html_rewriter();
 }
@@ -1090,7 +1091,7 @@ Open LINE Chat
 </div>
 <!-- reCAPTCHA -->
 <div class="flex justify-center">
-<div class="g-recaptcha" data-callback="onRecaptchaSuccess" data-expired-callback="onRecaptchaExpired" data-sitekey="6Le_u6UrAAAAAOniBUtLGjUOe8IYbOfNMsbs5dNL"></div>
+<div class="g-recaptcha" data-callback="onRecaptchaSuccess" data-expired-callback="onRecaptchaExpired" data-sitekey="<?php echo recaptcha_site_key_attr(); ?>"></div>
 </div>
 <div class="text-red-500 text-sm text-center hidden" id="recaptcha-error">Please complete the reCAPTCHA verification</div>
 <button class="w-full text-white bg-violet-600 hover:bg-violet-500 focus:ring-4 focus:outline-none focus:ring-violet-900 font-medium rounded-lg text-sm px-5 py-2.5 text-center" disabled="" id="submit-btn" type="submit">Submit Request</button>
