@@ -8,7 +8,7 @@ function recaptcha_site_key(): string
     if (is_string($key) && $key !== '') {
         return $key;
     }
-    return '6LduCkkuAAAAAM7xbExnIN5k60KYjaE-JXUohKEB';
+    return '6LegDkkuAAAAAJfyyOmSFTltNB9Ym3Mtbrj8eH84';
 }
 
 function recaptcha_site_key_attr(): string
