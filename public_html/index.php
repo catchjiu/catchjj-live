@@ -254,16 +254,19 @@ if (!isset($_GET['api'])) {
             margin-top: 1.4rem !important;
         }
         #open-contact-modal-top {
-            background: #7c3aed !important;
-            border: 1px solid #7c3aed !important;
+            background: rgba(255, 255, 255, 0.04) !important;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.25) !important;
             color: #ffffff !important;
-            font-weight: 700;
-            font-size: 0.85rem;
-            letter-spacing: 0.06em;
-            text-transform: none;
-            padding: 0.9rem 1.8rem;
-            border-radius: 0.75rem;
-            box-shadow: 0 10px 24px rgba(124, 58, 237, 0.35);
+            font-weight: 600;
+            font-size: 0.75rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            padding: 0.85rem 2.4rem;
+            border-radius: 6px;
+            box-shadow: none;
+            transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
         #open-contact-modal-bottom {
             background: #7c3aed !important;
@@ -276,18 +279,6 @@ if (!isset($_GET['api'])) {
             padding: 0.9rem 1.8rem;
             border-radius: 0.75rem;
         }
-        .cjj-hero-h1 {
-            font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-            font-weight: 800;
-            font-size: clamp(1.35rem, 4.2vw, 2.35rem);
-            letter-spacing: -0.03em;
-            color: #fff;
-            line-height: 1.15;
-            text-transform: none;
-            text-shadow: 0 2px 24px rgba(0,0,0,0.85);
-        }
-        .cjj-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; justify-content: center; align-items: center; margin-top: 1.5rem; }
-        .cjj-hero-secondary { color: #e2e8f0; font-weight: 600; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 4px; }
         .cjj-lang-toggle { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; margin-right: 0.75rem; }
         .cjj-lang-toggle a { color: #94a3b8; }
         .cjj-lang-toggle .is-current { color: #c4b5fd; }
@@ -714,12 +705,11 @@ if (!isset($_GET['api'])) {
 <div aria-hidden="true" class="absolute inset-0 z-0 bg-[#0c0c0f]" id="hero-carousel-track"></div>
 <div class="absolute inset-0 z-[1] bg-gradient-to-b from-black/70 via-[#08080a]/80 to-[#08080a] pointer-events-none"></div>
 <div class="hero-carousel-copy relative z-[2] text-center py-12 md:py-16 px-4 w-full max-w-4xl mx-auto">
-<p class="cjj-hero-cinematic reveal">Catch Jiu Jitsu</p>
-<h1 class="cjj-hero-h1 mt-4 reveal reveal-delay-1">Brazilian Jiu-Jitsu in Kaohsiung – Kids &amp; Adults</h1>
-<div class="cjj-hero-actions reveal reveal-delay-2">
-<button class="bg-violet-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-violet-900/40 transition hover:bg-violet-500" id="open-contact-modal-top" type="button">Book a Free Trial Class</button>
-<a class="cjj-hero-secondary" href="#weekly-schedule">Schedule &amp; prices</a>
-</div>
+<h1 class="text-4xl md:text-6xl font-black text-slate-100 tracking-tight reveal">
+<span class="cjj-hero-cinematic">Catch Jiu Jitsu</span>
+</h1>
+<p class="cjj-hero-subtitle mt-4 text-lg md:text-2xl font-semibold text-slate-100 reveal reveal-delay-1">Kaohsiung's Premier Jiu Jitsu Academy</p>
+<button class="mt-6 bg-violet-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-violet-900/40 transition hover:bg-violet-500 hover:scale-105 reveal reveal-delay-2" id="open-contact-modal-top" type="button">Book a Free Trial Class</button>
 </div>
 </header>
 <div class="section-divider" aria-hidden="true">
