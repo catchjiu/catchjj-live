@@ -33,7 +33,9 @@ register_shutdown_function(function() {
 
 try {
     // Include the database config
-    require_once "db_config.php"; 
+    require_once "db_config.php";
+    require_once "includes/signup_field_rules.php";
+    require_once "includes/user_account_helpers.php";
     
     // Start the session
     session_start();
@@ -68,89 +70,47 @@ try {
         $last_name = trim($_POST["last_name"] ?? '');
         $email = trim($_POST["email"] ?? '');
         $password = trim($_POST["password"] ?? '');
+        $confirm_password = (string) ($_POST["confirm-password"] ?? $_POST["confirm_password"] ?? '');
         $dob = trim($_POST["dob"] ?? '');
         $gender = trim($_POST["gender"] ?? '');
-        $member_type = trim($_POST["member_type"] ?? '');
+        $member_type = signup_normalize_member_type((string) ($_POST["member_type"] ?? ''));
         $waiver_acceptance = isset($_POST["waiver_acceptance"]) ? 1 : 0;
-        $belt_color = trim($_POST["belt_color"] ?? '');
+        $belt_color = signup_normalize_belt((string) ($_POST["belt_color"] ?? ''));
         $academy_id = 1; // Default to academy_id = 1 for "Catch Jiu Jitsu - Tainan"
         $line_id = trim($_POST["line_id"] ?? '');
         $address = trim($_POST["address"] ?? '');
         $chinese_name = trim($_POST["chinese_name"] ?? '');
+        $phone = trim((string) ($_POST["phone"] ?? $_POST["phone_number"] ?? ''));
         $lang = trim($_POST["lang"] ?? 'en');
 
-        // --- Validation ---
-        $first_name_err = $last_name_err = $email_err = $password_err = $dob_err = $gender_err = $member_type_err = $waiver_acceptance_err = '';
+        $errors = signup_collect_common_errors([
+            'first_name' => $first_name,
+            'last_name' => $last_name,
+            'email' => $email,
+            'password' => $password,
+            'confirm_password' => $confirm_password,
+            'dob' => $dob,
+            'gender' => $gender,
+            'member_type' => $member_type,
+            'phone' => $phone,
+            'line_id' => $line_id,
+            'address' => $address,
+            'waiver_acceptance' => $waiver_acceptance,
+        ], $lang === 'zh' ? 'zh' : 'en');
 
-        // Validate first name
-        if(empty($first_name)){
-            $first_name_err = "First name is required.";
-        }
-
-        // Validate last name
-        if(empty($last_name)){
-            $last_name_err = "Last name is required.";
-        }
-
-        // Validate email
-        if(empty($email)){
-            $email_err = "Email is required.";
-        } elseif(!filter_var($email, FILTER_VALIDATE_EMAIL)){
-            $email_err = "Invalid email format.";
-        } else {
-            // Check if email already exists
+        if (empty($errors) && $email !== '') {
             $sql = "SELECT id FROM users WHERE email = ?";
             if($stmt = mysqli_prepare($link, $sql)){
                 mysqli_stmt_bind_param($stmt, "s", $email);
                 if(mysqli_stmt_execute($stmt)){
                     mysqli_stmt_store_result($stmt);
                     if(mysqli_stmt_num_rows($stmt) > 0){
-                        $email_err = "This email is already registered.";
+                        $errors[] = $lang === 'zh' ? '此電子郵件已被註冊。' : 'This email is already registered.';
                     }
                 }
                 mysqli_stmt_close($stmt);
             }
         }
-
-        // Validate password
-        if(empty($password)){
-            $password_err = "Password is required.";
-        } elseif(strlen($password) < 6){
-            $password_err = "Password must have at least 6 characters.";
-        }
-
-        // Validate date of birth
-        if(empty($dob)){
-            $dob_err = "Date of birth is required.";
-        }
-
-        // Validate gender
-        if(empty($gender)){
-            $gender_err = "Gender is required.";
-        } elseif(!in_array($gender, ['male', 'female'])){
-            $gender_err = "Please select a valid gender.";
-        }
-
-        // Validate member type
-        if(empty($member_type)){
-            $member_type_err = "Member type is required.";
-        }
-
-        // Validate waiver acceptance
-        if(!$waiver_acceptance){
-            $waiver_acceptance_err = "You must accept the waiver to continue.";
-        }
-
-        // Collect all errors - ensure all variables are strings
-        $errors = [];
-        if (!empty($first_name_err)) $errors[] = $first_name_err;
-        if (!empty($last_name_err)) $errors[] = $last_name_err;
-        if (!empty($email_err)) $errors[] = $email_err;
-        if (!empty($password_err)) $errors[] = $password_err;
-        if (!empty($dob_err)) $errors[] = $dob_err;
-        if (!empty($gender_err)) $errors[] = $gender_err;
-        if (!empty($member_type_err)) $errors[] = $member_type_err;
-        if (!empty($waiver_acceptance_err)) $errors[] = $waiver_acceptance_err;
 
         // Debug: Log validation errors if any
         if (!empty($errors)) {
@@ -167,30 +127,51 @@ try {
             $next_card_number = ($row_next_card['max_card'] ?: 0) + 1;
             
             // Insert user directly with verified status (no email verification needed)
-            // Match the exact column order from the database table
-            $sql = "INSERT INTO users (first_name, last_name, gender, email, member_type, password_hash, belt_color, old_card, dob, is_verified, role, line_id, address, chinese_name, waiver_acceptance, academy_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'member', ?, ?, ?, ?, ?)";
-                
+            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+            $has_phone = userAccountColumnExists($link, 'phone_number');
+            if ($has_phone) {
+                $sql = "INSERT INTO users (first_name, last_name, gender, email, phone_number, member_type, password_hash, belt_color, old_card, dob, is_verified, role, line_id, address, chinese_name, waiver_acceptance, academy_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'member', ?, ?, ?, ?, ?)";
+            } else {
+                $sql = "INSERT INTO users (first_name, last_name, gender, email, member_type, password_hash, belt_color, old_card, dob, is_verified, role, line_id, address, chinese_name, waiver_acceptance, academy_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'member', ?, ?, ?, ?, ?)";
+            }
+
             if($stmt = mysqli_prepare($link, $sql)){
-                // Hash the password first and store in a variable
-                $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-                
-                // Bind exactly 14 parameters to match the 14 placeholders in the SQL
-                mysqli_stmt_bind_param($stmt, "sssssssssssssi", 
-                    $first_name,        // s - string
-                    $last_name,         // s - string
-                    $gender,            // s - string
-                    $email,             // s - string
-                    $member_type,       // s - string
-                    $hashed_password,   // s - string
-                    $belt_color,        // s - string
-                    $next_card_number,  // s - string (old_card)
-                    $dob,               // s - string (DATE)
-                    $line_id,           // s - string
-                    $address,           // s - string
-                    $chinese_name,      // s - string
-                    $waiver_acceptance, // s - string (will be converted to tinyint)
-                    $academy_id         // i - integer
-                );
+                if ($has_phone) {
+                    mysqli_stmt_bind_param($stmt, "ssssssssssssssi",
+                        $first_name,
+                        $last_name,
+                        $gender,
+                        $email,
+                        $phone,
+                        $member_type,
+                        $hashed_password,
+                        $belt_color,
+                        $next_card_number,
+                        $dob,
+                        $line_id,
+                        $address,
+                        $chinese_name,
+                        $waiver_acceptance,
+                        $academy_id
+                    );
+                } else {
+                    mysqli_stmt_bind_param($stmt, "sssssssssssssi",
+                        $first_name,
+                        $last_name,
+                        $gender,
+                        $email,
+                        $member_type,
+                        $hashed_password,
+                        $belt_color,
+                        $next_card_number,
+                        $dob,
+                        $line_id,
+                        $address,
+                        $chinese_name,
+                        $waiver_acceptance,
+                        $academy_id
+                    );
+                }
                 
                 if(mysqli_stmt_execute($stmt)){
                     // Get the ID of the new user

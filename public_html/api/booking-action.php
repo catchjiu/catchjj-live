@@ -50,24 +50,15 @@ try {
         exit;
     }
 
-    // ── Ensure status ENUMs support 'no_show' ────────────────────────────────
-    if ($action === 'no_show') {
-        if ($booking_type === 'regular') {
-            // Safe to re-run — MySQL ignores if value already present
-            @mysqli_query($link,
-                "ALTER TABLE bookings
-                 MODIFY COLUMN status
-                 ENUM('confirmed','cancelled','waitlist','booked','attended','no_show')
-                 DEFAULT 'confirmed'"
-            );
-        } else {
-            @mysqli_query($link,
-                "ALTER TABLE trial_bookings
-                 MODIFY COLUMN status
-                 ENUM('scheduled','completed','cancelled','no_show')
-                 DEFAULT 'scheduled'"
-            );
-        }
+    // ── Ensure member bookings status ENUM supports 'no_show' ────────────────
+    // Do not ALTER trial_bookings here: rewriting that ENUM dropped 'attended'.
+    if ($action === 'no_show' && $booking_type === 'regular') {
+        @mysqli_query($link,
+            "ALTER TABLE bookings
+             MODIFY COLUMN status
+             ENUM('confirmed','cancelled','waitlist','booked','attended','no_show')
+             DEFAULT 'confirmed'"
+        );
     }
 
     // ── Execute action ────────────────────────────────────────────────────────

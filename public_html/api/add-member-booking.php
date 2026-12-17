@@ -115,7 +115,7 @@ try {
 
     $capacity_sql = "SELECT 
         (SELECT COUNT(*) FROM bookings WHERE class_id = ? AND booking_date = ?) +
-        (SELECT COUNT(*) FROM trial_bookings WHERE class_id = ? AND booking_date = ? AND status IN ('scheduled','no_show'))
+        (SELECT COUNT(*) FROM trial_bookings WHERE class_id = ? AND booking_date = ? AND status = 'scheduled')
         AS total_bookings";
     $stmt = mysqli_prepare($link, $capacity_sql);
     mysqli_stmt_bind_param($stmt, 'isis', $class_id, $date, $class_id, $date);

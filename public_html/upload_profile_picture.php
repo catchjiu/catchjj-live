@@ -36,8 +36,11 @@ if (!$link) {
     exit;
 }
 
+$is_trial_photo = !empty($_POST['trial_member_id']);
+$upload_owner_id = $is_trial_photo ? (int) $_POST['trial_member_id'] : (int) ($_POST['user_id'] ?? 0);
+
 // --- Input Validation ---
-if (!isset($_POST['user_id']) || empty($_POST['user_id'])) {
+if ($upload_owner_id <= 0) {
     http_response_code(400); // Bad Request
     $response["message"] = "User ID is missing or empty.";
 } elseif (!isset($_FILES['cropped_image'])) {
@@ -61,7 +64,7 @@ if (!isset($_POST['user_id']) || empty($_POST['user_id'])) {
         $response["message"] = "File size must be less than 5MB.";
     } else {
         // All initial checks passed, proceed with file handling.
-        $user_id = $_POST['user_id'];
+        $user_id = $upload_owner_id;
 
         // --- File Handling ---
         // Use an absolute server path for reliability.
@@ -82,7 +85,9 @@ if (!isset($_POST['user_id']) || empty($_POST['user_id'])) {
 
             if (move_uploaded_file($image['tmp_name'], $destination)) {
                 // --- Database Update ---
-                $sql = "UPDATE users SET profile_picture_url = ? WHERE id = ?";
+                $sql = $is_trial_photo
+                    ? "UPDATE trial_members SET profile_picture_url = ? WHERE id = ?"
+                    : "UPDATE users SET profile_picture_url = ? WHERE id = ?";
                 if ($stmt = mysqli_prepare($link, $sql)) {
                     mysqli_stmt_bind_param($stmt, "si", $url_path, $user_id);
                     if (mysqli_stmt_execute($stmt)) {

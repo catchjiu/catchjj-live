@@ -225,6 +225,10 @@ $isCctReturn = ($loginReturn === 'cct.php');
                     <span class="lang" data-lang-en="Don't have an account?" data-lang-zh="還沒有帳號？">Don't have an account?</span>
                     <a href="/signup.html" class="font-semibold text-violet-400 hover:text-violet-300 transition-colors lang no-underline" data-lang-en="Sign Up" data-lang-zh="註冊">Sign Up</a>
                 </p>
+                <p class="text-sm text-slate-500 mt-3">
+                    <span class="lang" data-lang-en="Free trial class?" data-lang-zh="免費體驗課？">Free trial class?</span>
+                    <a href="/trial-signup.html" class="font-semibold text-violet-400 hover:text-violet-300 transition-colors lang no-underline" data-lang-en="Book a trial" data-lang-zh="預約體驗">Book a trial</a>
+                </p>
             </div>
         </div>
     </div>

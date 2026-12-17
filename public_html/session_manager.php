@@ -134,8 +134,12 @@ function isLoggedIn($allowed_roles = null) {
         }
     }
     
-    // Check role if specified
-    if ($allowed_roles !== null && !in_array($_SESSION["role"], $allowed_roles)) {
+    // Check role if specified. Unscoped pages are member-area, not trial.
+    if ($allowed_roles !== null) {
+        if (!in_array($_SESSION["role"], $allowed_roles, true)) {
+            return false;
+        }
+    } elseif (($_SESSION["role"] ?? '') === 'trial') {
         return false;
     }
     
@@ -168,6 +172,8 @@ function getRedirectUrl($role, $is_admin_login = false) {
             return "admin/admin_dashboard.php"; // Redirect admin users directly to admin dashboard
         case 'editor':
             return "admin/manage_blog.php"; // Redirect editors directly to blog management
+        case 'trial':
+            return "trial-dashboard.php";
         case 'tainan':
         case 'member':
         default:

@@ -1057,7 +1057,8 @@ Open LINE Chat
 <span class="flex-shrink mx-3 text-xs text-slate-500 uppercase tracking-wider">or</span>
 <div class="flex-grow border-t border-white/10"></div>
 </div>
-<button class="w-full mt-2 text-slate-300 hover:text-slate-100 border border-white/10 hover:border-white/20 bg-zinc-950 font-medium rounded-lg text-sm px-5 py-3 text-center transition" id="trial-show-email" type="button">Submit via email instead</button>
+<a class="w-full mt-2 block text-slate-300 hover:text-slate-100 border border-white/10 hover:border-white/20 bg-zinc-950 font-medium rounded-lg text-sm px-5 py-3 text-center transition" href="/trial-signup.html">Book a trial online</a>
+<p class="text-xs text-slate-500 text-center mt-3">Free trials are for people living locally. Visitors pay drop-in: NT$600 per class or NT$2,000 per week.</p>
 </div>
 <div class="hidden" id="trial-contact-email">
 <button class="flex items-center gap-1 text-sm text-slate-400 hover:text-slate-200 mb-4 transition" id="trial-back-to-choice" type="button">
