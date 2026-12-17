@@ -17,7 +17,6 @@ $staticUrls = [
     ['/attendance_public','daily',   '0.8'],
     ['/competitors',        'weekly',  '0.8'],
     ['/events_public',    'daily',   '0.8'],
-    ['/competition',      'weekly',  '0.8'],
     ['/trial-signup.html','weekly',  '0.9'],
 ];
 
