@@ -5,6 +5,7 @@ require_once __DIR__ . '/db_config.php';
 require_once __DIR__ . '/includes/trial_auth.php';
 require_once __DIR__ . '/includes/trial_booking.php';
 require_once __DIR__ . '/includes/trial_emails.php';
+require_once __DIR__ . '/includes/trial_lang.php';
 
 $trialId = trial_require_login();
 $member = trial_fetch_member($link, $trialId);
@@ -13,7 +14,8 @@ if (!$member) {
     header('Location: /login.php');
     exit;
 }
-$lang = (($_SESSION['lang'] ?? $member['language'] ?? 'en') === 'zh') ? 'zh' : 'en';
+$lang = trial_apply_lang($link, $trialId, (string) ($member['language'] ?? 'en'));
+$member['language'] = $lang;
 $memberType = (string) ($member['member_type'] ?? 'adult');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !empty($_POST['action'])) {
@@ -48,10 +50,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !empty($_POST['action'])) {
 
 $existing = trial_existing_non_cancelled($link, $trialId);
 $slots = $existing ? [] : trial_list_bookable_slots($link, $memberType);
-$daysZh = [
-    'Monday' => '星期一', 'Tuesday' => '星期二', 'Wednesday' => '星期三',
-    'Thursday' => '星期四', 'Friday' => '星期五', 'Saturday' => '星期六', 'Sunday' => '星期日',
-];
 $name = trim(($member['first_name'] ?? '') . ' ' . ($member['last_name'] ?? ''));
 $first = htmlspecialchars(explode(' ', $name)[0] ?: 'there', ENT_QUOTES, 'UTF-8');
 $canCancel = $existing && trial_can_cancel_slot((string) $existing['booking_date'], (string) $existing['start_time']);
@@ -70,6 +68,18 @@ $canCancel = $existing && trial_can_cancel_slot((string) $existing['booking_date
         .font-display { font-weight: 900; letter-spacing: -0.04em; text-transform: uppercase; }
         .dash-card { border-radius: 1.25rem; border: 1px solid var(--line); background: linear-gradient(165deg, rgba(22,22,40,0.62), rgba(8,8,17,0.92)); }
         .dash-brand-logo { height: 2rem; width: 2rem; object-fit: contain; filter: brightness(0) invert(1); }
+        .cjj-lang-pill {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 44px; min-width: 44px; padding: 0.35rem 0.8rem;
+            border-radius: 0.65rem; font-size: 0.6875rem; font-weight: 700;
+            letter-spacing: 0.04em; text-decoration: none; line-height: 1;
+            border: 1px solid rgba(212,175,55,0.35); background: rgba(212,175,55,0.08);
+            color: #e8c97e;
+        }
+        .cjj-lang-pill:hover, .cjj-lang-pill:focus-visible {
+            background: rgba(212,175,55,0.14); border-color: rgba(212,175,55,0.5);
+            color: #f5e3b0; outline: none;
+        }
     </style>
 </head>
 <body class="min-h-screen">
@@ -81,9 +91,10 @@ $canCancel = $existing && trial_can_cancel_slot((string) $existing['booking_date
             <div class="text-[10px] uppercase tracking-[0.3em] text-slate-500"><?php echo $lang === 'zh' ? '體驗專區' : 'Trial portal'; ?></div>
         </div>
     </a>
-    <div class="flex items-center gap-4 text-sm">
+    <div class="flex items-center gap-3 text-sm">
         <span class="text-slate-400 hidden sm:inline"><?php echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?></span>
-        <a href="/logout.php" class="text-red-400 hover:text-red-300"><?php echo $lang === 'zh' ? '登出' : 'Log out'; ?></a>
+        <?php echo trial_lang_pill_html($lang); ?>
+        <a href="/logout.php" class="text-red-400 hover:text-red-300 min-h-[44px] inline-flex items-center"><?php echo $lang === 'zh' ? '登出' : 'Log out'; ?></a>
     </div>
 </header>
 
@@ -97,8 +108,7 @@ $canCancel = $existing && trial_can_cancel_slot((string) $existing['booking_date
             <p class="text-slate-400"><?php echo $lang === 'zh' ? '您還沒有預約。每人限一堂體驗課。' : 'You have not booked yet. One trial class per person.'; ?></p>
         <?php else:
             $cn = ($lang === 'zh' && !empty($existing['name_zh'])) ? $existing['name_zh'] : $existing['name'];
-            $when = date($lang === 'zh' ? 'Y年n月j日' : 'l, j F Y', strtotime($existing['booking_date']))
-                . ' ' . date('H:i', strtotime($existing['start_time'])) . '–' . date('H:i', strtotime($existing['end_time']));
+            $when = trial_format_when($existing, $lang);
             ?>
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
@@ -136,10 +146,7 @@ $canCancel = $existing && trial_can_cancel_slot((string) $existing['booking_date
             <div class="dash-card p-8 text-center text-slate-500"><?php echo $lang === 'zh' ? '目前沒有可預約的課程。' : 'No bookable classes right now.'; ?></div>
         <?php else:
             foreach ($byDay as $date => $daySlots):
-                $dayName = $daySlots[0]['day_name'];
-                $label = $lang === 'zh'
-                    ? ($daysZh[$dayName] ?? $dayName) . ' ' . date('n月j日', strtotime($date))
-                    : $dayName . ' ' . date('j M', strtotime($date));
+                $label = trial_format_date_label((string) $date, $lang);
                 ?>
                 <h3 class="text-sm uppercase tracking-widest text-slate-500 mt-8 mb-3"><?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?></h3>
                 <div class="space-y-3">

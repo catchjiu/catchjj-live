@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/smtp_mailer.php';
 require_once __DIR__ . '/trial_time.php';
 require_once __DIR__ . '/trial_auth.php';
+require_once __DIR__ . '/trial_lang.php';
 
 function trial_gym_address(): string
 {
@@ -43,10 +44,7 @@ function trial_format_when(array $booking, string $lang): string
     $date = (string) $booking['booking_date'];
     $start = date('H:i', strtotime((string) $booking['start_time']));
     $end = date('H:i', strtotime((string) $booking['end_time']));
-    if ($lang === 'zh') {
-        return date('Y年n月j日', strtotime($date)) . ' ' . $start . '–' . $end;
-    }
-    return date('l, j F Y', strtotime($date)) . ' ' . $start . '–' . $end;
+    return trial_format_date_label($date, $lang) . ' ' . $start . '–' . $end;
 }
 
 function trial_class_label(array $booking, string $lang): string

@@ -15,161 +15,36 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 
     <!-- Google reCAPTCHA -->
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
     <!-- Cropper.js CSS -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.css" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .signup-bg {
-            background-color: #f3f4f6;
-            background-image:
-                radial-gradient(at 47% 33%, hsl(200.00, 0%, 100%) 0, transparent 59%),
-                radial-gradient(at 82% 65%, hsl(215.00, 70%, 85%) 0, transparent 55%);
-        }
-        .modal {
-            display: none; /* Changed to none to hide by default */
-            position: fixed;
-            z-index: 100;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            overflow: auto;
-            background-color: rgba(0,0,0,0.6);
-            align-items: center;
-            justify-content: center;
-        }
-        .modal-content {
-            background-color: #fefefe;
-            margin: auto;
-            padding: 2.5rem;
-            border-radius: 0.75rem;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-            max-width: 600px;
-            width: 90%;
-            max-height: 80vh;
-            overflow-y: auto;
-        }
-        .close-button {
-            color: #aaa;
-            float: right;
-            font-size: 28px;
-            font-weight: bold;
-        }
-        .close-button:hover,
-        .close-button:focus {
-            color: #000;
-            text-decoration: none;
-            cursor: pointer;
-        }
-        /* New styles for profile picture upload */
-        .profile-picture-container {
-            margin-bottom: 1.5rem;
-            text-align: center;
-        }
-        #profilePicturePreview {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid #e5e7eb; /* Tailwind gray-200 */
-            background-color: #f9fafb; /* Tailwind gray-50 */
-            display: block;
-            margin: 0 auto 0.75rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        input[type="file"] {
-            display: none; /* Hide the actual file input */
-        }
-        .custom-file-upload {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0.5rem 1rem;
-            border: 1px solid #d1d5db; /* Tailwind gray-300 */
-            border-radius: 0.375rem; /* Tailwind rounded-md */
-            cursor: pointer;
-            background-color: #f3f4f6; /* Tailwind gray-100 */
-            color: #4b5563; /* Tailwind gray-600 */
-            font-size: 0.875rem; /* Tailwind text-sm */
-            font-weight: 500; /* Tailwind font-medium */
-            transition: background-color 0.2s, border-color 0.2s;
-        }
-        .custom-file-upload:hover {
-            background-color: #e5e7eb; /* Tailwind gray-200 */
-            border-color: #9ca3af; /* Tailwind gray-400 */
-        }
-        .custom-file-upload svg {
-            margin-right: 0.5rem;
-        }
-        .message-box {
-            padding: 0.75rem 1rem;
-            border-radius: 0.5rem;
-            margin-top: 1rem;
-            font-size: 0.875rem;
-            font-weight: 500;
-            text-align: center;
-        }
-        .message-box.success {
-            background-color: #d1fae5; /* green-100 */
-            color: #065f46; /* green-800 */
-        }
-        .message-box.error {
-            background-color: #fee2e2; /* red-100 */
-            color: #991b1b; /* red-800 */
-        }
-        .message-box.info {
-            background-color: #e0f2fe; /* blue-100 */
-            color: #1e40af; /* blue-800 */
-        }
-
-        /* Cropper Modal Specific Styles */
-        #cropper-modal .modal-content {
-            max-width: 800px; /* Wider for cropping */
-        }
-        #image-to-crop {
-            display: block;
-            max-width: 100%;
-            height: auto; /* Ensure image scales */
-        }
-        .cropper-container {
-            margin-bottom: 1.5rem;
-        }
-    </style>
+    <link rel="stylesheet" href="/css/cjj-auth.css">
 </head>
-<body class="bg-gray-50 signup-bg">
+<body class="cjj-auth">
 
-    <nav class="bg-white/80 backdrop-blur-md shadow-sm fixed top-0 left-0 right-0 z-40">
-        <div class="container mx-auto px-4">
-            <div class="flex justify-between items-center h-20">
-                <a href="index.html" class="flex items-center space-x-2">
-                    <img src="logo.png" alt="Catch Jiu Jitsu Logo" class="h-12 w-12 rounded-full" onerror="this.onerror=null;this.src='https://placehold.co/48x48/e0e0e0/333333?text=Logo';">
-                    <span class="font-bold text-xl text-gray-800">Catch Jiu Jitsu</span>
-                </a>
-                <div class="flex items-center space-x-4">
-                    <a href="index.html" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium lang" data-lang-en="Home" data-lang-zh="首頁">Home</a>
-                    <div id="lang-switcher" class="pl-4 flex items-center space-x-2 text-sm border-l border-gray-300">
-                        <button id="lang-en" class="font-bold text-blue-600">EN</button>
-                        <span class="text-gray-300">|</span>
-                        <button id="lang-zh" class="font-normal text-gray-500 hover:text-blue-600">中文</button>
-                    </div>
-                </div>
-            </div>
+    <header class="cjj-auth-header">
+        <a href="/" class="cjj-auth-brand">
+            <img src="/small%20logo.png" alt="Catch Jiu Jitsu Academy" class="cjj-auth-logo" onerror="this.src='/logo.png'">
+            <span class="cjj-auth-brand-text">Catch <span class="cjj-gold">Academy</span></span>
+        </a>
+        <div class="cjj-auth-header-actions">
+            <button type="button" id="cjj-lang-pill" class="cjj-lang-pill">中文</button>
+            <a href="/" class="cjj-auth-home lang" data-lang-en="Home" data-lang-zh="首頁">Home</a>
         </div>
-    </nav>
+    </header>
 
-    <div class="min-h-screen flex flex-col items-center justify-center pt-24 pb-12 px-4">
-        <div class="w-full max-w-md">
-            <div class="bg-white rounded-2xl shadow-2xl p-8 md:p-10">
+    <div class="cjj-auth-main">
+        <div>
+            <div class="cjj-panel p-6 md:p-10">
                 <div class="text-center mb-8">
-                    <h1 class="text-3xl md:text-4xl font-black text-gray-800 tracking-tight">
+                    <h1 class="cjj-page-title">
                         <span class="lang" data-lang-en="Create an Account" data-lang-zh="建立帳戶">Create an Account</span>
                     </h1>
-                    <p class="mt-2 text-gray-500 lang" data-lang-en="Join our community today." data-lang-zh="立即加入我們的社群。">Join our community today.</p>
+                    <p class="cjj-page-subtitle lang" data-lang-en="Join our community today." data-lang-zh="立即加入我們的社群。">Join our community today.</p>
                 </div>
 
                 <form id="signup-form" class="space-y-6">
@@ -177,36 +52,36 @@
 
                     <!-- Profile Picture Upload Section -->
                     <div class="profile-picture-container">
-                        <img id="profilePicturePreview" src="https://placehold.co/120x120/e0e0e0/333333?text=Profile" alt="Profile Picture Preview">
+                        <img id="profilePicturePreview" src="https://placehold.co/120x120/16161c/d4af37?text=Photo" alt="Profile Picture Preview">
                         <label for="profilePictureInput" class="custom-file-upload">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                             <span class="lang" data-lang-en="Upload Profile Picture" data-lang-zh="上傳個人資料圖片">Upload Profile Picture</span>
                         </label>
                         <!-- The 'name' attribute is not needed here as it's handled by JS -->
                         <input type="file" id="profilePictureInput" accept="image/jpeg, image/png, image/gif">
-                        <p class="text-gray-400 text-xs mt-1 lang" data-lang-en="Optional. Max 2MB. JPG, PNG, GIF." data-lang-zh="可選。最大2MB。JPG、PNG、GIF。">Optional. Max 5MB. JPG, PNG, GIF.</p>
+                        <p class="cjj-hint mt-1 lang" data-lang-en="Optional. Max 2MB. JPG, PNG, GIF." data-lang-zh="可選。最大2MB。JPG、PNG、GIF。">Optional. Max 5MB. JPG, PNG, GIF.</p>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label for="first_name" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="First Name" data-lang-zh="名字">First Name</label>
-                            <input type="text" id="first_name" name="first_name" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
+                            <label for="first_name" class="cjj-form-label block mb-2 lang" data-lang-en="First Name" data-lang-zh="名字">First Name</label>
+                            <input type="text" id="first_name" name="first_name" class="cjj-input" required>
                         </div>
                         <div>
-                            <label for="last_name" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Last Name" data-lang-zh="姓氏">Last Name</label>
-                            <input type="text" id="last_name" name="last_name" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
+                            <label for="last_name" class="cjj-form-label block mb-2 lang" data-lang-en="Last Name" data-lang-zh="姓氏">Last Name</label>
+                            <input type="text" id="last_name" name="last_name" class="cjj-input" required>
                         </div>
                     </div>
 
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label for="dob" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Date of Birth" data-lang-zh="出生日期">Date of Birth</label>
-                            <input type="date" id="dob" name="dob" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
+                            <label for="dob" class="cjj-form-label block mb-2 lang" data-lang-en="Date of Birth" data-lang-zh="出生日期">Date of Birth</label>
+                            <input type="date" id="dob" name="dob" class="cjj-input" required>
                         </div>
 
                         <div>
-                            <label for="gender" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Gender" data-lang-zh="性別">Gender</label>
-                            <select id="gender" name="gender" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
+                            <label for="gender" class="cjj-form-label block mb-2 lang" data-lang-en="Gender" data-lang-zh="性別">Gender</label>
+                            <select id="gender" name="gender" class="cjj-input" required>
                                 <option value="" disabled selected class="lang" data-lang-en="Select Gender" data-lang-zh="選擇性別">Select Gender</option>
                                 <option value="male" class="lang" data-lang-en="Male" data-lang-zh="男性">Male</option>
                                 <option value="female" class="lang" data-lang-en="Female" data-lang-zh="女性">Female</option>
@@ -214,8 +89,8 @@
                         </div>
 
                         <div>
-                            <label for="belt_color" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Belt Color" data-lang-zh="腰帶顏色">Belt Color</label>
-                            <select id="belt_color" name="belt_color" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3">
+                            <label for="belt_color" class="cjj-form-label block mb-2 lang" data-lang-en="Belt Color" data-lang-zh="腰帶顏色">Belt Color</label>
+                            <select id="belt_color" name="belt_color" class="cjj-input">
                                 <option value="White" selected>White</option>
                                 <option value="Yellow">Yellow</option>
                                 <option value="Orange">Orange</option>
@@ -229,8 +104,8 @@
                         </div>
 
                         <div>
-                           <label for="member_type" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Membership Type" data-lang-zh="會員類型">Membership Type</label>
-                           <select id="member_type" name="member_type" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
+                           <label for="member_type" class="cjj-form-label block mb-2 lang" data-lang-en="Membership Type" data-lang-zh="會員類型">Membership Type</label>
+                           <select id="member_type" name="member_type" class="cjj-input" required>
                                <option value="" disabled selected class="lang" data-lang-en="Select type" data-lang-zh="選擇類型">Select type</option>
                                <option value="child" class="lang" data-lang-en="Children's Program" data-lang-zh="兒童課程">Children's Program</option>
                                <option value="adult" class="lang" data-lang-en="Adults Program" data-lang-zh="成人課程">Adults Program</option>
@@ -242,73 +117,71 @@
                     </div>
 
                     <div>
-                        <label for="email" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Email" data-lang-zh="電子郵件">Email</label>
-                        <input type="email" id="email" name="email" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
+                        <label for="email" class="cjj-form-label block mb-2 lang" data-lang-en="Email" data-lang-zh="電子郵件">Email</label>
+                        <input type="email" id="email" name="email" class="cjj-input" required>
                     </div>
                     <div>
-                        <label for="phone" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Phone" data-lang-zh="電話">Phone</label>
-                        <input type="tel" id="phone" name="phone" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required autocomplete="tel">
+                        <label for="phone" class="cjj-form-label block mb-2 lang" data-lang-en="Phone" data-lang-zh="電話">Phone</label>
+                        <input type="tel" id="phone" name="phone" class="cjj-input" required autocomplete="tel">
                     </div>
                     <div>
-                        <label for="password" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Password" data-lang-zh="密碼">Password</label>
-                        <input type="password" id="password" name="password" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
+                        <label for="password" class="cjj-form-label block mb-2 lang" data-lang-en="Password" data-lang-zh="密碼">Password</label>
+                        <input type="password" id="password" name="password" class="cjj-input" required>
                     </div>
                      <div>
-                        <label for="confirm-password" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Confirm Password" data-lang-zh="確認密碼">Confirm Password</label>
-                        <input type="password" id="confirm-password" name="confirm-password" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
+                        <label for="confirm-password" class="cjj-form-label block mb-2 lang" data-lang-en="Confirm Password" data-lang-zh="確認密碼">Confirm Password</label>
+                        <input type="password" id="confirm-password" name="confirm-password" class="cjj-input" required>
                     </div>
 
-                    <hr class="border-gray-200">
+                    <hr class="cjj-hr">
 
-                    <h2 class="text-xl font-bold text-gray-800 tracking-tight lang" data-lang-en="Additional Information" data-lang-zh="其他資訊">Additional Information</h2>
-
-                    <div>
-                        <label for="line_id" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="LINE ID" data-lang-zh="LINE ID">LINE ID</label>
-                        <input type="text" id="line_id" name="line_id" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
-                    </div>
+                    <h2 class="cjj-section-title lang" data-lang-en="Additional Information" data-lang-zh="其他資訊">Additional Information</h2>
 
                     <div>
-                        <label for="address" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Address" data-lang-zh="地址">Address</label>
-                        <input type="text" id="address" name="address" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
+                        <label for="line_id" class="cjj-form-label block mb-2 lang" data-lang-en="LINE ID" data-lang-zh="LINE ID">LINE ID</label>
+                        <input type="text" id="line_id" name="line_id" class="cjj-input" required>
                     </div>
 
                     <div>
-                        <label for="chinese_name" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Chinese Name (中文姓名)" data-lang-zh="中文姓名">Chinese Name (中文姓名)</label>
-                        <input type="text" id="chinese_name" name="chinese_name" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3">
+                        <label for="address" class="cjj-form-label block mb-2 lang" data-lang-en="Address" data-lang-zh="地址">Address</label>
+                        <input type="text" id="address" name="address" class="cjj-input" required>
                     </div>
 
-                    <hr class="border-gray-200">
+                    <div>
+                        <label for="chinese_name" class="cjj-form-label block mb-2 lang" data-lang-en="Chinese Name (中文姓名)" data-lang-zh="中文姓名">Chinese Name (中文姓名)</label>
+                        <input type="text" id="chinese_name" name="chinese_name" class="cjj-input">
+                    </div>
 
-                    <h2 class="text-xl font-bold text-gray-800 tracking-tight lang" data-lang-en="Waiver Acceptance" data-lang-zh="免責聲明接受">Waiver Acceptance</h2>
+                    <hr class="cjj-hr">
 
-                    <div class="flex items-start">
-                        <div class="flex items-center h-5">
-                            <input id="waiver_acceptance" name="waiver_acceptance" type="checkbox" class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded" required>
-                        </div>
-                        <div class="ml-3 text-sm">
-                            <label for="waiver_acceptance" class="font-medium text-gray-900 lang" data-lang-en="I accept the" data-lang-zh="我接受">I accept the</label>
-                            <button type="button" id="view-disclaimer-btn" class="font-medium text-blue-600 hover:underline ml-1 lang" data-lang-en="View Disclaimer" data-lang-zh="查看免責聲明">View Disclaimer</button>
-                            <span class="font-medium text-gray-900 lang" data-lang-en="for participation." data-lang-zh="參與免責聲明。">for participation.</span>
-                            <p class="text-red-500 text-xs mt-1" id="waiver-error" style="display:none;" data-lang-en="You must accept the waiver to sign up." data-lang-zh="您必須接受免責聲明才能註冊。">You must accept the waiver to sign up.</p>
+                    <h2 class="cjj-section-title lang" data-lang-en="Waiver Acceptance" data-lang-zh="免責聲明接受">Waiver Acceptance</h2>
+
+                    <div class="cjj-check cjj-check-hit">
+                        <input id="waiver_acceptance" name="waiver_acceptance" type="checkbox" required>
+                        <div>
+                            <label for="waiver_acceptance" class="lang" data-lang-en="I accept the" data-lang-zh="我接受">I accept the</label>
+                            <button type="button" id="view-disclaimer-btn" class="cjj-link lang" data-lang-en="View Disclaimer" data-lang-zh="查看免責聲明">View Disclaimer</button>
+                            <span class="lang" data-lang-en="for participation." data-lang-zh="參與免責聲明。">for participation.</span>
+                            <p class="cjj-error-text" id="waiver-error" style="display:none;" data-lang-en="You must accept the waiver to sign up." data-lang-zh="您必須接受免責聲明才能註冊。">You must accept the waiver to sign up.</p>
                         </div>
                     </div>
 
                     <!-- reCAPTCHA -->
                     <div class="flex justify-center mb-4">
-                        <div class="g-recaptcha" data-sitekey="6LegDkkuAAAAAJfyyOmSFTltNB9Ym3Mtbrj8eH84"></div>
+                        <div class="g-recaptcha" data-sitekey="6LegDkkuAAAAAJfyyOmSFTltNB9Ym3Mtbrj8eH84" data-theme="dark"></div>
                     </div>
 
                     <div>
-                        <button type="submit" id="signup-button" class="w-full text-white bg-purple-600 hover:bg-purple-700 font-bold rounded-lg text-base px-5 py-3 text-center transition shadow-lg lang" data-lang-en="Create Account" data-lang-zh="建立帳戶">Create Account</button>
+                        <button type="submit" id="signup-button" class="cjj-btn-primary lang" data-lang-en="Create Account" data-lang-zh="建立帳戶">Create Account</button>
                     </div>
                 </form>
 
                 <div id="response-message" class="message-box hidden"></div>
 
                 <div class="mt-8 text-center">
-                    <p class="text-sm text-gray-600">
+                    <p class="cjj-muted text-sm">
                         <span class="lang" data-lang-en="Already have an account?" data-lang-zh="已經有帳戶了？">Already have an account?</span>
-                        <a href="/login.php" class="font-medium text-blue-600 hover:underline lang" data-lang-en="Log In" data-lang-zh="登入">Log In</a>
+                        <a href="/login.php" class="cjj-link lang" data-lang-en="Log In" data-lang-zh="登入">Log In</a>
                     </p>
                 </div>
             </div>
@@ -318,8 +191,8 @@
     <div id="disclaimer-modal" class="modal">
         <div class="modal-content">
             <span class="close-button" id="close-modal-btn">&times;</span>
-            <h2 class="text-2xl font-bold mb-4 lang" data-lang-en="Participation Waiver and Release of Liability" data-lang-zh="參與免責聲明和責任解除書">Participation Waiver and Release of Liability</h2>
-            <div class="text-gray-700 text-sm leading-relaxed space-y-3">
+            <h2 class="cjj-section-title mb-4 lang" data-lang-en="Participation Waiver and Release of Liability" data-lang-zh="參與免責聲明和責任解除書">Participation Waiver and Release of Liability</h2>
+            <div class="cjj-modal-copy space-y-3">
                 <p class="lang" data-lang-en="By checking the waiver acceptance box, you acknowledge and agree to the following terms and conditions related to your participation in activities at Catch Jiu Jitsu:" data-lang-zh="勾選免責聲明接受框，即表示您確認並同意以下與您參與Catch Jiu Jitsu活動相關的條款和條件：">By checking the waiver acceptance box, you acknowledge and agree to the following terms and conditions related to your participation in activities at Catch Jiu Jitsu:</p>
 
                 <p class="font-semibold lang" data-lang-en="Assumption of Risk:" data-lang-zh="風險承擔：">Assumption of Risk:</p>
@@ -346,7 +219,7 @@
                 <p class="lang" data-lang-en="By proceeding with registration, you acknowledge that you have read this waiver and release of liability, understand its contents, and voluntarily agree to its terms." data-lang-zh="通過繼續註冊，您確認已閱讀本免責聲明和責任解除書，理解其內容，並自願同意其條款。">By proceeding with registration, you acknowledge that you have read this waiver and release of liability, understand its contents, and voluntarily agree to its terms.</p>
             </div>
             <div class="mt-6 text-right">
-                <button type="button" id="agree-modal-btn" class="text-white bg-blue-600 hover:bg-blue-700 font-bold rounded-lg text-base px-5 py-2.5 text-center transition shadow-lg lang" data-lang-en="Close" data-lang-zh="關閉">Close</button>
+                <button type="button" id="agree-modal-btn" class="cjj-btn-primary cjj-btn-inline lang" data-lang-en="Close" data-lang-zh="關閉">Close</button>
             </div>
         </div>
     </div>
@@ -355,13 +228,13 @@
     <div id="cropper-modal" class="modal">
         <div class="modal-content">
             <span class="close-button" id="close-cropper-modal-btn">&times;</span>
-            <h2 class="text-2xl font-bold mb-4 lang" data-lang-en="Crop Profile Picture" data-lang-zh="裁剪個人資料圖片">Crop Profile Picture</h2>
+            <h2 class="cjj-section-title mb-4 lang" data-lang-en="Crop Profile Picture" data-lang-zh="裁剪個人資料圖片">Crop Profile Picture</h2>
             <div class="cropper-container">
                 <img id="image-to-crop" src="" alt="Image to Crop">
             </div>
             <div class="flex justify-end space-x-4 mt-6">
-                <button type="button" id="cancel-crop-btn" class="px-5 py-2.5 text-sm font-medium text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition lang" data-lang-en="Cancel" data-lang-zh="取消">Cancel</button>
-                <button type="button" id="crop-image-btn" class="px-5 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition lang" data-lang-en="Crop & Select" data-lang-zh="裁剪並選擇">Crop & Select</button>
+                <button type="button" id="cancel-crop-btn" class="cjj-btn-ghost lang" data-lang-en="Cancel" data-lang-zh="取消">Cancel</button>
+                <button type="button" id="crop-image-btn" class="cjj-btn-primary cjj-btn-inline lang" data-lang-en="Crop & Select" data-lang-zh="裁剪並選擇">Crop & Select</button>
             </div>
         </div>
     </div>
@@ -371,8 +244,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const langElements = document.querySelectorAll('.lang');
-            const langEnBtn = document.getElementById('lang-en');
-            const langZhBtn = document.getElementById('lang-zh');
+            const langPill = document.getElementById('cjj-lang-pill');
             const langInput = document.getElementById('lang-input');
             const signupForm = document.getElementById('signup-form');
             const waiverCheckbox = document.getElementById('waiver_acceptance');
@@ -406,6 +278,15 @@
             }
 
             // --- Language Switcher Logic ---
+            const readUiLang = () => {
+                const match = document.cookie.match(/(?:^|; )catchjj_ui=(en|zh)/);
+                if (match) return match[1];
+                const nav = navigator.language || navigator.userLanguage || '';
+                return nav.startsWith('zh') ? 'zh' : 'en';
+            };
+            const writeUiLang = (lang) => {
+                document.cookie = 'catchjj_ui=' + lang + ';path=/;max-age=31536000;SameSite=Lax';
+            };
             const setLanguage = (lang) => {
                 langElements.forEach(el => {
                     const text = el.getAttribute(`data-lang-${lang}`);
@@ -413,24 +294,16 @@
                         el.textContent = text;
                     }
                 });
-
-                if (lang === 'zh') {
-                    langZhBtn.className = 'font-bold text-blue-600';
-                    langEnBtn.className = 'font-normal text-gray-500 hover:text-blue-600';
-                } else {
-                    langEnBtn.className = 'font-bold text-blue-600';
-                    langZhBtn.className = 'font-normal text-gray-500 hover:text-blue-600';
-                }
-                
+                if (langPill) langPill.textContent = lang === 'zh' ? 'EN' : '中文';
                 langInput.value = lang;
+                document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+                writeUiLang(lang);
             };
 
-            langEnBtn.addEventListener('click', () => setLanguage('en'));
-            langZhBtn.addEventListener('click', () => setLanguage('zh'));
-
-            const userLang = navigator.language || navigator.userLanguage;
-            const defaultLang = userLang.startsWith('zh') ? 'zh' : 'en';
-            setLanguage(defaultLang);
+            if (langPill) {
+                langPill.addEventListener('click', () => setLanguage(langInput.value === 'zh' ? 'en' : 'zh'));
+            }
+            setLanguage(readUiLang());
 
             // --- Disclaimer Modal Logic ---
             viewDisclaimerBtn.addEventListener('click', () => {
@@ -466,7 +339,7 @@
                     if (file.size > 2 * 1024 * 1024) {
                         showMessage('File size exceeds 2MB limit.', 'error');
                         profilePictureInput.value = ''; // Clear the input
-                        profilePicturePreview.src = "https://placehold.co/120x120/e0e0e0/333333?text=Profile";
+                        profilePicturePreview.src = "https://placehold.co/120x120/16161c/d4af37?text=Photo";
                         croppedImageBlob = null; // Clear any previous cropped image
                         return;
                     }
@@ -496,7 +369,7 @@
                     };
                     reader.readAsDataURL(file);
                 } else {
-                    profilePicturePreview.src = "https://placehold.co/120x120/e0e0e0/333333?text=Profile"; // Reset to placeholder
+                    profilePicturePreview.src = "https://placehold.co/120x120/16161c/d4af37?text=Photo"; // Reset to placeholder
                     croppedImageBlob = null;
                 }
             });
@@ -508,7 +381,7 @@
                     cropper.getCroppedCanvas({
                         width: 256, // Desired width for the output image
                         height: 256, // Desired height for the output image
-                        fillColor: '#fff' // Fill transparent areas with white
+                        fillColor: '#121216' // Match dark page background
                     }).toBlob((blob) => {
                         croppedImageBlob = blob; // Store the blob for later upload
                         profilePicturePreview.src = URL.createObjectURL(blob); // Display cropped image in preview
@@ -525,7 +398,7 @@
                     cropper.destroy();
                 }
                 profilePictureInput.value = ''; // Clear the file input
-                profilePicturePreview.src = "https://placehold.co/120x120/e0e0e0/333333?text=Profile"; // Reset preview
+                profilePicturePreview.src = "https://placehold.co/120x120/16161c/d4af37?text=Photo"; // Reset preview
                 croppedImageBlob = null; // Clear cropped image
             });
 
@@ -536,7 +409,7 @@
                     cropper.destroy();
                 }
                 profilePictureInput.value = ''; // Clear the file input
-                profilePicturePreview.src = "https://placehold.co/120x120/e0e0e0/333333?text=Profile"; // Reset preview
+                profilePicturePreview.src = "https://placehold.co/120x120/16161c/d4af37?text=Photo"; // Reset preview
                 croppedImageBlob = null; // Clear cropped image
             });
 

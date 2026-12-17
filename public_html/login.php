@@ -2,13 +2,18 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/db_config.php';
+require_once __DIR__ . '/includes/trial_lang.php';
 
 header('Content-Type: text/html; charset=UTF-8');
 header('Cache-Control: private, no-store, must-revalidate, max-age=0');
 
-$siteNavLang = 'en';
-$siteNavHome = 'index.php';
-$siteNavAltLangUrl = 'index-zh.php?lang=zh';
+$lang = trial_apply_lang(isset($link) && $link instanceof mysqli ? $link : null);
+$siteNavLang = $lang;
+$siteNavHome = $lang === 'zh' ? 'index-zh.php' : 'index.php';
+$loginLangQuery = $_GET;
+unset($loginLangQuery['lang']);
+$siteNavAltLangUrl = 'login.php?' . http_build_query(array_merge($loginLangQuery, ['lang' => $lang === 'zh' ? 'en' : 'zh']));
+$siteNavGoldLangPill = true;
 $loginLogoSrc = app_path('/small%20logo.png');
 $loginLogoFallback = app_path('/logo.png');
 
@@ -65,12 +70,12 @@ $loginHandlerAction = app_path('/login_handler.php');
 $isCctReturn = ($loginReturn === 'cct.php');
 ?>
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="<?php echo $lang === 'zh' ? 'zh-Hant' : 'en'; ?>" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Member login — Catch Jiu Jitsu Kaohsiung. 會員登入。">
-    <title>Login — Catch Jiu Jitsu</title>
+    <title><?php echo $lang === 'zh' ? '登入' : 'Login'; ?> — Catch Jiu Jitsu</title>
     <?php require_once __DIR__ . '/google_analytics.php'; ?>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -184,13 +189,10 @@ $isCctReturn = ($loginReturn === 'cct.php');
                         </div>
                     </div>
                 </div>
-                <h1 class="cjj-page-title lang" data-lang-en="Member Login" data-lang-zh="會員登入">Member Login</h1>
-                <p class="cjj-page-subtitle lang" data-lang-en="<?php echo $isCctReturn ? 'Log in to continue to Kids CCT registration' : 'Access your member portal'; ?>" data-lang-zh="<?php echo $isCctReturn ? '請登入以繼續 Kids CCT 報名' : '進入您的會員專區'; ?>"><?php echo $isCctReturn ? 'Log in to continue to Kids CCT registration' : 'Access your member portal'; ?></p>
-                <div class="cjj-lang-toggle flex items-center justify-center gap-1 mt-5" role="group" aria-label="Language">
-                    <button type="button" id="lang-en" class="is-active">EN</button>
-                    <span class="text-slate-600 text-xs">|</span>
-                    <button type="button" id="lang-zh">中文</button>
-                </div>
+                <h1 class="cjj-page-title lang" data-lang-en="Member Login" data-lang-zh="會員登入"><?php echo $lang === 'zh' ? '會員登入' : 'Member Login'; ?></h1>
+                <p class="cjj-page-subtitle lang" data-lang-en="<?php echo $isCctReturn ? 'Log in to continue to Kids CCT registration' : 'Access your member portal'; ?>" data-lang-zh="<?php echo $isCctReturn ? '請登入以繼續 Kids CCT 報名' : '進入您的會員專區'; ?>"><?php echo $lang === 'zh'
+                    ? ($isCctReturn ? '請登入以繼續 Kids CCT 報名' : '進入您的會員專區')
+                    : ($isCctReturn ? 'Log in to continue to Kids CCT registration' : 'Access your member portal'); ?></p>
             </div>
 
             <div id="error-message" class="hidden rounded-xl border border-red-500/35 bg-red-950/40 text-red-200 px-4 py-3 text-sm mb-6" role="alert">
@@ -237,36 +239,17 @@ $isCctReturn = ($loginReturn === 'cct.php');
 <footer class="border-t border-white/[0.06] py-8 mt-auto">
     <div class="container mx-auto px-4 text-center text-slate-600 text-sm">
         <p>&copy; <?php echo (int) date('Y'); ?> Catch Jiu Jitsu</p>
-        <p class="mt-2"><a href="index.php" class="text-violet-400/90 hover:text-violet-300 transition-colors no-underline lang" data-lang-en="Back to homepage" data-lang-zh="返回首頁">Back to homepage</a></p>
+        <p class="mt-2"><a href="<?php echo htmlspecialchars($siteNavHome, ENT_QUOTES, 'UTF-8'); ?>" class="text-violet-400/90 hover:text-violet-300 transition-colors no-underline lang" data-lang-en="Back to homepage" data-lang-zh="返回首頁"><?php echo $lang === 'zh' ? '返回首頁' : 'Back to homepage'; ?></a></p>
     </div>
 </footer>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    var langElements = document.querySelectorAll('.lang');
-    var langEn = document.getElementById('lang-en');
-    var langZh = document.getElementById('lang-zh');
-
-    function updateLangButtons(lang) {
-        if (!langEn || !langZh) return;
-        langEn.classList.toggle('is-active', lang === 'en');
-        langZh.classList.toggle('is-active', lang === 'zh');
-    }
-
-    function setLanguage(lang) {
-        langElements.forEach(function (el) {
-            var text = el.getAttribute('data-lang-' + lang);
-            if (text) el.textContent = text;
-        });
-        updateLangButtons(lang);
-        document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
-    }
-
-    if (langEn) langEn.addEventListener('click', function () { setLanguage('en'); });
-    if (langZh) langZh.addEventListener('click', function () { setLanguage('zh'); });
-
-    var userLang = navigator.language || navigator.userLanguage || '';
-    setLanguage(userLang.startsWith('zh') ? 'zh' : 'en');
+    var pageLang = <?php echo json_encode($lang, JSON_UNESCAPED_UNICODE); ?>;
+    document.querySelectorAll('.lang').forEach(function (el) {
+        var text = el.getAttribute('data-lang-' + pageLang);
+        if (text) el.textContent = text;
+    });
 
     var urlParams = new URLSearchParams(window.location.search);
     var error = urlParams.get('error');
