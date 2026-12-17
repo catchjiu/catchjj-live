@@ -63,6 +63,8 @@ $navItems = $isZhNav
 $loginLabel = $isZhNav ? '登入' : 'Log In';
 $navBrandText = $isZhNav ? 'Catch 柔術學院' : 'Catch Jiu Jitsu Academy';
 $homeAria = $isZhNav ? 'Catch 柔術學院 — 首頁' : 'Catch Jiu Jitsu Academy — Home';
+// Header "Log in" link next to the language toggle. Hidden on the login page itself so its header stays unchanged.
+$siteNavShowHeaderLogin = $siteNavShowHeaderLogin ?? !preg_match('#/login(\\.php)?/?$#i', (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
 
 if (!function_exists('app_path')) {
     require_once __DIR__ . '/app_paths.php';
@@ -134,6 +136,39 @@ $navLogoFallback = app_path('/logo.png');
     background: rgba(212, 175, 55, 0.14);
     border-color: rgba(212, 175, 55, 0.5);
 }
+/* Header login link beside the language toggle (PIX-22) */
+#navbar .cjj-nav-login-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    min-height: 44px;
+    min-width: 36px;
+    padding: 0 0 0 10px;
+    margin-left: 2px;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    color: #cbd5e1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+#navbar .cjj-nav-login-link:hover,
+#navbar .cjj-nav-login-link:focus-visible { color: #a78bfa; }
+@media (max-width: 767px) {
+    /* Tighten the phone header so logo, EN | 中文, Log in and the menu fit on one line down to 360px. */
+    #navbar.cjj-has-header-login .container { padding-left: 0.625rem; padding-right: 0.5rem; }
+    #navbar.cjj-has-header-login .cjj-nav-mobile-toggle { gap: 0.5rem; }
+    #navbar.cjj-has-header-login .cjj-lang-toggle { margin-right: 0; }
+    #navbar.cjj-has-header-login .cjj-nav-brand { gap: 0.375rem; }
+    #navbar.cjj-has-header-login .cjj-nav-login-link { padding-left: 8px; margin-left: 0; }
+}
+@media (max-width: 367px) {
+    #navbar.cjj-has-header-login .cjj-nav-brand-text { font-size: 0.625rem; letter-spacing: -0.05em; }
+}
 #navbar #mobile-menu { display: none; background: #0c0c0f; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 #navbar #mobile-menu.is-open { display: block; }
 @media (min-width: 768px) {
@@ -146,7 +181,7 @@ $navLogoFallback = app_path('/logo.png');
     }
 }
 </style>
-<nav class="bg-[#0c0c0f]/95 backdrop-blur-md border-b border-white/[0.06] fixed top-0 left-0 right-0 z-40 shadow-[0_8px_30px_rgba(0,0,0,0.35)]" id="navbar">
+<nav class="bg-[#0c0c0f]/95 backdrop-blur-md border-b border-white/[0.06] fixed top-0 left-0 right-0 z-40 shadow-[0_8px_30px_rgba(0,0,0,0.35)]<?php echo $siteNavShowHeaderLogin ? ' cjj-has-header-login' : ''; ?>" id="navbar">
     <div class="container mx-auto px-4 cjj-nav-inner">
         <div class="flex justify-between items-center h-20 w-full">
             <a aria-label="<?php echo htmlspecialchars($homeAria, ENT_QUOTES, 'UTF-8'); ?>" class="cjj-nav-brand flex items-center shrink-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" href="<?php echo htmlspecialchars($siteNavHome, ENT_QUOTES, 'UTF-8'); ?>">
@@ -167,6 +202,9 @@ $navLogoFallback = app_path('/logo.png');
                     <a class="no-underline" href="<?php echo htmlspecialchars($siteNavAltLangUrl, ENT_QUOTES, 'UTF-8'); ?>">中文</a>
                     <?php endif; ?>
                 </div>
+                <?php if ($siteNavShowHeaderLogin): ?>
+                <a class="cjj-nav-login-link" href="/login.php"><?php echo $isZhNav ? '登入' : 'Log in'; ?></a>
+                <?php endif; ?>
                 <button class="text-slate-200 hover:text-violet-400 focus:outline-none transition-colors" id="mobile-menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu">
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M4 6h16M4 12h16m-7 6h7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>

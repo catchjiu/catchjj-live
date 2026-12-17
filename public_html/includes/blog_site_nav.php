@@ -123,7 +123,47 @@ $mobileLinkClass = 'block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04]
     }
 }
 </style>
-<nav id="navbar" class="blog-public-nav bg-[#0c0c0f]/95 backdrop-blur-md border-b border-white/[0.06] sticky top-0 z-40 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+<style>
+/* Header login link beside the language toggle (PIX-22) */
+#navbar .cjj-nav-login-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    min-height: 44px;
+    min-width: 36px;
+    padding: 0 0 0 10px;
+    margin-left: 2px;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    color: #cbd5e1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+#navbar .cjj-nav-login-link:hover,
+#navbar .cjj-nav-login-link:focus-visible { color: #a78bfa; }
+@media (max-width: 767px) {
+    /* Tighten the phone header so logo, EN | 中文, Log in and the menu fit on one line down to 360px. */
+    #navbar.cjj-has-header-login .container { padding-left: 0.625rem; padding-right: 0.5rem; }
+    #navbar.cjj-has-header-login .cjj-nav-mobile-toggle { gap: 0.5rem; }
+    #navbar.cjj-has-header-login .cjj-lang-toggle { margin-right: 0; }
+    #navbar.cjj-has-header-login .cjj-nav-brand { gap: 0.375rem; }
+    #navbar.cjj-has-header-login .cjj-nav-login-link { padding-left: 8px; margin-left: 0; }
+}
+@media (max-width: 367px) {
+    #navbar.cjj-has-header-login .cjj-nav-brand-text { font-size: 0.625rem; letter-spacing: -0.05em; }
+}
+@media (max-width: 767px) {
+    /* Blog language buttons are wide and 中文 wraps at 360px; keep them compact and on one line. */
+    #navbar.blog-public-nav.cjj-has-header-login .lang-btn-dark { padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+    #navbar.blog-public-nav.cjj-has-header-login .space-x-2 > :not([hidden]) ~ :not([hidden]) { margin-left: 0.25rem; margin-right: 0.25rem; }
+}
+</style>
+<nav id="navbar" class="blog-public-nav cjj-has-header-login bg-[#0c0c0f]/95 backdrop-blur-md border-b border-white/[0.06] sticky top-0 z-40 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
     <div class="container mx-auto px-4">
         <div class="flex justify-between items-center h-20">
             <a aria-label="<?php echo htmlspecialchars($homeAria, ENT_QUOTES, 'UTF-8'); ?>" class="cjj-nav-brand flex items-center shrink-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" href="<?php echo htmlspecialchars($homeUrl, ENT_QUOTES, 'UTF-8'); ?>">
@@ -136,6 +176,7 @@ $mobileLinkClass = 'block py-3 px-4 text-sm text-slate-400 hover:bg-white/[0.04]
                     <span class="text-slate-600">|</span>
                     <button id="lang-zh-desktop" class="lang-btn-dark <?php echo $isZh ? 'active-lang font-bold text-violet-400' : ''; ?>">中文</button>
                 </div>
+                <a class="cjj-nav-login-link" href="/login.php"><?php echo $isZh ? '登入' : 'Log in'; ?></a>
                 <button class="text-slate-200 hover:text-violet-400 focus:outline-none transition-colors" id="mobile-menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu">
                     <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M4 6h16M4 12h16m-7 6h7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
