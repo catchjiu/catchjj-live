@@ -95,6 +95,9 @@ RewriteRule ^sitemap\.xml$ sitemap.php [L]
 # query strings so tracking params cannot land after the fragment.
 RewriteRule ^times/?$ https://catchjj.com/\#weekly-schedule [R=301,NE,QSD,NC,L]
 
+# Retired alternate landing page
+RewriteRule ^landing(\.html)?/?$ https://catchjj.com/ [R=301,QSD,NC,L]
+
 # Admin dashboard
 RewriteRule ^admin/?$ admin/admin_dashboard.php [L,QSA]
 

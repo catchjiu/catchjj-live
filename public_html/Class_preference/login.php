@@ -6,68 +6,52 @@
     <title>Login - Class Preference</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="icon" href="/favicon.png" type="image/png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .login-bg {
-            background-color: #f3f4f6;
-            background-image:
-                radial-gradient(at 47% 33%, hsl(200.00, 0%, 100%) 0, transparent 59%),
-                radial-gradient(at 82% 65%, hsl(215.00, 70%, 85%) 0, transparent 55%);
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/cjj-auth.css">
 </head>
-<body class="bg-gray-50 login-bg">
+<body class="cjj-auth cjj-auth-page">
 
-    <!-- Header -->
-    <nav class="bg-white/80 backdrop-blur-md shadow-sm fixed top-0 left-0 right-0 z-40">
-        <div class="container mx-auto px-4">
-            <div class="flex justify-between items-center h-20">
-                <a href="../index.html" class="flex items-center space-x-2">
-                    <img src="../logo.png" alt="Catch Jiu Jitsu Logo" class="h-12 w-12" onerror="this.onerror=null;this.src='https://placehold.co/48x48/e0e0e0/333333?text=Logo';">
-                    <span class="font-bold text-xl text-gray-800 lang" data-lang-en="Class Preference" data-lang-zh="課程時間偏好">Class Preference</span>
-                </a>
-                <div class="flex items-center space-x-4">
-                    <a href="../index.html" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium lang" data-lang-en="Back to Home" data-lang-zh="返回首頁">Back to Home</a>
-                    <div id="lang-switcher-desktop" class="pl-4 flex items-center space-x-2 text-sm border-l border-gray-300">
-                        <button id="lang-en-desktop" class="font-bold text-blue-600">EN</button>
-                        <span class="text-gray-300">|</span>
-                        <button id="lang-zh-desktop" class="font-normal text-gray-500 hover:text-blue-600">中文</button>
-                    </div>
-                </div>
+    <header class="cjj-auth-header">
+        <a href="../index.html" class="cjj-auth-brand">
+            <img src="/small%20logo.png" alt="Catch Jiu Jitsu Logo" class="cjj-auth-logo" onerror="this.onerror=null;this.src='/logo.png';">
+            <span class="cjj-auth-brand-text lang" data-lang-en="Class Preference" data-lang-zh="課程時間偏好">Class Preference</span>
+        </a>
+        <div class="cjj-auth-header-actions">
+            <div id="lang-switcher-desktop" class="cjj-lang-toggle">
+                <button type="button" id="lang-en-desktop" class="is-active">EN</button>
+                <span>|</span>
+                <button type="button" id="lang-zh-desktop">中文</button>
             </div>
+            <a href="../index.html" class="cjj-auth-home lang" data-lang-en="Home" data-lang-zh="首頁">Home</a>
         </div>
-    </nav>
+    </header>
 
-    <!-- Login Form Section -->
-    <div class="min-h-screen flex flex-col items-center justify-center pt-24 pb-12 px-4">
-        <div class="w-full max-w-md">
-            <div class="bg-white rounded-2xl shadow-2xl p-8 md:p-10">
-                <div class="text-center mb-8">
-                    <h1 class="text-3xl md:text-4xl font-black text-gray-800 tracking-tight lang" data-lang-en="Member Login" data-lang-zh="會員登入">Member Login</h1>
-                    <p class="mt-2 text-gray-500 lang" data-lang-en="Access your class preference settings." data-lang-zh="進入您的課程時間偏好設定。">Access your class preference settings.</p>
-                </div>
-
-                <!-- Display Login Errors Here -->
-                <div id="error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative mb-6" role="alert">
-                    <span class="block sm:inline"></span>
-                </div>
-
-                <!-- Form -->
-                <form id="login-form" class="space-y-6">
-                    <div>
-                        <label for="email" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Email" data-lang-zh="電子郵件">Email</label>
-                        <input type="email" id="email" name="email" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
-                    </div>
-                    <div>
-                        <label for="password" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Password" data-lang-zh="密碼">Password</label>
-                        <input type="password" id="password" name="password" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
-                    </div>
-                    <div>
-                        <button type="submit" class="w-full text-white bg-purple-600 hover:bg-purple-700 font-bold rounded-lg text-base px-5 py-3 text-center transition shadow-lg lang" data-lang-en="Log In" data-lang-zh="登入">Log In</button>
-                    </div>
-                </form>
+    <div class="cjj-auth-main">
+        <div class="cjj-panel p-6 md:p-10">
+            <div class="text-center mb-8">
+                <h1 class="cjj-page-title lang" data-lang-en="Member Login" data-lang-zh="會員登入">Member Login</h1>
+                <p class="cjj-page-subtitle lang" data-lang-en="Access your class preference settings." data-lang-zh="進入您的課程時間偏好設定。">Access your class preference settings.</p>
             </div>
+
+            <!-- Display Login Errors Here -->
+            <div id="error-message" class="hidden message-box error mb-6" role="alert">
+                <span class="block sm:inline"></span>
+            </div>
+
+            <!-- Form -->
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label for="email" class="cjj-form-label block mb-2 lang" data-lang-en="Email" data-lang-zh="電子郵件">Email</label>
+                    <input type="email" id="email" name="email" class="cjj-input" required>
+                </div>
+                <div>
+                    <label for="password" class="cjj-form-label block mb-2 lang" data-lang-en="Password" data-lang-zh="密碼">Password</label>
+                    <input type="password" id="password" name="password" class="cjj-input" required>
+                </div>
+                <div>
+                    <button type="submit" class="cjj-btn-primary lang" data-lang-en="Log In" data-lang-zh="登入">Log In</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -81,11 +65,11 @@
         
         function updateSwitcherStyles(lang) {
             if (lang === 'en') {
-                langEnDesktop.className = 'font-bold text-blue-600';
-                langZhDesktop.className = 'font-normal text-gray-500 hover:text-blue-600';
+                langEnDesktop.className = 'is-active';
+                langZhDesktop.className = '';
             } else {
-                langEnDesktop.className = 'font-normal text-gray-500 hover:text-blue-600';
-                langZhDesktop.className = 'font-bold text-blue-600';
+                langEnDesktop.className = '';
+                langZhDesktop.className = 'is-active';
             }
         }
         

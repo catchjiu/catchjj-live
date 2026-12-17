@@ -13,28 +13,24 @@
     </script>
     <title>Success - Catch Jiu Jitsu</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        .success-bg {
-            background-color: #f3f4f6;
-            background-image:
-                radial-gradient(at 47% 33%, hsl(200.00, 0%, 100%) 0, transparent 59%),
-                radial-gradient(at 82% 65%, hsl(215.00, 70%, 85%) 0, transparent 55%);
-        }
-    </style>
+    <link rel="icon" href="/favicon.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/cjj-auth.css">
 </head>
-<body class="bg-gray-50 success-bg">
-    <div class="min-h-screen flex flex-col items-center justify-center text-center px-4">
-        <div class="bg-white rounded-2xl shadow-2xl p-8 md:p-12 max-w-lg">
-            <svg class="w-16 h-16 mx-auto text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            <h1 class="text-3xl md:text-4xl font-black text-gray-800 tracking-tight mt-4 lang" data-lang-en="Account Created!" data-lang-zh="帳戶已建立！">Account Created!</h1>
-            <p class="mt-2 text-gray-600 lang" data-lang-en="Thank you for signing up. You can now log in to the member portal." data-lang-zh="感謝您的註冊。您現在可以登入會員入口網站。">Thank you for signing up. You can now log in to the member portal.</p>
-            <a href="/login.php" class="mt-8 inline-block w-full max-w-xs text-white bg-purple-600 hover:bg-purple-700 font-bold rounded-lg text-base px-5 py-3 transition shadow-lg lang" data-lang-en="Go to Login" data-lang-zh="前往登入">
-                Go to Login
-            </a>
+<body class="cjj-auth cjj-auth-page">
+    <header class="cjj-auth-header">
+        <a href="/" class="cjj-auth-brand">
+            <img src="/small%20logo.png" alt="Catch Jiu Jitsu Academy" class="cjj-auth-logo" onerror="this.src='/logo.png'">
+            <span class="cjj-auth-brand-text">Catch <span class="cjj-gold">Academy</span></span>
+        </a>
+        <a href="/" class="cjj-auth-home lang" data-lang-en="Home" data-lang-zh="首頁">Home</a>
+    </header>
+    <div class="cjj-auth-main">
+        <div class="cjj-panel cjj-cancel-card">
+            <svg class="w-16 h-16 mx-auto" style="color:#6ee7b7;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <h1 class="cjj-page-title mt-4 lang" data-lang-en="Account Created!" data-lang-zh="帳戶已建立！">Account Created!</h1>
+            <p class="cjj-cancel-copy lang" data-lang-en="Thank you for signing up. You can now log in to the member portal." data-lang-zh="感謝您的註冊。您現在可以登入會員入口網站。">Thank you for signing up. You can now log in to the member portal.</p>
+            <a href="/login.php" class="cjj-btn-primary lang" data-lang-en="Go to Login" data-lang-zh="前往登入">Go to Login</a>
         </div>
     </div>
 

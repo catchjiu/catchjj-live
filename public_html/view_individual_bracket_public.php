@@ -185,14 +185,15 @@ $gender = $division_parts[3] ?? 'Unknown';
     <title>Bracket View - <?php echo htmlspecialchars($competition['name']); ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/cjj-auth.css">
+    <link rel="stylesheet" href="/css/cjj-public.css">
     <style>
         .hero-section {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
             padding: 2rem 0;
         }
         .bracket-container {
-            background: #f8f9fa;
+            background: rgba(18, 18, 22, 0.95);
             border-radius: 10px;
             padding: 20px;
             margin-bottom: 30px;
@@ -204,7 +205,7 @@ $gender = $division_parts[3] ?? 'Unknown';
             margin-bottom: 30px;
         }
         .round-header {
-            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            background: linear-gradient(165deg, rgba(124, 58, 237, 0.55), rgba(8, 8, 17, 0.95));
             color: white;
             padding: 15px;
             border-radius: 8px;
@@ -212,17 +213,17 @@ $gender = $division_parts[3] ?? 'Unknown';
             text-align: center;
         }
         .bracket-match {
-            background: white;
-            border: 2px solid #e9ecef;
+            background: rgba(18, 18, 22, 0.95);
+            border: 2px solid rgba(255,255,255,0.08);
             border-radius: 8px;
             padding: 15px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.35);
             transition: all 0.3s ease;
             position: relative;
         }
         .bracket-match:hover {
-            border-color: #007bff;
-            box-shadow: 0 4px 15px rgba(0,123,255,0.2);
+            border-color: rgba(167, 139, 250, 0.55);
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.25);
         }
         .match-number {
             position: absolute;
@@ -245,17 +246,17 @@ $gender = $division_parts[3] ?? 'Unknown';
             border: 1px solid #dee2e6;
         }
         .competitor-card.winner {
-            background: #d4edda;
-            border: 1px solid #c3e6cb;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.4);
         }
         .competitor-card.loser {
-            background: #f8d7da;
-            border: 1px solid #f5c6cb;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.35);
         }
         .competitor-card.tbd {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            color: #6c757d;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #94a3b8;
             font-style: italic;
         }
         .competitor-avatar {
@@ -263,8 +264,8 @@ $gender = $division_parts[3] ?? 'Unknown';
             height: 40px;
             border-radius: 50%;
             object-fit: cover;
-            border: 2px solid #dee2e6;
-            background-color: #f8f9fa;
+            border: 2px solid rgba(255,255,255,0.12);
+            background-color: #16161c;
         }
         .academy-logo {
             width: 20px;
@@ -276,42 +277,43 @@ $gender = $division_parts[3] ?? 'Unknown';
             text-align: center;
             margin: 10px 0;
             font-size: 0.9em;
-            color: #6c757d;
+            color: #94a3b8;
         }
         .division-header {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            background: linear-gradient(165deg, rgba(124, 58, 237, 0.55), rgba(8, 8, 17, 0.95));
             color: white;
             padding: 15px;
             border-radius: 8px;
             margin-bottom: 20px;
         }
         .advancement-info {
-            background: #e3f2fd;
-            border: 1px solid #bbdefb;
+            background: rgba(139, 92, 246, 0.12);
+            border: 1px solid rgba(167, 139, 250, 0.35);
             border-radius: 6px;
             padding: 8px 12px;
             margin-top: 10px;
             font-size: 0.85em;
-            color: #1976d2;
+            color: #c4b5fd;
             text-align: center;
         }
         .vs-divider {
             text-align: center;
             margin: 10px 0;
-            color: #6c757d;
+            color: #94a3b8;
             font-weight: bold;
         }
         .schedule-info {
-            background: #fff3cd;
-            border: 1px solid #ffeaa7;
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.3);
             border-radius: 6px;
             padding: 10px;
             margin-top: 10px;
             font-size: 0.9em;
+            color: #fde68a;
         }
     </style>
 </head>
-<body>
+<body class="cjj-public">
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">

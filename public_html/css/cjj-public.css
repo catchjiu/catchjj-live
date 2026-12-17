@@ -1,0 +1,477 @@
+/* Shared dark public-page styles — tokens from css/cjj-auth.css / marketing_styles.php */
+:root {
+    --bg: #04040a;
+    --bg-elev: #08080a;
+    --ink: #e8e8f4;
+    --muted: #94a3b8;
+    --gold: #d4af37;
+    --gold-soft: #e8c97e;
+    --violet: #7c3aed;
+    --violet-hover: #8b5cf6;
+    --line: rgba(255, 255, 255, 0.065);
+    --line-strong: rgba(255, 255, 255, 0.1);
+    --danger: #f87171;
+}
+
+html { color-scheme: dark; }
+
+body.cjj-public {
+    font-family: Inter, 'Noto Sans TC', system-ui, sans-serif;
+    background: var(--bg-elev);
+    color: #cbd5e1;
+    min-height: 100vh;
+    margin: 0;
+}
+
+body.cjj-public a { color: #c4b5fd; }
+body.cjj-public a:hover,
+body.cjj-public a:focus-visible { color: #ddd6fe; }
+
+.cjj-public-main {
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.25rem 1rem 3.5rem;
+}
+
+.cjj-public-wide {
+    max-width: 80rem;
+}
+
+/* Product / media placeholder */
+.cjj-img-ph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 220px;
+    height: 100%;
+    background:
+        radial-gradient(circle at 30% 20%, rgba(124, 58, 237, 0.18), transparent 55%),
+        #16161c;
+    color: #94a3b8;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border: 1px solid var(--line-strong);
+}
+
+.cjj-img-ph span {
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    background: rgba(212, 175, 55, 0.08);
+    color: #e8c97e;
+    padding: 0.45rem 0.75rem;
+    border-radius: 999px;
+}
+
+/* Filters / chips */
+.cjj-filter-btn,
+.filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.55rem 1.15rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    background: rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    border: 1px solid var(--line-strong);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.cjj-filter-btn:hover,
+.filter-btn:hover,
+.cjj-filter-btn:focus-visible,
+.filter-btn:focus-visible {
+    border-color: rgba(167, 139, 250, 0.55);
+    color: #f8fafc;
+    outline: none;
+}
+
+.cjj-filter-btn.active,
+.filter-btn.active {
+    background: var(--violet);
+    border-color: var(--violet);
+    color: #ffffff;
+}
+
+/* Event / product cards */
+.cjj-card,
+.event-card,
+.product-card,
+.attendance-card,
+.leaderboard-item {
+    background: rgba(18, 18, 22, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    border-radius: 1.15rem;
+    color: #e8e8f4;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .cjj-card,
+    .event-card,
+    .product-card,
+    .attendance-card,
+    .leaderboard-item {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+}
+
+.leaderboard-item { padding: 1rem; }
+.event-card { overflow: hidden; display: flex; flex-direction: column; }
+.event-card-content { flex-grow: 1; display: flex; flex-direction: column; }
+
+/* Payment method chips on event registration */
+.payment-btn {
+    background: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.75rem;
+    padding: 0.75rem 0.5rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    width: 100%;
+    cursor: pointer;
+}
+.payment-btn:hover { border-color: rgba(167, 139, 250, 0.55); }
+.payment-btn.active {
+    background: rgba(139, 92, 246, 0.18);
+    color: #ddd6fe;
+    border-color: rgba(167, 139, 250, 0.7);
+}
+
+/* Leaderboard ranks */
+.rank-circle {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: #ffffff;
+}
+.rank-1 { background: #d4af37; color: #1a1404; }
+.rank-2 { background: #94a3b8; color: #0f172a; }
+.rank-3 { background: #b45309; }
+.rank-other { background: #334155; }
+
+.loader {
+    width: 44px;
+    height: 44px;
+    border: 4px solid rgba(255, 255, 255, 0.12);
+    border-top-color: var(--violet);
+    border-radius: 50%;
+    animation: cjj-spin 1s linear infinite;
+}
+@keyframes cjj-spin { to { transform: rotate(360deg); } }
+
+/* Bootstrap dark overrides for leftover store / bracket pages */
+body.cjj-public .navbar,
+body.cjj-public .navbar-dark {
+    background: rgba(12, 12, 15, 0.95) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+}
+body.cjj-public .navbar-brand,
+body.cjj-public .navbar-dark .navbar-brand,
+body.cjj-public .navbar-dark .nav-link,
+body.cjj-public .navbar-text {
+    color: #f8fafc !important;
+}
+body.cjj-public .navbar-dark .nav-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+body.cjj-public .navbar-dark .nav-link:hover,
+body.cjj-public .navbar-dark .nav-link:focus {
+    color: #e8c97e !important;
+}
+body.cjj-public .navbar-toggler {
+    min-width: 44px;
+    min-height: 44px;
+    border-color: rgba(255, 255, 255, 0.25);
+}
+body.cjj-public .dropdown-menu {
+    background: #121216;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+body.cjj-public .dropdown-item {
+    color: #e2e8f0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+}
+body.cjj-public .dropdown-item:hover,
+body.cjj-public .dropdown-item:focus {
+    background: rgba(139, 92, 246, 0.18);
+    color: #fff;
+}
+body.cjj-public .hero-section,
+body.cjj-public .dashboard-header {
+    background: linear-gradient(165deg, rgba(22, 22, 40, 0.92), rgba(8, 8, 17, 0.98)) !important;
+    color: #f8fafc !important;
+    border-bottom: 1px solid var(--line);
+}
+body.cjj-public .card,
+body.cjj-public .product-card,
+body.cjj-public .division-card,
+body.cjj-public .stats-card,
+body.cjj-public .competition-filter,
+body.cjj-public .bracket-container,
+body.cjj-public .bracket-match {
+    background: rgba(18, 18, 22, 0.95) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #e8e8f4 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px -20px rgba(0, 0, 0, 0.7);
+}
+body.cjj-public .card-title,
+body.cjj-public .card-text,
+body.cjj-public h1, body.cjj-public h2, body.cjj-public h3, body.cjj-public h4, body.cjj-public h5 {
+    color: #f8fafc;
+}
+body.cjj-public .text-muted,
+body.cjj-public .text-gray-500,
+body.cjj-public .text-gray-600,
+body.cjj-public .text-gray-700 {
+    color: #94a3b8 !important;
+}
+body.cjj-public .bg-light,
+body.cjj-public .bg-white,
+body.cjj-public .footer,
+body.cjj-public footer.bg-dark {
+    background: #08080a !important;
+    color: #94a3b8 !important;
+    border-color: var(--line) !important;
+}
+body.cjj-public .form-control,
+body.cjj-public .form-select,
+body.cjj-public input[type="text"],
+body.cjj-public input[type="search"],
+body.cjj-public input[type="email"],
+body.cjj-public input[type="number"],
+body.cjj-public input[type="tel"],
+body.cjj-public input[type="password"],
+body.cjj-public select,
+body.cjj-public textarea {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #f8fafc !important;
+    min-height: 44px;
+    border-radius: 0.75rem;
+}
+body.cjj-public .form-control:focus,
+body.cjj-public .form-select:focus,
+body.cjj-public input:focus,
+body.cjj-public select:focus,
+body.cjj-public textarea:focus {
+    outline: none;
+    border-color: rgba(167, 139, 250, 0.7) !important;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.28) !important;
+}
+body.cjj-public .form-control::placeholder { color: #94a3b8 !important; }
+body.cjj-public .form-select option,
+body.cjj-public select option {
+    background: #16161c;
+    color: #f8fafc;
+}
+body.cjj-public .btn,
+body.cjj-public .btn-primary,
+body.cjj-public .btn-outline-primary,
+body.cjj-public .btn-light,
+body.cjj-public .btn-lg {
+    min-height: 44px;
+    border-radius: 0.75rem;
+    font-weight: 700;
+}
+body.cjj-public .btn-primary,
+body.cjj-public .btn-outline-primary:hover {
+    background: var(--violet) !important;
+    border-color: var(--violet) !important;
+    color: #ffffff !important;
+}
+body.cjj-public .btn-outline-primary {
+    background: transparent !important;
+    border-color: rgba(167, 139, 250, 0.55) !important;
+    color: #c4b5fd !important;
+}
+body.cjj-public .btn-secondary,
+body.cjj-public .btn-outline-secondary {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: var(--line-strong) !important;
+    color: #e2e8f0 !important;
+}
+body.cjj-public .btn-outline-light {
+    color: #e2e8f0 !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+}
+body.cjj-public .btn-outline-light.active,
+body.cjj-public .btn-group .btn.active {
+    background: var(--violet) !important;
+    border-color: var(--violet) !important;
+    color: #fff !important;
+}
+body.cjj-public .price { color: #e8c97e !important; }
+body.cjj-public .compare-price { color: #64748b !important; }
+body.cjj-public .featured-badge {
+    background: rgba(212, 175, 55, 0.18) !important;
+    color: #f6e7b2 !important;
+}
+body.cjj-public .stock-low { color: #fca5a5 !important; }
+body.cjj-public .stock-out { color: #94a3b8 !important; }
+body.cjj-public .text-success { color: #6ee7b7 !important; }
+body.cjj-public .breadcrumb { background: transparent; }
+body.cjj-public .breadcrumb-item,
+body.cjj-public .breadcrumb-item.active { color: #94a3b8; }
+body.cjj-public .breadcrumb-item + .breadcrumb-item::before { color: #475569; }
+body.cjj-public .cart-badge,
+body.cjj-public .badge {
+    background: #e11d48 !important;
+    color: #fff !important;
+}
+
+/* Bracket-specific contrast on dark */
+body.cjj-public .competitors-section,
+body.cjj-public .competitor-item {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: var(--line) !important;
+    color: #e2e8f0;
+}
+body.cjj-public .competitor-item:hover {
+    background: rgba(139, 92, 246, 0.14) !important;
+}
+body.cjj-public .copyable-name:hover {
+    background-color: rgba(139, 92, 246, 0.2);
+    border-color: rgba(167, 139, 250, 0.55);
+}
+body.cjj-public .round-header,
+body.cjj-public .division-header {
+    background: linear-gradient(165deg, rgba(124, 58, 237, 0.55), rgba(8, 8, 17, 0.95)) !important;
+    color: #fff !important;
+}
+body.cjj-public .competitor-card {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-color: var(--line) !important;
+    color: #e2e8f0;
+}
+body.cjj-public .competitor-card.winner {
+    background: rgba(16, 185, 129, 0.16) !important;
+    border-color: rgba(16, 185, 129, 0.4) !important;
+    color: #6ee7b7 !important;
+}
+body.cjj-public .competitor-card.loser {
+    background: rgba(239, 68, 68, 0.12) !important;
+    border-color: rgba(239, 68, 68, 0.35) !important;
+    color: #fca5a5 !important;
+}
+body.cjj-public .competitor-card.tbd {
+    background: rgba(255, 255, 255, 0.04) !important;
+    color: #94a3b8 !important;
+}
+body.cjj-public .advancement-info {
+    background: rgba(139, 92, 246, 0.12) !important;
+    border-color: rgba(167, 139, 250, 0.35) !important;
+    color: #c4b5fd !important;
+}
+body.cjj-public .schedule-info {
+    background: rgba(212, 175, 55, 0.1) !important;
+    border-color: rgba(212, 175, 55, 0.3) !important;
+    color: #fde68a !important;
+}
+body.cjj-public .match-number {
+    background: var(--gold) !important;
+    color: #1a1404 !important;
+}
+
+/* Radio / checkbox tap targets */
+body.cjj-public input[type="radio"],
+body.cjj-public input[type="checkbox"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: #a78bfa;
+}
+body.cjj-public label:has(> input[type="radio"]),
+body.cjj-public label:has(> input[type="checkbox"]) {
+    min-height: 44px;
+}
+
+.cjj-pref-day {
+    border: 1px solid var(--line-strong);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    background: rgba(255, 255, 255, 0.03);
+}
+.cjj-pref-day-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #f8fafc;
+    margin: 0 0 1rem;
+    letter-spacing: -0.02em;
+}
+.cjj-radio-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.cjj-radio-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.75rem;
+    cursor: pointer;
+    color: #e2e8f0;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.03);
+}
+.cjj-radio-opt:has(input:checked) {
+    border-color: rgba(167, 139, 250, 0.7);
+    background: rgba(139, 92, 246, 0.16);
+    color: #ddd6fe;
+}
+.cjj-member-chip {
+    font-size: 0.875rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.65rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+}
+
+@media (max-width: 420px) {
+    .cjj-public-main { padding: 1rem 0.85rem 2.5rem; }
+}
+
+/* Review fixes: readable light buttons and info header on the dark theme */
+body.cjj-public .btn-light {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    color: #f1f5f9 !important;
+}
+body.cjj-public .btn-light:hover,
+body.cjj-public .btn-light:focus-visible {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+}
+body.cjj-public .card-header.bg-info {
+    background: rgba(139, 92, 246, 0.28) !important;
+    color: #f8fafc !important;
+}
+
+/* Review fix: logged-in header overflowed on phones (attendance leaderboard) */
+@media (max-width: 520px) {
+    body.cjj-public .cjj-auth-header-actions .cjj-muted {
+        display: none;
+    }
+}

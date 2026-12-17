@@ -199,6 +199,7 @@ usort($children, function (array $a, array $b) use ($category_index) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ASJJF Age Categories - Catch Jiu Jitsu</title>
     <link rel="icon" type="image/png" href="favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -207,15 +208,15 @@ usort($children, function (array $a, array $b) use ($category_index) {
         }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: #f8f9fa;
-            color: #000;
+            font-family: Inter, 'Noto Sans TC', system-ui, sans-serif;
+            background: #08080a;
+            color: #cbd5e1;
             line-height: 1.6;
             min-height: 100vh;
         }
 
         .header-section {
-            background: linear-gradient(135deg, #282420 0%, #1a1714 100%);
+            background: linear-gradient(165deg, rgba(22, 22, 40, 0.95), rgba(8, 8, 17, 0.98));
             padding: 70px 40px 50px 40px;
             text-align: center;
             position: relative;
@@ -278,10 +279,10 @@ usort($children, function (array $a, array $b) use ($category_index) {
         }
 
         .filter-section {
-            background: white;
+            background: rgba(18, 18, 22, 0.95);
+            border: 1px solid rgba(255,255,255,0.08);
             padding: 25px 30px;
             border-radius: 12px;
-            box-shadow: 0 4px 18px rgba(40, 36, 32, 0.1);
             margin-bottom: 25px;
             display: flex;
             flex-wrap: wrap;
@@ -291,24 +292,26 @@ usort($children, function (array $a, array $b) use ($category_index) {
 
         .filter-section label {
             font-weight: 600;
-            color: #282420;
+            color: #f8fafc;
             font-size: 16px;
         }
 
         .filter-section select {
             padding: 10px 18px;
-            border: 2px solid #e8e8e8;
+            border: 1px solid rgba(255,255,255,0.14);
             border-radius: 8px;
             font-size: 16px;
             min-width: 220px;
-            background: white;
+            min-height: 44px;
+            background: rgba(255,255,255,0.06);
+            color: #f8fafc;
             transition: all 0.3s;
         }
 
         .filter-section select:focus {
             outline: none;
-            border-color: #282420;
-            box-shadow: 0 0 0 3px rgba(40, 36, 32, 0.1);
+            border-color: rgba(167, 139, 250, 0.7);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.28);
         }
 
         .filter-buttons {
@@ -319,10 +322,11 @@ usort($children, function (array $a, array $b) use ($category_index) {
 
         .filter-btn {
             padding: 10px 18px;
-            border: 2px solid #282420;
+            min-height: 44px;
+            border: 1px solid rgba(255,255,255,0.14);
             border-radius: 999px;
-            background: white;
-            color: #282420;
+            background: rgba(255,255,255,0.05);
+            color: #cbd5e1;
             font-weight: 600;
             text-decoration: none;
             transition: all 0.3s;
@@ -342,8 +346,9 @@ usort($children, function (array $a, array $b) use ($category_index) {
 
         .filter-btn:hover,
         .filter-btn.active {
-            background: #282420;
+            background: #7c3aed;
             color: white;
+            border-color: #7c3aed;
         }
 
         .filter-btn.active .badge {
@@ -358,20 +363,20 @@ usort($children, function (array $a, array $b) use ($category_index) {
             align-items: center;
             margin-bottom: 25px;
             font-size: 15px;
-            color: #4a4540;
+            color: #94a3b8;
         }
 
         .summary-bar strong {
             font-size: 18px;
-            color: #282420;
+            color: #f8fafc;
         }
 
         .summary-filter {
-            background: rgba(40, 36, 32, 0.08);
+            background: rgba(255, 255, 255, 0.08);
             padding: 6px 12px;
             border-radius: 999px;
             font-weight: 600;
-            color: #282420;
+            color: #e8e8f4;
         }
 
         .clear-filter {
@@ -391,10 +396,10 @@ usort($children, function (array $a, array $b) use ($category_index) {
         }
 
         .member-card {
-            background: white;
+            background: rgba(18, 18, 22, 0.95);
+            border: 1px solid rgba(255,255,255,0.08);
             border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 8px 28px rgba(40, 36, 32, 0.12);
             display: flex;
             flex-direction: column;
             transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
@@ -409,7 +414,7 @@ usort($children, function (array $a, array $b) use ($category_index) {
             width: 100%;
             padding-top: 150%;
             position: relative;
-            background: linear-gradient(135deg, #f1f1f1 0%, #e2e2e2 100%);
+            background: linear-gradient(135deg, #16161c 0%, #0c0c10 100%);
             overflow: hidden;
         }
 
@@ -475,8 +480,8 @@ usort($children, function (array $a, array $b) use ($category_index) {
         }
 
         .age-pill {
-            background: rgba(40, 36, 32, 0.08);
-            color: #282420;
+            background: rgba(255, 255, 255, 0.08);
+            color: #e8e8f4;
             padding: 5px 12px;
             border-radius: 999px;
             font-weight: 600;
@@ -486,7 +491,7 @@ usort($children, function (array $a, array $b) use ($category_index) {
         .member-name {
             font-size: 26px;
             font-weight: 700;
-            color: #1f1b17;
+            color: #f8fafc;
             letter-spacing: 0.5px;
         }
 
@@ -517,11 +522,11 @@ usort($children, function (array $a, array $b) use ($category_index) {
             flex-direction: column;
             gap: 6px;
             font-size: 14px;
-            color: #4b4b4b;
+            color: #94a3b8;
         }
 
         .member-meta strong {
-            color: #282420;
+            color: #e8e8f4;
         }
 
         .member-meta .muted {
@@ -530,21 +535,21 @@ usort($children, function (array $a, array $b) use ($category_index) {
         }
 
         .error-message {
-            background: #f8d7da;
-            color: #721c24;
+            background: rgba(239, 68, 68, 0.14);
+            color: #fca5a5;
             padding: 25px;
-            border-left: 5px solid #dc3545;
+            border-left: 5px solid #f87171;
             border-radius: 8px;
             margin: 30px 0;
         }
 
         .empty-state {
-            background: white;
+            background: rgba(18, 18, 22, 0.95);
+            border: 1px solid rgba(255,255,255,0.08);
             border-radius: 12px;
             padding: 80px 30px;
             text-align: center;
-            box-shadow: 0 8px 25px rgba(40, 36, 32, 0.1);
-            color: #4a4a4a;
+            color: #94a3b8;
         }
 
         .empty-state-icon {
@@ -579,7 +584,7 @@ usort($children, function (array $a, array $b) use ($category_index) {
         }
     </style>
 </head>
-<body>
+<body class="cjj-public">
     <div class="header-section">
         <div class="header-content">
             <div class="catch-logo-box">Catch Jiu Jitsu</div>

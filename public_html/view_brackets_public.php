@@ -605,10 +605,11 @@ function getTranslation($key, $lang) {
     <title><?php echo getTranslation('brackets', $lang); ?> - Public Competition Brackets</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/cjj-auth.css">
+    <link rel="stylesheet" href="/css/cjj-public.css">
     <style>
         .dashboard-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
             padding: 2rem 0;
         }
         .division-card {
@@ -656,21 +657,21 @@ function getTranslation($key, $lang) {
         }
         .competitor-count {
             font-weight: 600;
-            color: #0d6efd;
+            color: #e8c97e;
         }
         .competitors-section {
-            border-top: 1px solid #dee2e6;
-            background-color: #f8f9fa;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            background-color: rgba(255,255,255,0.04);
             padding: 1rem;
             margin-top: 1rem;
             border-radius: 0 0 15px 15px;
         }
         .competitor-item {
-            background: #f8f9fa;
+            background: rgba(255,255,255,0.04);
             border-radius: 8px;
             padding: 0.5rem;
             margin: 0.25rem 0;
-            border-left: 4px solid #007bff;
+            border-left: 4px solid #7c3aed;
         }
         .competitor-profile-pic {
             width: 32px;
@@ -687,9 +688,9 @@ function getTranslation($key, $lang) {
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
         }
         .competition-filter {
-            background: white;
+            background: rgba(18, 18, 22, 0.95);
             border-radius: 15px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
             padding: 1.5rem;
             margin-bottom: 2rem;
         }
@@ -707,15 +708,15 @@ function getTranslation($key, $lang) {
         }
         
         .division-filter .btn-group .btn.active {
-            background-color: #007bff;
-            border-color: #007bff;
+            background-color: #7c3aed;
+            border-color: #7c3aed;
             color: white;
-            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
         }
         .stats-card {
-            background: white;
+            background: rgba(18, 18, 22, 0.95);
             border-radius: 15px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
             padding: 1.5rem;
             margin-bottom: 1.5rem;
             text-align: center;
@@ -723,7 +724,7 @@ function getTranslation($key, $lang) {
         .stats-number {
             font-size: 2rem;
             font-weight: bold;
-            color: #667eea;
+            color: #e8c97e;
         }
         .navbar-brand {
             font-weight: bold;
@@ -822,7 +823,7 @@ function getTranslation($key, $lang) {
 
     </style>
 </head>
-<body>
+<body class="cjj-public">
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
@@ -1371,7 +1372,7 @@ function getTranslation($key, $lang) {
                     // Add visual feedback
                     const card = competitorsSection.closest('.division-card');
                     if (card) {
-                        card.style.border = '2px solid #007bff';
+                        card.style.border = '2px solid #7c3aed';
                     }
                 } else {
                     competitorsSection.style.display = 'none';
