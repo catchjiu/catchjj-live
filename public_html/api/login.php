@@ -112,12 +112,13 @@ try {
             echo json_encode([
                 'success' => true,
                 'message' => 'Login successful',
+                'account' => 'trial',
+                'trial_member_id' => (int) $trial['id'],
+                'redirect' => '/trial-dashboard.php',
                 'user' => [
-                    'id' => (int) $trial['id'],
                     'name' => trim(($trial['first_name'] ?? '') . ' ' . ($trial['last_name'] ?? '')),
                     'email' => $trial['email'] ?? '',
-                    'username' => null,
-                    'role' => 'trial',
+                    'account' => 'trial',
                     'memberType' => $trial['member_type'] ?? 'adult',
                     'redirect' => '/trial-dashboard.php',
                 ]

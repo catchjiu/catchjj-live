@@ -176,6 +176,8 @@ try {
                 if(mysqli_stmt_execute($stmt)){
                     // Get the ID of the new user
                     $new_user_id = mysqli_insert_id($link);
+                    $_SESSION['signup_upload_user_id'] = (int) $new_user_id;
+                    $_SESSION['signup_upload_expires'] = time() + 600;
 
                     // Success response - user can now log in immediately
                     echo json_encode([

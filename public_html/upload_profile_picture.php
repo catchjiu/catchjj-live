@@ -11,7 +11,8 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-session_start();
+require_once "session_manager.php";
+ensureSessionStarted();
 
 // --- Main Response Array ---
 // We'll build our response in this array and encode it once at the end.
@@ -36,8 +37,36 @@ if (!$link) {
     exit;
 }
 
-$is_trial_photo = !empty($_POST['trial_member_id']);
-$upload_owner_id = $is_trial_photo ? (int) $_POST['trial_member_id'] : (int) ($_POST['user_id'] ?? 0);
+$posted_trial_id = (int) ($_POST['trial_member_id'] ?? 0);
+$posted_user_id = (int) ($_POST['user_id'] ?? 0);
+$is_trial_photo = $posted_trial_id > 0;
+$session_trial_id = (int) ($_SESSION['trial_member_id'] ?? 0);
+$session_user_id = (int) ($_SESSION['id'] ?? 0);
+$signup_user_id = (int) ($_SESSION['signup_upload_user_id'] ?? 0);
+$signup_ok = $signup_user_id > 0 && time() <= (int) ($_SESSION['signup_upload_expires'] ?? 0);
+
+if ($is_trial_photo) {
+    if (empty($_SESSION['trial_loggedin']) || $session_trial_id !== $posted_trial_id) {
+        http_response_code(401);
+        $response["message"] = "Not authorized to upload this photo.";
+        ob_end_clean();
+        echo json_encode($response);
+        exit;
+    }
+    $upload_owner_id = $posted_trial_id;
+} elseif ($posted_user_id > 0) {
+    $member_ok = isMemberAccountSession() && $session_user_id === $posted_user_id;
+    if (!$member_ok && !($signup_ok && $signup_user_id === $posted_user_id)) {
+        http_response_code(401);
+        $response["message"] = "Not authorized to upload this photo.";
+        ob_end_clean();
+        echo json_encode($response);
+        exit;
+    }
+    $upload_owner_id = $posted_user_id;
+} else {
+    $upload_owner_id = 0;
+}
 
 // --- Input Validation ---
 if ($upload_owner_id <= 0) {
@@ -97,6 +126,9 @@ if ($upload_owner_id <= 0) {
                             "message" => "Profile picture updated successfully.",
                             "new_url" => $url_path
                         ];
+                        if ($signup_ok && $signup_user_id === $upload_owner_id) {
+                            unset($_SESSION['signup_upload_user_id'], $_SESSION['signup_upload_expires']);
+                        }
                     } else {
                         http_response_code(500);
                         $response["message"] = "Database error: Could not execute update.";

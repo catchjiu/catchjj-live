@@ -10,11 +10,9 @@ if (!$link) {
     die("Database connection failed: " . mysqli_connect_error());
 }
 
-// Check if user is logged in
-if (!isset($_SESSION['id'])) {
-    header('Location: /login.php');
-    exit();
-}
+require_once "session_manager.php";
+ensureSessionStarted();
+requireMemberAccount();
 
 $user_id = $_SESSION['id'];
 

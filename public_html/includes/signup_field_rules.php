@@ -17,7 +17,7 @@ function signup_normalize_belt(?string $belt): string
 function signup_normalize_member_type(?string $type): string
 {
     $type = strtolower(trim((string) $type));
-    return in_array($type, ['child', 'adult', 'girls'], true) ? $type : '';
+    return in_array($type, ['child', 'adult'], true) ? $type : '';
 }
 
 /**
@@ -60,8 +60,11 @@ function signup_collect_common_errors(array $data, string $lang = 'en'): array
     if (signup_normalize_member_type((string) ($data['member_type'] ?? '')) === '') {
         $errors[] = $zh ? '請選擇課程類型。' : 'Member type is required.';
     }
-    if (trim((string) ($data['phone'] ?? $data['phone_number'] ?? '')) === '') {
+    $phone = trim((string) ($data['phone'] ?? $data['phone_number'] ?? ''));
+    if ($phone === '') {
         $errors[] = $zh ? '請輸入電話。' : 'Phone is required.';
+    } elseif (!signup_phone_is_valid($phone)) {
+        $errors[] = $zh ? '電話格式無效（最多 20 字，僅數字、空格、+、-）。' : 'Phone must be at most 20 characters and may only include digits, spaces, + and -.';
     }
     if (trim((string) ($data['line_id'] ?? '')) === '') {
         $errors[] = $zh ? '請輸入 LINE ID。' : 'LINE ID is required.';
@@ -73,6 +76,18 @@ function signup_collect_common_errors(array $data, string $lang = 'en'): array
         $errors[] = $zh ? '您必須接受免責聲明才能繼續。' : 'You must accept the waiver to continue.';
     }
     return $errors;
+}
+
+function signup_phone_is_valid(string $phone): bool
+{
+    $phone = trim($phone);
+    if ($phone === '' || strlen($phone) > 20) {
+        return false;
+    }
+    if (!preg_match('/^[0-9+ \-]+$/', $phone)) {
+        return false;
+    }
+    return (bool) preg_match('/[0-9]/', $phone);
 }
 
 function signup_age_from_dob(string $dob): ?int

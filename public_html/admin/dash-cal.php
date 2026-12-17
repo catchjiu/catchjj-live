@@ -79,6 +79,7 @@ if ($action === 'alert') {
 
 /* ---------- everything else needs an admin/coach session ---------- */
 require_once dirname(__DIR__) . '/db_config.php';
+require_once dirname(__DIR__) . '/includes/trial_booking.php';
 if (session_status() === PHP_SESSION_NONE) session_start();
 require_once __DIR__ . '/admin_auth.php';
 date_default_timezone_set('Asia/Taipei');
@@ -435,15 +436,32 @@ function dash_add_trial(): array {
     $source = 'admin';
     if ($first === '' || $last === '' || $email === '' || $phone === '') return ['success' => false, 'message' => 'Please fill in all required fields'];
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return ['success' => false, 'message' => 'Please enter a valid email address'];
-    if (q1("SELECT id FROM trial_members WHERE email = ?", 's', [$email])) return ['success' => false, 'message' => 'A trial member with this email already exists'];
-    $st = mysqli_prepare($link, "INSERT INTO trial_members (first_name, last_name, email, phone_number, age, line_id, member_type, status, notes, source, admin_viewed_at)
-                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
-    if (!$st) return ['success' => false, 'message' => 'DB error'];
-    mysqli_stmt_bind_param($st, 'ssssssssss', $first, $last, $email, $phone, $age, $line, $mtype, $status, $notes, $source);
-    if (!mysqli_stmt_execute($st)) { $e = mysqli_stmt_error($st); mysqli_stmt_close($st); return ['success' => false, 'message' => 'Failed to create trial member: ' . $e]; }
-    $tid = mysqli_insert_id($link); mysqli_stmt_close($st);
-    $msg = "Trial added: $first $last";
+    $override = trial_request_override_flag($_POST['override'] ?? '');
     $cid = (int) ($_POST['class_id'] ?? 0); $date = $_POST['booking_date'] ?? '';
+    if ($cid > 0 && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        $block = trial_admin_trial_cap_block($link, $cid, $date, $override);
+        if ($block) {
+            return ['success' => false, 'needs_override' => true, 'message' => $block['message'], 'trial_count' => $block['trial_count'] ?? 0];
+        }
+    }
+    $existing = trial_fetch_member_by_email($link, $email);
+    if ($existing) {
+        $tid = (int) $existing['id'];
+        $st = mysqli_prepare($link, "UPDATE trial_members SET first_name = ?, last_name = ?, phone_number = ?, age = ?, line_id = ?, member_type = ?, notes = ? WHERE id = ?");
+        if (!$st) return ['success' => false, 'message' => 'DB error'];
+        mysqli_stmt_bind_param($st, 'sssisssi', $first, $last, $phone, $age, $line, $mtype, $notes, $tid);
+        if (!mysqli_stmt_execute($st)) { $e = mysqli_stmt_error($st); mysqli_stmt_close($st); return ['success' => false, 'message' => 'Failed to update trial member: ' . $e]; }
+        mysqli_stmt_close($st);
+        $msg = "Trial reused: $first $last";
+    } else {
+        $st = mysqli_prepare($link, "INSERT INTO trial_members (first_name, last_name, email, phone_number, age, line_id, member_type, status, notes, source, admin_viewed_at)
+                                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+        if (!$st) return ['success' => false, 'message' => 'DB error'];
+        mysqli_stmt_bind_param($st, 'ssssssssss', $first, $last, $email, $phone, $age, $line, $mtype, $status, $notes, $source);
+        if (!mysqli_stmt_execute($st)) { $e = mysqli_stmt_error($st); mysqli_stmt_close($st); return ['success' => false, 'message' => 'Failed to create trial member: ' . $e]; }
+        $tid = mysqli_insert_id($link); mysqli_stmt_close($st);
+        $msg = "Trial added: $first $last";
+    }
     if ($cid > 0 && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
         $err = null;
         if (strtotime($date) < strtotime(date('Y-m-d'))) $err = 'Cannot assign to a class in the past';
@@ -453,23 +471,23 @@ function dash_add_trial(): array {
             $types = json_decode($cls['member_types'] ?? '[]', true);
             if (!empty($types) && !in_array($mtype, $types)) $err = 'This member type is not allowed for this class';
         }
-        if (!$err && q1("SELECT id FROM trial_bookings WHERE trial_member_id = ? AND class_id = ? AND booking_date = ?", 'iis', [$tid, $cid, $date])) $err = 'Already assigned to this class on this date';
         if (!$err) {
             $c = q1("SELECT (SELECT COUNT(*) FROM bookings WHERE class_id = ? AND booking_date = ?) + (SELECT COUNT(*) FROM trial_bookings WHERE class_id = ? AND booking_date = ? AND status = 'scheduled') AS n", 'isis', [$cid, $date, $cid, $date]);
             if ((int) ($c['n'] ?? 0) >= (int) $cls['capacity']) $err = 'This class is already at full capacity for the selected date';
         }
         if (!$err) {
             mysqli_begin_transaction($link);
-            $bn = '';
-            $st = mysqli_prepare($link, "INSERT INTO trial_bookings (trial_member_id, class_id, booking_date, status, notes) VALUES (?, ?, ?, 'scheduled', ?)");
-            if ($st) { mysqli_stmt_bind_param($st, 'iiss', $tid, $cid, $date, $bn); }
-            if ($st && mysqli_stmt_execute($st)) {
-                mysqli_stmt_close($st);
+            $token = bin2hex(random_bytes(32));
+            $saved = trial_insert_or_revive_scheduled($link, $tid, $cid, $date, $token, '');
+            if (!empty($saved['ok'])) {
                 $st2 = mysqli_prepare($link, "UPDATE trial_members SET status = 'scheduled', updated_at = NOW() WHERE id = ? AND status = 'pending'");
                 mysqli_stmt_bind_param($st2, 'i', $tid); mysqli_stmt_execute($st2); mysqli_stmt_close($st2);
                 mysqli_commit($link);
                 $msg .= ' · booked into ' . $cls['name'] . ' on ' . date('D j M', strtotime($date));
-            } else { mysqli_rollback($link); $err = 'Failed to assign trial member to class'; }
+            } else {
+                mysqli_rollback($link);
+                $err = !empty($saved['duplicate']) ? 'Already assigned to this class on this date' : 'Failed to assign trial member to class';
+            }
         }
         if ($err) return ['success' => true, 'id' => $tid, 'message' => $msg . ' (not booked: ' . $err . ')', 'warn' => true];
     }
@@ -784,7 +802,8 @@ function renderPriv(){const p=P;$('pstats').innerHTML=`<div class="s"><small>Exp
  $('slot').innerHTML='<option value="">— no class yet —</option>'+p.class_options.map(o=>`<option value="${o.class_id}|${o.date}">${esc(o.label)}</option>`).join('')}
 function openTrial(){lastAct=Date.now();$('tf').reset();$('terr').textContent='';$('trialov').classList.add('on')}
 $('tf').onsubmit=async e=>{e.preventDefault();lastAct=Date.now();const f=Object.fromEntries(new FormData($('tf')));const [cid,dt]=(f.slot||'|').split('|');delete f.slot;f.class_id=cid||'';f.booking_date=dt||'';
- const r=await api('add_trial',f);if(r.locked){lock();toast('Locked, enter the PIN again');return}
+ let r=await api('add_trial',f);if(r.locked){lock();toast('Locked, enter the PIN again');return}
+ if(r.needs_override && confirm((r.message||'This class already has 2 scheduled trials.')+'\nAdd another trial anyway?')){f.override='1';r=await api('add_trial',f);if(r.locked){lock();toast('Locked, enter the PIN again');return}}
  if(!r.success){$('terr').textContent=r.message;return}closeOv('trialov');toast(r.message);load();showPriv()};
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(!$('priv').classList.contains('hide')){if(Date.now()-lastAct>20000)api('ping').then(r=>{if(!r.success)lock()});lastAct=Date.now()}},true));
 setInterval(()=>{if(!$('priv').classList.contains('hide'))api('private').then(r=>{if(r.success){P=r;renderPriv()}else lock()}).catch(()=>{})},45000);

@@ -18,6 +18,10 @@ $memberType = (string) ($member['member_type'] ?? 'adult');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !empty($_POST['action'])) {
     header('Content-Type: application/json; charset=UTF-8');
+    if (!trial_csrf_ok((string) ($_POST['csrf'] ?? ''))) {
+        echo json_encode(['ok' => false, 'message' => $lang === 'zh' ? '請重新整理頁面後再試。' : 'Please refresh the page and try again.']);
+        exit;
+    }
     $action = (string) $_POST['action'];
     if ($action === 'book_class') {
         $result = trial_book_class(
@@ -169,6 +173,7 @@ $canCancel = $existing && trial_can_cancel_slot((string) $existing['booking_date
 </main>
 <script>
 const zh = <?php echo $lang === 'zh' ? 'true' : 'false'; ?>;
+const csrf = <?php echo json_encode(trial_csrf_token(), JSON_UNESCAPED_SLASHES); ?>;
 const flash = document.getElementById('flash');
 function show(msg, ok) {
     flash.textContent = msg;
@@ -176,6 +181,7 @@ function show(msg, ok) {
     flash.classList.remove('hidden');
 }
 async function post(body) {
+    body.csrf = csrf;
     const data = new URLSearchParams(body);
     const res = await fetch('/trial-dashboard.php', { method: 'POST', body: data, credentials: 'same-origin' });
     return res.json();

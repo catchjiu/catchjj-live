@@ -234,7 +234,6 @@
                                <option value="" disabled selected class="lang" data-lang-en="Select type" data-lang-zh="選擇類型">Select type</option>
                                <option value="child" class="lang" data-lang-en="Children's Program" data-lang-zh="兒童課程">Children's Program</option>
                                <option value="adult" class="lang" data-lang-en="Adults Program" data-lang-zh="成人課程">Adults Program</option>
-                               <option value="girls" class="lang" data-lang-en="Girls Program" data-lang-zh="女子課程">Girls Program</option>
                            </select>
                         </div>
                     </div>
@@ -605,6 +604,7 @@
                         headers: {
                             'Content-Type': 'application/x-www-form-urlencoded',
                         },
+                        credentials: 'same-origin',
                         body: postData.toString()
                     });
 

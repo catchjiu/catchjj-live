@@ -98,7 +98,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
             if ($safe_return && strpos($safe_return, 'trial-') !== 0) {
                 $safe_return = null;
             }
-            header('location: ' . ($safe_return ?: getRedirectUrl('trial', false)));
+            header('location: ' . ($safe_return ?: 'trial-dashboard.php'));
             exit;
         }
 

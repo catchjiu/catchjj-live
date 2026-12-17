@@ -3,10 +3,17 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/class_type_helpers.php';
 require_once __DIR__ . '/trial_time.php';
-require_once __DIR__ . '/trial_auth.php';
+require_once __DIR__ . '/trial_db.php';
 
 const TRIAL_MAX_PER_CLASS_DATE = 2;
 const TRIAL_CANCEL_HOURS = 2;
+const TRIAL_BOOKING_WINDOW_DAYS = 14;
+
+/** Girls Program trials use adult jiu jitsu classes unless a class lists girls. */
+function trial_girls_fallback_to_adult(): bool
+{
+    return true;
+}
 
 function trial_class_is_invite_only(array $row): bool
 {
@@ -51,11 +58,18 @@ function trial_class_is_bookable_for(array $row, string $memberType): bool
         if ($isKids && !$isMixed) {
             return false;
         }
-        if ($members !== []) {
-            return in_array('girls', $members, true);
+        if ($members !== [] && in_array('girls', $members, true)) {
+            return true;
         }
         $blob = strtolower((string) ($row['name'] ?? '') . ' ' . (string) ($row['name_zh'] ?? ''));
-        return (bool) preg_match('/girls?|女子/u', $blob);
+        if ((bool) preg_match('/girls?|女子/u', $blob)) {
+            return true;
+        }
+        if (!trial_girls_fallback_to_adult()) {
+            return false;
+        }
+        // Girls are adult women: same adult jiu jitsu classes.
+        $type = 'adult';
     }
 
     // adult
@@ -66,6 +80,16 @@ function trial_class_is_bookable_for(array $row, string $memberType): bool
         return in_array('adult', $members, true) || in_array('both', $members, true);
     }
     return true;
+}
+
+function trial_booking_date_in_window(string $bookingDate): bool
+{
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $bookingDate)) {
+        return false;
+    }
+    $today = trial_now()->setTime(0, 0);
+    $end = $today->modify('+' . (TRIAL_BOOKING_WINDOW_DAYS - 1) . ' days');
+    return $bookingDate >= $today->format('Y-m-d') && $bookingDate <= $end->format('Y-m-d');
 }
 
 function trial_slot_is_future(string $bookingDate, string $startTime): bool
@@ -144,6 +168,9 @@ function trial_book_class(mysqli $link, int $trialMemberId, int $classId, string
     if (!trial_slot_is_future($bookingDate, (string) $class['start_time'])) {
         return $fail('Please choose a class in the future.', '請選擇未來的課程。');
     }
+    if (!trial_booking_date_in_window($bookingDate)) {
+        return $fail('Please choose a class in the next two weeks.', '請選擇未來兩週內的課程。');
+    }
 
     $expectedDay = homepage_schedule_normalize_day((string) $class['day_of_week']);
     $actualDay = (new DateTimeImmutable($bookingDate, trial_taipei_tz()))->format('l');
@@ -218,35 +245,15 @@ function trial_book_class(mysqli $link, int $trialMemberId, int $classId, string
         }
 
         $token = bin2hex(random_bytes(32));
-        $hasToken = trial_column_exists($link, 'trial_bookings', 'cancel_token');
-        if ($hasToken) {
-            $ins = mysqli_prepare(
-                $link,
-                "INSERT INTO trial_bookings (trial_member_id, class_id, booking_date, status, cancel_token)
-                 VALUES (?, ?, ?, 'scheduled', ?)"
-            );
-            mysqli_stmt_bind_param($ins, 'iiss', $trialMemberId, $classId, $bookingDate, $token);
-        } else {
-            $ins = mysqli_prepare(
-                $link,
-                "INSERT INTO trial_bookings (trial_member_id, class_id, booking_date, status)
-                 VALUES (?, ?, ?, 'scheduled')"
-            );
-            mysqli_stmt_bind_param($ins, 'iis', $trialMemberId, $classId, $bookingDate);
-        }
-        if (!$ins || !mysqli_stmt_execute($ins)) {
-            $err = mysqli_error($link);
-            if ($ins) {
-                mysqli_stmt_close($ins);
-            }
+        $saved = trial_insert_or_revive_scheduled($link, $trialMemberId, $classId, $bookingDate, $token);
+        if (!$saved['ok']) {
             mysqli_rollback($link);
-            if (stripos($err, 'duplicate') !== false) {
+            if (($saved['duplicate'] ?? false) === true) {
                 return $fail('You already have a trial class booked.', '您已經預約過一堂體驗課。');
             }
             return $fail('Could not save the booking.', '無法儲存預約。');
         }
-        $bookingId = (int) mysqli_insert_id($link);
-        mysqli_stmt_close($ins);
+        $bookingId = (int) $saved['booking_id'];
 
         $upd = mysqli_prepare($link, "UPDATE trial_members SET status = 'scheduled' WHERE id = ?");
         if ($upd) {
@@ -325,6 +332,28 @@ function trial_cancel_booking(mysqli $link, int $bookingId, int $trialMemberId, 
     return ['ok' => true, 'message' => $lang === 'zh' ? '預約已取消。' : 'Booking cancelled.'];
 }
 
+function trial_booking_by_cancel_token(mysqli $link, string $token): ?array
+{
+    if ($token === '' || !trial_column_exists($link, 'trial_bookings', 'cancel_token')) {
+        return null;
+    }
+    $stmt = mysqli_prepare(
+        $link,
+        "SELECT tb.*, c.name, c.name_zh, c.start_time, c.end_time, c.day_of_week
+         FROM trial_bookings tb
+         JOIN classes c ON c.id = tb.class_id
+         WHERE tb.cancel_token = ? LIMIT 1"
+    );
+    if (!$stmt) {
+        return null;
+    }
+    mysqli_stmt_bind_param($stmt, 's', $token);
+    mysqli_stmt_execute($stmt);
+    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+    return $row ?: null;
+}
+
 function trial_cancel_by_token(mysqli $link, string $token, string $lang = 'en'): array
 {
     if ($token === '' || !trial_column_exists($link, 'trial_bookings', 'cancel_token')) {
@@ -346,10 +375,157 @@ function trial_cancel_by_token(mysqli $link, string $token, string $lang = 'en')
  *
  * @return list<array<string,mixed>>
  */
+function trial_insert_or_revive_scheduled(
+    mysqli $link,
+    int $trialMemberId,
+    int $classId,
+    string $bookingDate,
+    string $token,
+    string $notes = ''
+): array {
+    $find = mysqli_prepare(
+        $link,
+        'SELECT id, status FROM trial_bookings
+         WHERE trial_member_id = ? AND class_id = ? AND booking_date = ?
+         FOR UPDATE'
+    );
+    if (!$find) {
+        return ['ok' => false];
+    }
+    mysqli_stmt_bind_param($find, 'iis', $trialMemberId, $classId, $bookingDate);
+    mysqli_stmt_execute($find);
+    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($find));
+    mysqli_stmt_close($find);
+
+    if ($row && ($row['status'] ?? '') !== 'cancelled') {
+        return ['ok' => false, 'duplicate' => true];
+    }
+
+    if ($row) {
+        $id = (int) $row['id'];
+        $sets = "status = 'scheduled'";
+        $types = '';
+        $params = [];
+        if (trial_column_exists($link, 'trial_bookings', 'cancel_token')) {
+            $sets .= ', cancel_token = ?';
+            $types .= 's';
+            $params[] = $token;
+        }
+        foreach (['confirmation_sent_at', 'reminder_sent_at', 'followup_sent_at', 'cancelled_at'] as $col) {
+            if (trial_column_exists($link, 'trial_bookings', $col)) {
+                $sets .= ", {$col} = NULL";
+            }
+        }
+        if ($notes !== '' && trial_column_exists($link, 'trial_bookings', 'notes')) {
+            $sets .= ', notes = ?';
+            $types .= 's';
+            $params[] = $notes;
+        }
+        $types .= 'i';
+        $params[] = $id;
+        $upd = mysqli_prepare($link, "UPDATE trial_bookings SET {$sets} WHERE id = ?");
+        if (!$upd) {
+            return ['ok' => false];
+        }
+        mysqli_stmt_bind_param($upd, $types, ...$params);
+        $ok = mysqli_stmt_execute($upd);
+        mysqli_stmt_close($upd);
+        return $ok ? ['ok' => true, 'booking_id' => $id] : ['ok' => false];
+    }
+
+    $hasToken = trial_column_exists($link, 'trial_bookings', 'cancel_token');
+    if ($hasToken) {
+        $ins = mysqli_prepare(
+            $link,
+            "INSERT INTO trial_bookings (trial_member_id, class_id, booking_date, status, cancel_token, notes)
+             VALUES (?, ?, ?, 'scheduled', ?, ?)"
+        );
+        if (!$ins) {
+            return ['ok' => false];
+        }
+        mysqli_stmt_bind_param($ins, 'iisss', $trialMemberId, $classId, $bookingDate, $token, $notes);
+    } else {
+        $ins = mysqli_prepare(
+            $link,
+            "INSERT INTO trial_bookings (trial_member_id, class_id, booking_date, status, notes)
+             VALUES (?, ?, ?, 'scheduled', ?)"
+        );
+        if (!$ins) {
+            return ['ok' => false];
+        }
+        mysqli_stmt_bind_param($ins, 'iiss', $trialMemberId, $classId, $bookingDate, $notes);
+    }
+    if (!mysqli_stmt_execute($ins)) {
+        $err = mysqli_error($link);
+        mysqli_stmt_close($ins);
+        return ['ok' => false, 'duplicate' => stripos($err, 'duplicate') !== false];
+    }
+    $id = (int) mysqli_insert_id($link);
+    mysqli_stmt_close($ins);
+    return ['ok' => true, 'booking_id' => $id];
+}
+
+function trial_request_override_flag($value): bool
+{
+    if (is_bool($value)) {
+        return $value;
+    }
+    $v = strtolower(trim((string) $value));
+    return in_array($v, ['1', 'true', 'yes', 'on'], true);
+}
+
+function trial_admin_trial_cap_block(mysqli $link, int $classId, string $bookingDate, bool $override): ?array
+{
+    $cap = trial_slot_occupancy($link, $classId, $bookingDate);
+    if ($cap['trials'] < TRIAL_MAX_PER_CLASS_DATE || $override) {
+        return null;
+    }
+    return [
+        'message' => 'This class already has 2 scheduled trials. Confirm to add another.',
+        'can_override' => true,
+        'trial_count' => $cap['trials'],
+    ];
+}
+
+function trial_claim_booking_column(mysqli $link, int $bookingId, string $column): bool
+{
+    $allowed = ['confirmation_sent_at', 'reminder_sent_at', 'followup_sent_at'];
+    if (!in_array($column, $allowed, true) || !trial_column_exists($link, 'trial_bookings', $column)) {
+        return false;
+    }
+    $sentAt = trial_now()->format('Y-m-d H:i:s');
+    $sql = "UPDATE trial_bookings SET {$column} = ? WHERE id = ? AND {$column} IS NULL";
+    $st = mysqli_prepare($link, $sql);
+    if (!$st) {
+        return false;
+    }
+    mysqli_stmt_bind_param($st, 'si', $sentAt, $bookingId);
+    mysqli_stmt_execute($st);
+    $ok = mysqli_stmt_affected_rows($st) === 1;
+    mysqli_stmt_close($st);
+    return $ok;
+}
+
+function trial_unclaim_booking_column(mysqli $link, int $bookingId, string $column): void
+{
+    $allowed = ['confirmation_sent_at', 'reminder_sent_at', 'followup_sent_at'];
+    if (!in_array($column, $allowed, true) || !trial_column_exists($link, 'trial_bookings', $column)) {
+        return;
+    }
+    $sql = "UPDATE trial_bookings SET {$column} = NULL WHERE id = ?";
+    $st = mysqli_prepare($link, $sql);
+    if (!$st) {
+        return;
+    }
+    mysqli_stmt_bind_param($st, 'i', $bookingId);
+    mysqli_stmt_execute($st);
+    mysqli_stmt_close($st);
+}
+
 function trial_list_bookable_slots(mysqli $link, string $memberType): array
 {
     $today = trial_now()->setTime(0, 0);
-    $end = $today->modify('+13 days');
+    $end = $today->modify('+' . (TRIAL_BOOKING_WINDOW_DAYS - 1) . ' days');
     $sql = 'SELECT id, name, name_zh, day_of_week, start_time, end_time, capacity,
                    member_types, program, class_type, is_comp, is_active
             FROM classes

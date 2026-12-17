@@ -159,21 +159,94 @@ function trial_send_reminder_email(mysqli $link, array $booking): bool
             . '<p>If you cannot make it, <a href="' . htmlspecialchars($cancel, ENT_QUOTES, 'UTF-8') . '">cancel at least 2 hours before class</a>, or message LINE @catchjiujitsu.</p>');
     }
 
-    $ok = catchjj_send_mail([
+    return catchjj_send_mail([
         'to' => (string) $booking['email'],
         'to_name' => $name,
         'subject' => $subject,
         'html' => $html,
     ]);
-    if ($ok && trial_column_exists($link, 'trial_bookings', 'reminder_sent_at')) {
-        $sentAt = trial_now()->format('Y-m-d H:i:s');
-        $id = (int) $booking['id'];
-        $st = mysqli_prepare($link, 'UPDATE trial_bookings SET reminder_sent_at = ? WHERE id = ? AND reminder_sent_at IS NULL');
-        mysqli_stmt_bind_param($st, 'si', $sentAt, $id);
-        mysqli_stmt_execute($st);
-        mysqli_stmt_close($st);
+}
+
+function trial_duration_label(int $days, string $lang): string
+{
+    $zh = $lang === 'zh';
+    if ($days === 30) {
+        return $zh ? '1 個月' : '1 Month';
     }
-    return $ok;
+    if ($days === 90) {
+        return $zh ? '3 個月' : '3 Month';
+    }
+    if ($days === 180) {
+        return $zh ? '6 個月' : '6 Month';
+    }
+    if ($days === 365) {
+        return $zh ? '1 年' : '1 Year';
+    }
+    if ($days > 0 && $days % 30 === 0 && $days < 365) {
+        $m = (int) ($days / 30);
+        return $zh ? ($m . ' 個月') : ($m . ' Month');
+    }
+    if ($days > 0) {
+        return $zh ? ($days . ' 天') : ($days . ' days');
+    }
+    return '—';
+}
+
+function trial_followup_programs_html(mysqli $link, string $lang): string
+{
+    $zh = $lang === 'zh';
+    $html = '<h2>' . ($zh ? '年齡分組' : 'Our Age Groups') . '</h2><ul>';
+    if ($zh) {
+        $html .= '<li><strong>幼兒柔術（5–8 歲）</strong>：最小的學員組著重基礎動作、協調與趣味！透過遊戲與結構化活動，孩子在安全、支持的環境中學習柔術基礎。</li>'
+            . '<li><strong>青少年柔術（9–15 歲）</strong>：在基礎之上深化 BJJ、柔道與摔角技術，強調技術、對練與運動家精神，為下一階段做好準備。</li>'
+            . '<li><strong>成人（16+）</strong>：我們擁有國內頂尖的競賽隊之一，在國內外賽事表現出色。同時對初學者非常友善歡迎。</li>';
+    } else {
+        $html .= '<li><strong>Youth Grapplers (5–8 yrs)</strong>: Our youngest group focuses on fundamental movements, coordination, and fun! Through games and structured play, children learn the basics of Jiu Jitsu in a safe and supportive environment.</li>'
+            . '<li><strong>Junior Grapplers (9–15 yrs)</strong>: This class builds on the fundamentals with more advanced techniques in BJJ, Judo, and Wrestling. We focus on technique, sparring, and sportsmanship to prepare them for the next level.</li>'
+            . '<li><strong>Adult 16+</strong>: We have one of the top competition teams in the country and always do well in national and international competitions. However, we pride ourselves on being very welcoming and friendly to beginners.</li>';
+    }
+    $html .= '</ul>';
+
+    $html .= '<h2>' . ($zh ? '會員方案與價格' : 'Membership plans and prices') . '</h2>';
+    $res = mysqli_query(
+        $link,
+        'SELECT plan_name, plan_name_zh, category, price, duration_days, description, description_zh, class_pass
+         FROM membership_plans
+         ORDER BY category ASC, plan_name ASC, duration_days ASC, price ASC'
+    );
+    if ($res && mysqli_num_rows($res) > 0) {
+        $html .= '<ul>';
+        $seen = [];
+        while ($plan = mysqli_fetch_assoc($res)) {
+            $name = $zh && !empty($plan['plan_name_zh']) ? (string) $plan['plan_name_zh'] : (string) $plan['plan_name'];
+            $cat = (string) ($plan['category'] ?? '');
+            $days = (int) ($plan['duration_days'] ?? 0);
+            $price = (int) round((float) ($plan['price'] ?? 0));
+            $isPass = (int) ($plan['class_pass'] ?? 0) === 1;
+            $desc = $zh && !empty($plan['description_zh']) ? (string) $plan['description_zh'] : (string) ($plan['description'] ?? '');
+            $key = strtolower($cat . '|' . $name . '|' . $days . '|' . $price . '|' . ($isPass ? '1' : '0'));
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $label = htmlspecialchars(trim($cat !== '' ? ($cat . ' · ' . $name) : $name), ENT_QUOTES, 'UTF-8');
+            if ($isPass && $desc !== '') {
+                $tier = htmlspecialchars($desc, ENT_QUOTES, 'UTF-8');
+            } else {
+                $tier = htmlspecialchars(trial_duration_label($days, $lang), ENT_QUOTES, 'UTF-8');
+            }
+            $html .= '<li>' . $label . ' — ' . $tier . ': NT$' . number_format($price) . '</li>';
+        }
+        $html .= '</ul>';
+        mysqli_free_result($res);
+    } else {
+        $html .= '<p>' . ($zh ? '請到網站查看目前方案。' : 'See the website for current plans.') . '</p>';
+    }
+
+    $html .= '<p>' . ($zh
+        ? '免費體驗僅限在地居民。訪客單堂 NT$600，一週 NT$2,000。'
+        : 'Free trials are for people living locally. Visitors pay drop-in: NT$600 per class or NT$2,000 per week.') . '</p>';
+    return $html;
 }
 
 function trial_send_followup_email(mysqli $link, array $booking): bool
@@ -182,43 +255,31 @@ function trial_send_followup_email(mysqli $link, array $booking): bool
     $name = trim($booking['first_name'] . ' ' . $booking['last_name']);
     $signup = trial_public_base_url() . '/signup.html';
     $review = trial_google_review_url();
+    $programs = trial_followup_programs_html($link, $lang);
 
     if ($lang === 'zh') {
         $subject = '謝謝您來體驗 — Catch 柔術';
         $html = trial_email_wrap($subject, '<p>您好 ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '，</p>'
             . '<p>謝謝您昨天來 Catch 體驗。歡迎直接回覆這封信給我們回饋，或在 Google 留下評價：<a href="' . htmlspecialchars($review, ENT_QUOTES, 'UTF-8') . '">寫評價</a>。</p>'
-            . '<h2>課程與價格</h2>'
-            . '<p>我們提供兒童、青少年與成人巴西柔術，另有柔道。成人常見方案包含每週 3 堂與 Unlimited；訪客單堂 NT$600，一週 NT$2,000。</p>'
-            . '<p>兒童與青少年依年齡分班，強調安全、遊戲與技術。成人班從白帶基礎到比賽隊。</p>'
+            . $programs
             . '<p>成為會員：<a href="' . htmlspecialchars($signup, ENT_QUOTES, 'UTF-8') . '">會員註冊</a></p>'
             . '<p>有問題請 LINE @catchjiujitsu。</p>');
     } else {
         $subject = 'Thanks for training with us — Catch Jiu Jitsu';
         $html = trial_email_wrap($subject, '<p>Hi ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . ',</p>'
             . '<p>Thanks for coming in for your trial class. Reply to this email with any feedback, or leave a Google review: <a href="' . htmlspecialchars($review, ENT_QUOTES, 'UTF-8') . '">Write a review</a>.</p>'
-            . '<h2>Programs and prices</h2>'
-            . '<p>We teach Brazilian Jiu-Jitsu for kids, youth and adults, plus judo. Adult plans include 3 classes per week and Unlimited. Visitors pay NT$600 per class or NT$2,000 per week.</p>'
-            . '<p>Kids and youth are grouped by age, with an emphasis on safety, games and technique. Adult classes run from white-belt fundamentals through competition team.</p>'
+            . $programs
             . '<p>Join as a member: <a href="' . htmlspecialchars($signup, ENT_QUOTES, 'UTF-8') . '">Create an account</a></p>'
             . '<p>Questions: LINE @catchjiujitsu.</p>');
     }
 
-    $ok = catchjj_send_mail([
+    return catchjj_send_mail([
         'to' => (string) $booking['email'],
         'to_name' => $name,
         'subject' => $subject,
         'html' => $html,
         'reply_to' => 'info@catchjj.com',
     ]);
-    if ($ok && trial_column_exists($link, 'trial_bookings', 'followup_sent_at')) {
-        $sentAt = trial_now()->format('Y-m-d H:i:s');
-        $id = (int) $booking['id'];
-        $st = mysqli_prepare($link, 'UPDATE trial_bookings SET followup_sent_at = ? WHERE id = ? AND followup_sent_at IS NULL');
-        mysqli_stmt_bind_param($st, 'si', $sentAt, $id);
-        mysqli_stmt_execute($st);
-        mysqli_stmt_close($st);
-    }
-    return $ok;
 }
 
 function trial_email_load_booking(mysqli $link, int $bookingId): ?array

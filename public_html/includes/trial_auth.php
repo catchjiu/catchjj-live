@@ -3,40 +3,67 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../session_manager.php';
 require_once __DIR__ . '/trial_time.php';
+require_once __DIR__ . '/trial_db.php';
 
 function trial_create_session(array $row): void
 {
-    createStandardizedSession(
-        (int) $row['id'],
-        (string) ($row['first_name'] ?? ''),
-        (string) ($row['last_name'] ?? ''),
-        (string) ($row['email'] ?? ''),
-        'trial',
-        false
-    );
+    ensureSessionStarted();
+    session_unset();
+
+    $_SESSION['trial_loggedin'] = true;
     $_SESSION['trial_member_id'] = (int) $row['id'];
-    $_SESSION['member_type'] = (string) ($row['member_type'] ?? 'adult');
+    $_SESSION['trial_full_name'] = trim((string) ($row['first_name'] ?? '') . ' ' . (string) ($row['last_name'] ?? ''));
+    $_SESSION['trial_email'] = (string) ($row['email'] ?? '');
+    $_SESSION['trial_member_type'] = (string) ($row['member_type'] ?? 'adult');
     $_SESSION['lang'] = (($row['language'] ?? 'en') === 'zh') ? 'zh' : 'en';
+    $_SESSION['trial_csrf'] = bin2hex(random_bytes(32));
     $_SESSION['show_member_popups'] = false;
+
+    unset(
+        $_SESSION['loggedin'],
+        $_SESSION['id'],
+        $_SESSION['full_name'],
+        $_SESSION['email'],
+        $_SESSION['role'],
+        $_SESSION['admin_loggedin']
+    );
+}
+
+function trial_is_logged_in(): bool
+{
+    ensureSessionStarted();
+    return !empty($_SESSION['trial_loggedin'])
+        && (int) ($_SESSION['trial_member_id'] ?? 0) > 0
+        && empty($_SESSION['loggedin']);
 }
 
 function trial_require_login(): int
 {
     ensureSessionStarted();
-    if (!isLoggedIn(['trial'])) {
-        if (isLoggedIn()) {
-            header('Location: /dashboard.php');
-            exit;
-        }
+    if (!empty($_SESSION['loggedin']) && empty($_SESSION['trial_loggedin'])) {
+        header('Location: /dashboard.php');
+        exit;
+    }
+    if (!trial_is_logged_in()) {
         header('Location: /login.php?return=' . rawurlencode('trial-dashboard.php'));
         exit;
     }
-    $id = (int) ($_SESSION['trial_member_id'] ?? $_SESSION['id'] ?? 0);
-    if ($id <= 0) {
-        header('Location: /login.php?return=' . rawurlencode('trial-dashboard.php'));
-        exit;
+    return (int) $_SESSION['trial_member_id'];
+}
+
+function trial_csrf_token(): string
+{
+    ensureSessionStarted();
+    if (empty($_SESSION['trial_csrf']) || !is_string($_SESSION['trial_csrf'])) {
+        $_SESSION['trial_csrf'] = bin2hex(random_bytes(32));
     }
-    return $id;
+    return (string) $_SESSION['trial_csrf'];
+}
+
+function trial_csrf_ok(?string $token): bool
+{
+    $expected = trial_csrf_token();
+    return is_string($token) && $token !== '' && hash_equals($expected, $token);
 }
 
 function trial_authenticate(mysqli $link, string $email, string $password): ?array
@@ -59,39 +86,3 @@ function trial_authenticate(mysqli $link, string $email, string $password): ?arr
     return $row;
 }
 
-function trial_column_exists(mysqli $link, string $table, string $column): bool
-{
-    static $cache = [];
-    $key = $table . '.' . $column;
-    if (array_key_exists($key, $cache)) {
-        return $cache[$key];
-    }
-    $stmt = mysqli_prepare(
-        $link,
-        'SELECT COUNT(*) AS c FROM information_schema.COLUMNS
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?'
-    );
-    if (!$stmt) {
-        $cache[$key] = false;
-        return false;
-    }
-    mysqli_stmt_bind_param($stmt, 'ss', $table, $column);
-    mysqli_stmt_execute($stmt);
-    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-    mysqli_stmt_close($stmt);
-    $cache[$key] = ((int) ($row['c'] ?? 0)) > 0;
-    return $cache[$key];
-}
-
-function trial_fetch_member(mysqli $link, int $id): ?array
-{
-    $stmt = mysqli_prepare($link, 'SELECT * FROM trial_members WHERE id = ? LIMIT 1');
-    if (!$stmt) {
-        return null;
-    }
-    mysqli_stmt_bind_param($stmt, 'i', $id);
-    mysqli_stmt_execute($stmt);
-    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-    mysqli_stmt_close($stmt);
-    return $row ?: null;
-}

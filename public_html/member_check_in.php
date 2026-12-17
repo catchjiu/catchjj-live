@@ -12,7 +12,9 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 require_once "db_config.php";
-session_start();
+require_once "session_manager.php";
+ensureSessionStarted();
+requireMemberAccount();
 
 // --- PARENT/CHILD LOGIC ---
 // This logic determines who the check-in actions are for.
@@ -50,7 +52,7 @@ if (!$user_id_for_action) {
 
 // --- AJAX ROUTER ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
-    if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
+    if (!isMemberAccountSession()) {
         echo json_encode(['success' => false, 'message' => 'Authentication required.']);
         exit;
     }

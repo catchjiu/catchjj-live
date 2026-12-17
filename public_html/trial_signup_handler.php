@@ -83,29 +83,36 @@ mysqli_stmt_bind_param($st, 's', $email);
 mysqli_stmt_execute($st);
 if (mysqli_fetch_assoc(mysqli_stmt_get_result($st))) {
     mysqli_stmt_close($st);
-    trial_signup_fail($lang === 'zh' ? '此電子郵件已有會員帳戶。' : 'This email already has a member account.');
+    trial_signup_fail($lang === 'zh'
+        ? '此電子郵件已有會員帳戶。請以會員身分登入。'
+        : 'This email already has a member account. Please log in as a member.');
 }
 mysqli_stmt_close($st);
 
-$st = mysqli_prepare($link, 'SELECT id FROM trial_members WHERE email = ? LIMIT 1');
-mysqli_stmt_bind_param($st, 's', $email);
-mysqli_stmt_execute($st);
-if (mysqli_fetch_assoc(mysqli_stmt_get_result($st))) {
-    mysqli_stmt_close($st);
-    trial_signup_fail($lang === 'zh' ? '此電子郵件已有體驗帳戶。請直接登入。' : 'This email already has a trial account. Please log in.');
+$existingTrial = trial_fetch_member_by_email($link, $email);
+if ($existingTrial) {
+    $existingHash = trim((string) ($existingTrial['password_hash'] ?? ''));
+    if ($existingHash !== '') {
+        trial_signup_fail($lang === 'zh' ? '此電子郵件已有體驗帳戶。請直接登入。' : 'This email already has a trial account. Please log in.');
+    }
 }
-mysqli_stmt_close($st);
 
 $age = signup_age_from_dob($dob);
 $ageValue = $age === null ? 0 : (int) $age;
 $hash = password_hash($password, PASSWORD_DEFAULT);
-$cols = 'first_name, last_name, email, phone_number, age, line_id, member_type, language, status, source, notes';
-$vals = '?, ?, ?, ?, ?, ?, ?, ?, \'pending\', \'website\', ?';
-$types = 'ssssissss';
 $notes = 'self-serve trial signup';
-$params = [$first_name, $last_name, $email, $phone, $ageValue, $line_id, $member_type, $lang, $notes];
-
-$optional = [
+$fields = [
+    'first_name' => $first_name,
+    'last_name' => $last_name,
+    'email' => $email,
+    'phone_number' => $phone,
+    'age' => $ageValue,
+    'line_id' => $line_id,
+    'member_type' => $member_type,
+    'language' => $lang,
+    'status' => 'pending',
+    'source' => 'website',
+    'notes' => $notes,
     'password_hash' => $hash,
     'dob' => $dob,
     'gender' => $gender,
@@ -114,29 +121,68 @@ $optional = [
     'chinese_name' => $chinese_name,
     'waiver_acceptance' => $waiver,
 ];
-foreach ($optional as $col => $value) {
-    if (trial_column_exists($link, 'trial_members', $col)) {
-        $cols .= ', ' . $col;
-        $vals .= ', ?';
+
+if ($existingTrial) {
+    $sets = [];
+    $types = '';
+    $params = [];
+    foreach ($fields as $col => $value) {
+        if ($col === 'email') {
+            continue;
+        }
+        if (in_array($col, ['password_hash', 'dob', 'gender', 'belt_color', 'address', 'chinese_name', 'waiver_acceptance'], true)
+            && !trial_column_exists($link, 'trial_members', $col)) {
+            continue;
+        }
+        $sets[] = $col . ' = ?';
         $types .= is_int($value) ? 'i' : 's';
         $params[] = $value;
     }
-}
-
-$sql = "INSERT INTO trial_members ({$cols}) VALUES ({$vals})";
-$stmt = mysqli_prepare($link, $sql);
-if (!$stmt) {
-    error_log('trial_signup prepare: ' . mysqli_error($link));
-    trial_signup_fail($lang === 'zh' ? '註冊失敗，請稍後再試。' : 'Could not create the trial account.');
-}
-mysqli_stmt_bind_param($stmt, $types, ...$params);
-if (!mysqli_stmt_execute($stmt)) {
-    error_log('trial_signup execute: ' . mysqli_error($link));
+    $types .= 'i';
+    $params[] = (int) $existingTrial['id'];
+    $sql = 'UPDATE trial_members SET ' . implode(', ', $sets) . ' WHERE id = ? AND (password_hash IS NULL OR password_hash = \'\')';
+    $stmt = mysqli_prepare($link, $sql);
+    if (!$stmt) {
+        error_log('trial_signup claim prepare: ' . mysqli_error($link));
+        trial_signup_fail($lang === 'zh' ? '註冊失敗，請稍後再試。' : 'Could not create the trial account.');
+    }
+    mysqli_stmt_bind_param($stmt, $types, ...$params);
+    if (!mysqli_stmt_execute($stmt) || mysqli_stmt_affected_rows($stmt) < 1) {
+        mysqli_stmt_close($stmt);
+        trial_signup_fail($lang === 'zh' ? '此電子郵件已有體驗帳戶。請直接登入。' : 'This email already has a trial account. Please log in.');
+    }
     mysqli_stmt_close($stmt);
-    trial_signup_fail($lang === 'zh' ? '註冊失敗，請稍後再試。' : 'Could not create the trial account.');
+    $newId = (int) $existingTrial['id'];
+} else {
+    $cols = [];
+    $placeholders = [];
+    $types = '';
+    $params = [];
+    foreach ($fields as $col => $value) {
+        if (in_array($col, ['password_hash', 'dob', 'gender', 'belt_color', 'address', 'chinese_name', 'waiver_acceptance'], true)
+            && !trial_column_exists($link, 'trial_members', $col)) {
+            continue;
+        }
+        $cols[] = $col;
+        $placeholders[] = '?';
+        $types .= is_int($value) ? 'i' : 's';
+        $params[] = $value;
+    }
+    $sql = 'INSERT INTO trial_members (' . implode(', ', $cols) . ') VALUES (' . implode(', ', $placeholders) . ')';
+    $stmt = mysqli_prepare($link, $sql);
+    if (!$stmt) {
+        error_log('trial_signup prepare: ' . mysqli_error($link));
+        trial_signup_fail($lang === 'zh' ? '註冊失敗，請稍後再試。' : 'Could not create the trial account.');
+    }
+    mysqli_stmt_bind_param($stmt, $types, ...$params);
+    if (!mysqli_stmt_execute($stmt)) {
+        error_log('trial_signup execute: ' . mysqli_error($link));
+        mysqli_stmt_close($stmt);
+        trial_signup_fail($lang === 'zh' ? '註冊失敗，請稍後再試。' : 'Could not create the trial account.');
+    }
+    $newId = (int) mysqli_insert_id($link);
+    mysqli_stmt_close($stmt);
 }
-$newId = (int) mysqli_insert_id($link);
-mysqli_stmt_close($stmt);
 
 $row = trial_fetch_member($link, $newId);
 if ($row) {

@@ -99,11 +99,8 @@ if (isset($_GET['lang']) && array_key_exists($_GET['lang'], $translations)) {
 $lang = $_SESSION['lang'];
 $days_zh = ['Monday' => '星期一', 'Tuesday' => '星期二', 'Wednesday' => '星期三', 'Thursday' => '星期四', 'Friday' => '星期五', 'Saturday' => '星期六', 'Sunday' => '星期日'];
 
-// Check if the user is logged in
-if (!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true) {
-    header("location: login.php");
-    exit;
-}
+require_once __DIR__ . '/session_manager.php';
+requireMemberAccount();
 
 // --- PARENT/CHILD LOGIC ---
 $user_id_for_booking = $_SESSION['id'];

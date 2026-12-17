@@ -40,10 +40,6 @@ if (is_readable(__DIR__ . '/includes/member_lang_helpers.php')) {
 
 // Require user to be logged in
 requireLogin();
-if (getCurrentUserRole() === 'trial') {
-    header('Location: /trial-dashboard.php');
-    exit;
-}
 
 // ── View As override ──────────────────────────────────────────────────────────
 // Admin can view any member's dashboard without touching their own session.

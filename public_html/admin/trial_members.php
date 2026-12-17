@@ -849,20 +849,31 @@ mysqli_close($link);
         document.getElementById('assignClassForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
-            const formData = new FormData(this);
-            formData.append('action', 'assign_class');
-            
-            fetch('trial_members_handler.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
+            const form = this;
+            const postAssign = (override) => {
+                const formData = new FormData(form);
+                formData.append('action', 'assign_class');
+                if (override) formData.append('override', '1');
+                return fetch('trial_members_handler.php', {
+                    method: 'POST',
+                    body: formData
+                }).then(response => response.json());
+            };
+
+            postAssign(false)
             .then(data => {
+                if (data.needs_override && confirm((data.message || 'This class already has 2 scheduled trials.') + '\nAdd another trial anyway?')) {
+                    return postAssign(true);
+                }
+                return data;
+            })
+            .then(data => {
+                if (!data) return;
                 if (data.success) {
                     showNotification('Trial member assigned to class successfully', 'success');
                     closeAssignClassModal();
                     setTimeout(() => location.reload(), 1000);
-                } else {
+                } else if (!data.needs_override) {
                     showNotification(data.message || 'Failed to assign to class', 'error');
                 }
             })

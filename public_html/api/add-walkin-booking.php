@@ -5,6 +5,7 @@
  */
 require_once '../db_config.php';
 require_once '../admin/class_type_lib.php';
+require_once '../includes/trial_booking.php';
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -45,6 +46,7 @@ try {
     $email      = trim((string)($body['email'] ?? ''));
     $line_id    = trim((string)($body['line_id'] ?? ''));
     $notes      = trim((string)($body['notes'] ?? ''));
+    $override   = trial_request_override_flag($body['override'] ?? false);
     $member_type = strtolower(trim((string)($body['member_type'] ?? '')));
     $age_raw    = $body['age'] ?? null;
     $age        = ($age_raw !== null && $age_raw !== '') ? (int)$age_raw : null;
@@ -68,6 +70,7 @@ try {
         $member_type = ($age !== null && $age > 0 && $age < 16) ? 'child' : 'adult';
     }
 
+    $dup = null;
     if ($email === '') {
         $uniq  = bin2hex(random_bytes(6));
         $email = "trial.{$uniq}@internal.catchjj.local";
@@ -76,17 +79,7 @@ try {
         echo json_encode(['success' => false, 'message' => 'Please enter a valid email address']);
         exit;
     } else {
-        $check_sql = 'SELECT id FROM trial_members WHERE email = ? LIMIT 1';
-        $stmt_check = mysqli_prepare($link, $check_sql);
-        mysqli_stmt_bind_param($stmt_check, 's', $email);
-        mysqli_stmt_execute($stmt_check);
-        $dup = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_check));
-        mysqli_stmt_close($stmt_check);
-        if ($dup) {
-            http_response_code(409);
-            echo json_encode(['success' => false, 'message' => 'A trial member with this email already exists']);
-            exit;
-        }
+        $dup = trial_fetch_member_by_email($link, $email);
     }
 
     $phone_ins = $phone !== '' ? $phone : '—';
@@ -138,9 +131,41 @@ try {
         exit;
     }
 
+    $capBlock = trial_admin_trial_cap_block($link, $class_id, $date, $override);
+    if ($capBlock) {
+        http_response_code(409);
+        echo json_encode([
+            'success' => false,
+            'needs_override' => true,
+            'message' => $capBlock['message'],
+            'trial_count' => $capBlock['trial_count'] ?? 0,
+        ]);
+        exit;
+    }
+
     mysqli_begin_transaction($link);
 
-    if ($age_is_null) {
+    if (!empty($dup['id'])) {
+        $trial_member_id = (int) $dup['id'];
+        $upd = mysqli_prepare(
+            $link,
+            'UPDATE trial_members SET first_name = ?, last_name = ?, phone_number = ?, line_id = ?, member_type = ?, status = ?, notes = ? WHERE id = ?'
+        );
+        mysqli_stmt_bind_param(
+            $upd,
+            'sssssssi',
+            $first_name,
+            $last_name,
+            $phone_ins,
+            $line_id,
+            $member_type,
+            $status_tm,
+            $notes,
+            $trial_member_id
+        );
+        mysqli_stmt_execute($upd);
+        mysqli_stmt_close($upd);
+    } elseif ($age_is_null) {
         $ins_tm = "INSERT INTO trial_members 
             (first_name, last_name, email, phone_number, line_id, member_type, language, status, source, notes, admin_viewed_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())";
@@ -159,6 +184,13 @@ try {
             $source,
             $notes
         );
+        if (!mysqli_stmt_execute($stmt)) {
+            $err = mysqli_error($link);
+            mysqli_stmt_close($stmt);
+            throw new Exception('Could not create trial member: ' . $err);
+        }
+        $trial_member_id = mysqli_insert_id($link);
+        mysqli_stmt_close($stmt);
     } else {
         $ins_tm = "INSERT INTO trial_members 
             (first_name, last_name, email, phone_number, age, line_id, member_type, language, status, source, notes, admin_viewed_at)
@@ -179,26 +211,27 @@ try {
             $source,
             $notes
         );
-    }
-    if (!mysqli_stmt_execute($stmt)) {
-        $err = mysqli_error($link);
+        if (!mysqli_stmt_execute($stmt)) {
+            $err = mysqli_error($link);
+            mysqli_stmt_close($stmt);
+            throw new Exception('Could not create trial member: ' . $err);
+        }
+        $trial_member_id = mysqli_insert_id($link);
         mysqli_stmt_close($stmt);
-        throw new Exception('Could not create trial member: ' . $err);
     }
-    $trial_member_id = mysqli_insert_id($link);
-    mysqli_stmt_close($stmt);
 
-    $ins_tb = "INSERT INTO trial_bookings (trial_member_id, class_id, booking_date, status, notes)
-               VALUES (?, ?, ?, 'scheduled', ?)";
-    $stmt = mysqli_prepare($link, $ins_tb);
-    mysqli_stmt_bind_param($stmt, 'iiss', $trial_member_id, $class_id, $date, $notes);
-    if (!mysqli_stmt_execute($stmt)) {
-        mysqli_stmt_close($stmt);
+    $token = bin2hex(random_bytes(32));
+    $saved = trial_insert_or_revive_scheduled($link, $trial_member_id, $class_id, $date, $token, $notes);
+    if (empty($saved['ok'])) {
         mysqli_rollback($link);
-        throw new Exception('Could not create booking: ' . mysqli_error($link));
+        if (!empty($saved['duplicate'])) {
+            http_response_code(409);
+            echo json_encode(['success' => false, 'message' => 'This trial is already booked into that class on that date']);
+            exit;
+        }
+        throw new Exception('Could not create booking');
     }
-    $booking_id = mysqli_insert_id($link);
-    mysqli_stmt_close($stmt);
+    $booking_id = (int) $saved['booking_id'];
 
     mysqli_commit($link);
 

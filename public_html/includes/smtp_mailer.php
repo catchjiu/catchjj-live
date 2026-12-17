@@ -64,12 +64,8 @@ function catchjj_send_mail(array $opts): bool
 function trial_public_base_url(): string
 {
     $env = getenv('SITE_URL') ?: (defined('SITE_URL') ? (string) SITE_URL : '');
-    if ($env !== '') {
+    if (is_string($env) && $env !== '') {
         return rtrim($env, '/');
     }
-    $host = (string) ($_SERVER['HTTP_HOST'] ?? 'catchjj.com');
-    $fwd = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
-    $https = $fwd === 'https'
-        || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
-    return ($https ? 'https://' : 'http://') . $host;
+    return 'https://catchjj.com';
 }

@@ -1,16 +1,11 @@
 <?php
-// Initialize the session
-session_start();
+require_once "session_manager.php";
+ensureSessionStarted();
 
 // Set the timezone to Taiwan
 date_default_timezone_set('Asia/Taipei');
 
-// Check if the user is logged in
-if(!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true){
-    http_response_code(401);
-    echo json_encode(["status" => "error", "message" => "You must be logged in to book classes."]);
-    exit;
-}
+requireMemberAccount(true);
 
 require_once "db_config.php";
 $user_id = $_SESSION["id"];

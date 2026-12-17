@@ -1,12 +1,8 @@
 <?php
 require_once "db_config.php";
-session_start();
-
-// Check if user is logged in
-if (!isset($_SESSION['id'])) {
-    header('Location: /login.php');
-    exit();
-}
+require_once "session_manager.php";
+ensureSessionStarted();
+requireMemberAccount();
 
 $user_id = $_SESSION['id'];
 $order_id = isset($_GET['order_id']) ? intval($_GET['order_id']) : 0;
