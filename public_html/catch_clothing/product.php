@@ -71,6 +71,9 @@ if (isset($_SESSION['id'])) {
     <title><?php echo htmlspecialchars($product['name']); ?> - <?php echo $settings['store_name']; ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/cjj-auth.css">
+    <link rel="stylesheet" href="/css/cjj-public.css">
     <style>
         .product-image {
             width: 100%;
@@ -149,7 +152,7 @@ if (isset($_SESSION['id'])) {
         }
     </style>
 </head>
-<body>
+<body class="cjj-public">
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
         <div class="container">
@@ -220,7 +223,7 @@ if (isset($_SESSION['id'])) {
                     <img id="main-image" src="uploads/products/<?php echo $product['sku']; ?>.jpg" 
                          alt="<?php echo htmlspecialchars($product['name']); ?>" 
                          class="product-image"
-                         onerror="this.src='logo.png'">
+                         onerror="this.src='/img/no-photo.svg'">
                 </div>
                 
                 <?php if (!empty($product_images)): ?>
@@ -361,7 +364,7 @@ if (isset($_SESSION['id'])) {
                                      alt="<?php echo htmlspecialchars($related['name']); ?>" 
                                      class="card-img-top" 
                                      style="height: 200px; object-fit: cover;"
-                                     onerror="this.src='logo.png'">
+                                     onerror="this.src='/img/no-photo.svg'">
                                 <div class="card-body d-flex flex-column">
                                     <h6 class="card-title"><?php echo htmlspecialchars($related['name']); ?></h6>
                                     <p class="card-text text-muted small"><?php echo htmlspecialchars($related['name_zh']); ?></p>

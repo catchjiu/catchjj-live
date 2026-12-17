@@ -96,29 +96,11 @@ mysqli_close($link);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Attendance Leaderboard - Catch Jiu Jitsu</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="custom_colors.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/cjj-auth.css">
+    <link rel="stylesheet" href="/css/cjj-public.css">
     <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #f8faf9 0%, #ffffff 100%);
-        }
-        
-        .attendance-card {
-            background: white;
-            border-radius: 1.5rem;
-            padding: 1.5rem;
-            box-shadow: 0 4px 6px rgba(32, 55, 49, 0.1);
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-        }
-        
-        .attendance-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 24px rgba(32, 55, 49, 0.15);
-            border-color: #FFB612;
-        }
-        
+        .attendance-card { padding: 1.5rem; }
         .stat-badge {
             display: inline-flex;
             align-items: center;
@@ -126,63 +108,54 @@ mysqli_close($link);
             border-radius: 2rem;
             font-weight: 600;
             font-size: 0.875rem;
+            background: rgba(255,255,255,0.06);
+            color: #e8c97e;
         }
     </style>
 </head>
-<body>
-    <!-- Navigation Header -->
-    <nav class="bg-primary text-white shadow-lg" style="background-color: #203731;">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center py-4">
-                <div class="flex items-center space-x-4">
-                    <a href="index.html" class="text-yellow-400 hover:text-yellow-300 transition">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                        </svg>
-                    </a>
-                    <h1 class="text-2xl font-bold lang" data-lang-en="Attendance Leaderboard" data-lang-zh="出勤排行榜">Attendance Leaderboard</h1>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <div id="lang-switcher" class="flex items-center space-x-2 text-sm">
-                        <button id="lang-en" class="font-bold text-yellow-400 hover:text-yellow-300 transition">EN</button>
-                        <span class="text-gray-400">|</span>
-                        <button id="lang-zh" class="font-normal text-gray-300 hover:text-yellow-300 transition">中文</button>
-                    </div>
-                    <?php if (isset($_SESSION['loggedin']) && $_SESSION['loggedin'] === true): ?>
-                        <span class="text-sm lang" data-lang-en="Welcome, <?php echo htmlspecialchars($_SESSION['full_name'] ?? 'Member'); ?>" data-lang-zh="歡迎，<?php echo htmlspecialchars($_SESSION['full_name'] ?? '會員'); ?>">Welcome, <?php echo htmlspecialchars($_SESSION['full_name'] ?? 'Member'); ?></span>
-                        <a href="logout.php" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg text-sm font-medium transition lang" data-lang-en="Logout" data-lang-zh="登出">Logout</a>
-                    <?php else: ?>
-                        <a href="/login.php" class="text-yellow-400 hover:text-yellow-300 transition text-sm font-medium lang" data-lang-en="Login" data-lang-zh="登入">Login</a>
-                    <?php endif; ?>
-                </div>
+<body class="cjj-public">
+    <header class="cjj-auth-header">
+        <a href="index.html" class="cjj-auth-brand">
+            <img src="/small%20logo.png" alt="Catch Jiu Jitsu" class="cjj-auth-logo" onerror="this.src='/logo.png'">
+            <span class="cjj-auth-brand-text">Catch <span class="cjj-gold">Academy</span></span>
+        </a>
+        <div class="cjj-auth-header-actions">
+            <div id="lang-switcher" class="cjj-lang-toggle">
+                <button type="button" id="lang-en" class="is-active">EN</button>
+                <span>|</span>
+                <button type="button" id="lang-zh">中文</button>
             </div>
+            <?php if (isset($_SESSION['loggedin']) && $_SESSION['loggedin'] === true): ?>
+                <span class="cjj-muted text-sm lang" data-lang-en="Welcome, <?php echo htmlspecialchars($_SESSION['full_name'] ?? 'Member'); ?>" data-lang-zh="歡迎，<?php echo htmlspecialchars($_SESSION['full_name'] ?? '會員'); ?>">Welcome, <?php echo htmlspecialchars($_SESSION['full_name'] ?? 'Member'); ?></span>
+                <a href="logout.php" class="cjj-btn-ghost lang" data-lang-en="Logout" data-lang-zh="登出">Logout</a>
+            <?php else: ?>
+                <a href="/login.php" class="cjj-auth-home lang" data-lang-en="Login" data-lang-zh="登入">Login</a>
+            <?php endif; ?>
         </div>
-    </nav>
+    </header>
 
     <!-- Main Content -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="cjj-public-main cjj-public-wide">
+        <h1 class="cjj-page-title mb-6 lang" data-lang-en="Attendance Leaderboard" data-lang-zh="出勤排行榜">Attendance Leaderboard</h1>
         <!-- Filters and Search -->
-        <div class="bg-white rounded-2xl p-6 shadow-lg mb-8">
+        <div class="cjj-panel p-6 mb-8">
             <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
                 <!-- Search -->
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-semibold mb-2 lang" style="color: #203731;" data-lang-en="Search Members" data-lang-zh="搜尋會員">Search Members</label>
+                    <label class="cjj-form-label block mb-2 lang" data-lang-en="Search Members" data-lang-zh="搜尋會員">Search Members</label>
                     <input type="text" 
                            id="search-input" 
                            value="<?php echo htmlspecialchars($search); ?>"
                            placeholder=""
                            data-placeholder-en="Search by name..."
                            data-placeholder-zh="按姓名搜尋..."
-                           class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-2 transition"
-                           style="border-color: #e1e8e5; focus:ring-color: #FFB612;">
+                           class="cjj-input">
                 </div>
                 
                 <!-- Member Type Filter -->
                 <div>
-                    <label class="block text-sm font-semibold mb-2 lang" style="color: #203731;" data-lang-en="Member Type" data-lang-zh="會員類型">Member Type</label>
-                    <select id="member-type-select" 
-                            class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-2 transition"
-                            style="border-color: #e1e8e5; focus:ring-color: #FFB612;">
+                    <label class="cjj-form-label block mb-2 lang" data-lang-en="Member Type" data-lang-zh="會員類型">Member Type</label>
+                    <select id="member-type-select" class="cjj-input">
                         <option value="all" <?php echo $member_type_filter === 'all' ? 'selected' : ''; ?> data-lang-en="All" data-lang-zh="全部">All</option>
                         <option value="adult" <?php echo $member_type_filter === 'adult' ? 'selected' : ''; ?> data-lang-en="Adult" data-lang-zh="成人">Adult</option>
                         <option value="child" <?php echo $member_type_filter === 'child' ? 'selected' : ''; ?> data-lang-en="Kid" data-lang-zh="兒童">Kid</option>
@@ -191,10 +164,8 @@ mysqli_close($link);
                 
                 <!-- Period Filter -->
                 <div>
-                    <label class="block text-sm font-semibold mb-2 lang" style="color: #203731;" data-lang-en="Time Period" data-lang-zh="時間期間">Time Period</label>
-                    <select id="period-select" 
-                            class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-2 transition"
-                            style="border-color: #e1e8e5; focus:ring-color: #FFB612;">
+                    <label class="cjj-form-label block mb-2 lang" data-lang-en="Time Period" data-lang-zh="時間期間">Time Period</label>
+                    <select id="period-select" class="cjj-input">
                         <option value="week" <?php echo $period === 'week' ? 'selected' : ''; ?> data-lang-en="This Week" data-lang-zh="本週">This Week</option>
                         <option value="month" <?php echo $period === 'month' ? 'selected' : ''; ?> data-lang-en="This Month" data-lang-zh="本月">This Month</option>
                         <option value="year" <?php echo $period === 'year' ? 'selected' : ''; ?> data-lang-en="This Year" data-lang-zh="本年">This Year</option>
@@ -203,10 +174,8 @@ mysqli_close($link);
                 
                 <!-- Sort -->
                 <div>
-                    <label class="block text-sm font-semibold mb-2 lang" style="color: #203731;" data-lang-en="Sort By" data-lang-zh="排序方式">Sort By</label>
-                    <select id="sort-select" 
-                            class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none focus:ring-2 transition"
-                            style="border-color: #e1e8e5; focus:ring-color: #FFB612;">
+                    <label class="cjj-form-label block mb-2 lang" data-lang-en="Sort By" data-lang-zh="排序方式">Sort By</label>
+                    <select id="sort-select" class="cjj-input">
                         <option value="attendance-desc" <?php echo $sort_by === 'attendance' && $sort_order === 'desc' ? 'selected' : ''; ?> data-lang-en="Most Classes ↓" data-lang-zh="最多課程 ↓">Most Classes ↓</option>
                         <option value="attendance-asc" <?php echo $sort_by === 'attendance' && $sort_order === 'asc' ? 'selected' : ''; ?> data-lang-en="Least Classes ↑" data-lang-zh="最少課程 ↑">Least Classes ↑</option>
                         <option value="name-asc" <?php echo $sort_by === 'name' && $sort_order === 'asc' ? 'selected' : ''; ?> data-lang-en="Name A-Z" data-lang-zh="姓名 A-Z">Name A-Z</option>
@@ -226,15 +195,15 @@ mysqli_close($link);
                                 <img src="<?php echo htmlspecialchars($member['profile_picture_url']); ?>" 
                                      alt="<?php echo htmlspecialchars($member['first_name']); ?>"
                                      class="w-16 h-16 rounded-full object-cover border-4"
-                                     style="border-color: #FFB612;"
+                                     style="border-color: #d4af37;"
                                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                 <div class="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl border-4 hidden"
-                                     style="background-color: #203731; border-color: #FFB612;">
+                                     style="background-color: #16161c; border-color: #d4af37;">
                                     <?php echo strtoupper(substr($member['first_name'], 0, 1) . substr($member['last_name'], 0, 1)); ?>
                                 </div>
                             <?php else: ?>
                                 <div class="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl border-4"
-                                     style="background-color: #203731; border-color: #FFB612;">
+                                     style="background-color: #16161c; border-color: #d4af37;">
                                     <?php echo strtoupper(substr($member['first_name'], 0, 1) . substr($member['last_name'], 0, 1)); ?>
                                 </div>
                             <?php endif; ?>
@@ -245,7 +214,7 @@ mysqli_close($link);
                             <?php endif; ?>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <h3 class="font-bold text-lg truncate" style="color: #203731;">
+                            <h3 class="font-bold text-lg truncate" style="color: #f8fafc;">
                                 <?php echo htmlspecialchars($member['first_name'] . ' ' . $member['last_name']); ?>
                             </h3>
                         </div>
@@ -253,25 +222,25 @@ mysqli_close($link);
                     
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-sm text-gray-600 lang" data-lang-en="This Week" data-lang-zh="本週">This Week</span>
-                            <span class="stat-badge font-bold" style="background-color: rgba(32, 55, 49, 0.1); color: #203731;">
+                            <span class="text-sm text-slate-400 lang" data-lang-en="This Week" data-lang-zh="本週">This Week</span>
+                            <span class="stat-badge font-bold">
                                 <?php echo $member['week_classes'] ?? 0; ?>
                             </span>
                         </div>
                         <div class="flex items-center justify-between">
-                            <span class="text-sm text-gray-600 lang" data-lang-en="This Month" data-lang-zh="本月">This Month</span>
-                            <span class="stat-badge font-bold" style="background-color: rgba(255, 182, 18, 0.1); color: #FFB612;">
+                            <span class="text-sm text-slate-400 lang" data-lang-en="This Month" data-lang-zh="本月">This Month</span>
+                            <span class="stat-badge font-bold">
                                 <?php echo $member['month_classes'] ?? 0; ?>
                             </span>
                         </div>
                         <div class="flex items-center justify-between">
-                            <span class="text-sm text-gray-600 lang" data-lang-en="This Year" data-lang-zh="本年">This Year</span>
-                            <span class="stat-badge font-bold" style="background-color: rgba(32, 55, 49, 0.1); color: #203731;">
+                            <span class="text-sm text-slate-400 lang" data-lang-en="This Year" data-lang-zh="本年">This Year</span>
+                            <span class="stat-badge font-bold">
                                 <?php echo $member['year_classes'] ?? 0; ?>
                             </span>
                         </div>
-                        <div class="flex items-center justify-between pt-2 border-t-2" style="border-color: #e1e8e5;">
-                            <span class="text-sm font-semibold lang" style="color: #203731;" id="member-period-label" data-lang-en="<?php echo $period_label; ?>" data-lang-zh="<?php 
+                        <div class="flex items-center justify-between pt-2 border-t-2" style="border-color: rgba(255,255,255,0.08);">
+                            <span class="text-sm font-semibold lang" style="color: #e8e8f4;" id="member-period-label" data-lang-en="<?php echo $period_label; ?>" data-lang-zh="<?php 
                                 switch($period) {
                                     case 'week': echo '本週'; break;
                                     case 'month': echo '本月'; break;
@@ -279,7 +248,7 @@ mysqli_close($link);
                                     default: echo $period_label;
                                 }
                             ?>"><?php echo $period_label; ?></span>
-                            <span class="stat-badge font-bold text-lg" style="background-color: #FFB612; color: #203731;">
+                            <span class="stat-badge font-bold text-lg" style="background-color: rgba(212,175,55,0.18); color: #f6e7b2;">
                                 <?php echo $member['period_classes'] ?? 0; ?>
                             </span>
                         </div>
@@ -291,8 +260,8 @@ mysqli_close($link);
         <?php if (empty($members)): ?>
             <div class="text-center py-16">
                 <div class="text-6xl mb-4">📊</div>
-                <h3 class="text-2xl font-bold mb-2 lang" style="color: #203731;" data-lang-en="No Members Found" data-lang-zh="找不到會員">No Members Found</h3>
-                <p class="text-gray-600 lang" data-lang-en="Try adjusting your search or filters" data-lang-zh="請調整搜尋條件或篩選器">Try adjusting your search or filters</p>
+                <h3 class="cjj-section-title mb-2 lang" data-lang-en="No Members Found" data-lang-zh="找不到會員">No Members Found</h3>
+                <p class="cjj-muted lang" data-lang-en="Try adjusting your search or filters" data-lang-zh="請調整搜尋條件或篩選器">Try adjusting your search or filters</p>
             </div>
         <?php endif; ?>
     </div>
@@ -361,17 +330,8 @@ mysqli_close($link);
                 const langEnBtn = document.getElementById('lang-en');
                 const langZhBtn = document.getElementById('lang-zh');
                 if (langEnBtn && langZhBtn) {
-                    if (currentLang === 'en') {
-                        langEnBtn.classList.add('font-bold', 'text-yellow-400');
-                        langEnBtn.classList.remove('font-normal', 'text-gray-300');
-                        langZhBtn.classList.add('font-normal', 'text-gray-300');
-                        langZhBtn.classList.remove('font-bold', 'text-yellow-400');
-                    } else {
-                        langZhBtn.classList.add('font-bold', 'text-yellow-400');
-                        langZhBtn.classList.remove('font-normal', 'text-gray-300');
-                        langEnBtn.classList.add('font-normal', 'text-gray-300');
-                        langEnBtn.classList.remove('font-bold', 'text-yellow-400');
-                    }
+                    langEnBtn.classList.toggle('is-active', currentLang === 'en');
+                    langZhBtn.classList.toggle('is-active', currentLang === 'zh');
                 }
             }
             

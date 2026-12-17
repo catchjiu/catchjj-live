@@ -263,180 +263,99 @@ if (isset($_SESSION['form_message'])) {
     <?php require_once __DIR__ . '/google_analytics.php'; ?>
     <title>Forgot Password - Catch Jiu Jitsu</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="/favicon.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            padding-top: 80px; /* Adjust for fixed header height */
-        }
-        .text-gradient {
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            background-image: linear-gradient(to right, #3b82f6, #8b5cf6);
-        }
-        .hero-bg {
-            background-color: #f3f4f6;
-            background-image:
-                radial-gradient(at 47% 33%, hsl(200.00, 0%, 100%) 0, transparent 59%),
-                radial-gradient(at 82% 65%, hsl(215.00, 70%, 85%) 0, transparent 55%);
-        }
-        /* Styles for the modal (retained for consistency, though not directly used on this page) */
-        .modal {
-            transition: opacity 0.25s ease;
-        }
-        /* Custom scrollbar for timetable (retained for consistency) */
-        .timetable-container::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        .timetable-container::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 10px;
-        }
-        .timetable-container::-webkit-scrollbar-thumb {
-            background: #888;
-            border-radius: 10px;
-        }
-        .timetable-container::-webkit-scrollbar-thumb:hover {
-            background: #555;
-        }
-        /* Gallery and Art Description styles (retained for consistency, though not directly used on this page) */
-        .gallery-img {
-            transition: transform 0.3s ease;
-        }
-        .gallery-img:hover {
-            transform: scale(1.05);
-        }
-        .art-description {
-            transition: all 0.3s ease-in-out;
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/cjj-auth.css">
 </head>
-<body class="bg-gray-50 hero-bg"> <!-- Using hero-bg for the background -->
+<body class="cjj-auth cjj-auth-page">
 
-    <!-- Header from main page -->
-    <nav id="navbar" class="bg-white shadow-md fixed top-0 left-0 right-0 z-40">
-        <div class="container mx-auto px-4">
-            <div class="flex justify-between items-center h-20">
-                <a href="index.html" class="flex items-center space-x-2">
-                    <img src="logo.png" alt="Catch Jiu Jitsu Logo" class="h-12 w-12" onerror="this.onerror=null;this.src='https://placehold.co/48x48/e0e0e0/333333?text=Logo';">
-                    <span class="font-bold text-xl text-gray-800">Catch Jiu Jitsu</span>
-                </a>
-
-                <div class="hidden md:flex items-center space-x-4">
-                    <!-- Removed specific navigation links not relevant to forgot password page -->
-                    <a href="/login.php" class="text-gray-600 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium lang" data-lang-en="Back to Login" data-lang-zh="返回登入">Back to Login</a>
-                    
-                    <div id="lang-switcher-desktop" class="pl-4 flex items-center space-x-2 text-sm border-l border-gray-300 ml-4">
-                        <button id="lang-en-desktop" class="font-bold text-blue-600">EN</button>
-                        <span class="text-gray-300">|</span>
-                        <button id="lang-zh-desktop" class="font-normal text-gray-500 hover:text-blue-600">中文</button>
-                    </div>
-                </div>
-
-                <div class="md:hidden flex items-center">
-                    <button id="mobile-menu-button" class="text-gray-800 hover:text-blue-600 focus:outline-none">
-                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
-                        </svg>
-                    </button>
-                </div>
+    <header class="cjj-auth-header">
+        <a href="index.html" class="cjj-auth-brand">
+            <img src="/small%20logo.png" alt="Catch Jiu Jitsu Logo" class="cjj-auth-logo" onerror="this.onerror=null;this.src='/logo.png';">
+            <span class="cjj-auth-brand-text">Catch <span class="cjj-gold">Academy</span></span>
+        </a>
+        <div class="cjj-auth-header-actions">
+            <div id="lang-switcher-desktop" class="cjj-lang-toggle">
+                <button type="button" id="lang-en-desktop" class="is-active">EN</button>
+                <span>|</span>
+                <button type="button" id="lang-zh-desktop">中文</button>
             </div>
+            <a href="/login.php" class="cjj-auth-home lang" data-lang-en="Login" data-lang-zh="登入">Login</a>
+            <button type="button" id="mobile-menu-button" class="cjj-auth-home md:hidden" aria-label="Menu">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
         </div>
+    </header>
+    <div id="mobile-menu" class="hidden border-b border-white/10 px-4 py-2 md:hidden">
+        <a href="/login.php" class="cjj-link block py-3 lang nav-link" data-lang-en="Back to Login" data-lang-zh="返回登入">Back to Login</a>
+        <div id="lang-switcher-mobile" class="cjj-lang-toggle">
+            <button type="button" id="lang-en-mobile" class="is-active">English</button>
+            <span>|</span>
+            <button type="button" id="lang-zh-mobile">中文</button>
+        </div>
+    </div>
 
-        <div id="mobile-menu" class="md:hidden hidden bg-white border-t border-gray-200">
-            <!-- Mobile menu links, simplified for this page -->
-            <a href="/login.php" class="block py-3 px-4 text-sm text-gray-600 hover:bg-gray-100 lang nav-link" data-lang-en="Back to Login" data-lang-zh="返回登入">Back to Login</a>
-            
-            <div class="py-3 px-4 border-t">
-                <div id="lang-switcher-mobile" class="flex items-center space-x-4 text-base mt-2">
-                    <button id="lang-en-mobile" class="font-bold text-blue-600">English</button>
-                    <span class="text-gray-300">|</span>
-                    <button id="lang-zh-mobile" class="font-normal text-gray-500 hover:text-blue-600">中文</button>
-                </div>
+    <div class="cjj-auth-main">
+        <div class="cjj-panel p-6 md:p-10">
+            <div class="text-center mb-8">
+                <h1 class="cjj-page-title lang" data-lang-en="Forgot Password?" data-lang-zh="忘記密碼？">Forgot Password?</h1>
+                <p class="cjj-page-subtitle lang" data-lang-en="Enter your email to reset your password." data-lang-zh="輸入您的電子郵件以重設密碼。">Enter your email to reset your password.</p>
             </div>
-        </div>
-    </nav>
 
-    <!-- Forgot Password Form Section - Main Content -->
-    <div class="min-h-screen flex flex-col items-center justify-center pt-24 pb-12 px-4">
-        <div class="w-full max-w-md">
-            <div class="bg-white rounded-2xl shadow-2xl p-8 md:p-10">
-                <div class="text-center mb-8">
-                    <h1 class="text-3xl md:text-4xl font-black text-gray-800 tracking-tight lang" data-lang-en="Forgot Password?" data-lang-zh="忘記密碼？">Forgot Password?</h1>
-                    <p class="mt-2 text-gray-500 lang" data-lang-en="Enter your email to reset your password." data-lang-zh="輸入您的電子郵件以重設密碼。">Enter your email to reset your password.</p>
+            <?php if (!empty($message_data['en'])): // Check if any message exists to display the div ?>
+            <div id="message-display" class="message-box mb-6 <?php echo $message_type === 'success' ? 'success' : 'error'; ?>" role="alert">
+                <span class="block sm:inline lang"
+                      data-lang-en="<?php echo htmlspecialchars($message_data['en']); ?>"
+                      data-lang-zh="<?php echo htmlspecialchars($message_data['zh']); ?>">
+                    <?php echo htmlspecialchars($message_data['en']); // Default to English initially ?>
+                </span>
+            </div>
+            <?php endif; ?>
+
+            <form action="forgot_password.php" method="POST" class="space-y-6">
+                <div>
+                    <label for="email" class="cjj-form-label block mb-2 lang" data-lang-en="Email" data-lang-zh="電子郵件">Email</label>
+                    <input type="email" id="email" name="email" class="cjj-input" required>
                 </div>
-
-                <?php if (!empty($message_data['en'])): // Check if any message exists to display the div ?>
-                <div id="message-display" class="mb-6 px-4 py-3 rounded-lg relative
-                    <?php echo $message_type === 'success' ? 'bg-green-100 border border-green-400 text-green-700' : 'bg-red-100 border border-red-400 text-red-700'; ?>" role="alert">
-                    <span class="block sm:inline lang"
-                          data-lang-en="<?php echo htmlspecialchars($message_data['en']); ?>"
-                          data-lang-zh="<?php echo htmlspecialchars($message_data['zh']); ?>">
-                        <?php echo htmlspecialchars($message_data['en']); // Default to English initially ?>
-                    </span>
+                <div>
+                    <button type="submit" class="cjj-btn-primary lang" data-lang-en="Send Reset Link" data-lang-zh="發送重設連結">Send Reset Link</button>
                 </div>
-                <?php endif; ?>
+                <!-- Hidden input to send selected language to PHP -->
+                <input type="hidden" name="selected_lang" id="selected-lang-input" value="en">
+            </form>
 
-                <form action="forgot_password.php" method="POST" class="space-y-6">
-                    <div>
-                        <label for="email" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Email" data-lang-zh="電子郵件">Email</label>
-                        <input type="email" id="email" name="email" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
-                    </div>
-                    <div>
-                        <button type="submit" class="w-full text-white bg-blue-600 hover:bg-blue-700 font-bold rounded-lg text-base px-5 py-3 text-center transition shadow-lg lang" data-lang-en="Send Reset Link" data-lang-zh="發送重設連結">Send Reset Link</button>
-                    </div>
-                    <!-- Hidden input to send selected language to PHP -->
-                    <input type="hidden" name="selected_lang" id="selected-lang-input" value="en">
-                </form>
-
-                <div class="mt-8 text-center">
-                    <p class="text-sm text-gray-600">
-                        <span class="lang" data-lang-en="Remember your password?" data-lang-zh="還記得您的密碼嗎？">Remember your password?</span>
-                        <a href="/login.php" class="font-medium text-blue-600 hover:underline lang" data-lang-en="Log In" data-lang-zh="登入">Log In</a>
-                    </p>
-                </div>
+            <div class="mt-8 text-center">
+                <p class="text-sm cjj-muted">
+                    <span class="lang" data-lang-en="Remember your password?" data-lang-zh="還記得您的密碼嗎？">Remember your password?</span>
+                    <a href="/login.php" class="cjj-link lang" data-lang-en="Log In" data-lang-zh="登入">Log In</a>
+                </p>
             </div>
         </div>
     </div>
 
-    <!-- Footer from main page -->
-    <footer class="bg-gray-800 text-white py-12">
-        <div class="container mx-auto px-4 text-center">
-            <h3 class="text-2xl font-bold mb-4 lang" data-lang-en="Follow Us" data-lang-zh="追蹤我們">Follow Us</h3>
-            <div class="max-w-xl mx-auto">
-                <p class="text-gray-400 mb-2 lang" data-lang-en="Catch Jiu Jitsu" data-lang-zh="Catch柔術">Catch Jiu Jitsu</p>
-                <p class="text-gray-400 mb-6 lang" data-lang-en="3F, No. 79, Jhonghua 3rd Rd, Qianjin District, Kaohsiung City, 801" data-lang-zh="801高雄市前金區中華三路79號3樓">3F, No. 79, Jhonghua 3rd Rd, Qianjin District, Kaohsiung City, 801</p>
-            </div>
+    <footer class="border-t border-white/[0.06] py-8 mt-auto">
+        <div class="cjj-auth-main" style="padding-top:0;padding-bottom:0;text-align:center;">
+            <h3 class="cjj-section-title mb-3 lang" data-lang-en="Follow Us" data-lang-zh="追蹤我們">Follow Us</h3>
+            <p class="cjj-muted lang" data-lang-en="Catch Jiu Jitsu" data-lang-zh="Catch柔術">Catch Jiu Jitsu</p>
+            <p class="cjj-muted mb-4 lang" data-lang-en="3F, No. 79, Jhonghua 3rd Rd, Qianjin District, Kaohsiung City, 801" data-lang-zh="801高雄市前金區中華三路79號3樓">3F, No. 79, Jhonghua 3rd Rd, Qianjin District, Kaohsiung City, 801</p>
             <div class="flex justify-center space-x-6">
-                <a href="https://www.facebook.com/catchjiujitsu" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:opacity-80 transition" aria-label="Facebook">
+                <a href="https://www.facebook.com/catchjiujitsu" target="_blank" rel="noopener noreferrer" class="cjj-link" aria-label="Facebook">
                     <img src="facebook.png" alt="Facebook" class="w-8 h-8">
                 </a>
-                <a href="https://www.instagram.com/catchjiujitsu" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:opacity-80 transition" aria-label="Instagram">
+                <a href="https://www.instagram.com/catchjiujitsu" target="_blank" rel="noopener noreferrer" class="cjj-link" aria-label="Instagram">
                     <img src="instagram.png" alt="Instagram" class="w-8 h-8">
                 </a>
-                <a href="https://line.me/R/ti/p/@catchjiujitsu" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:opacity-80 transition" aria-label="Line">
+                <a href="https://line.me/R/ti/p/@catchjiujitsu" target="_blank" rel="noopener noreferrer" class="cjj-link" aria-label="Line">
                     <img src="line.png" alt="Line" class="w-8 h-8">
                 </a>
             </div>
-            <div class="mt-8 pt-8 border-t border-gray-700 text-sm text-gray-500">
-                <p>&copy; <span id="current-year-footer"></span> Catch Jiu Jitsu. All Rights Reserved.</p>
-            </div>
+            <p class="cjj-hint mt-6">&copy; <span id="current-year-footer"></span> Catch Jiu Jitsu. All Rights Reserved.</p>
         </div>
     </footer>
-
-    <!-- Modals from main page (kept for consistency, but hidden/not used directly on this page) -->
-    <div id="schedule-modal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4 hidden"></div>
-    <div id="contact-modal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4 hidden"></div>
-    <div id="gallery-modal" class="modal fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-80 p-4 hidden"></div>
-    <div id="dan-modal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4 hidden"></div>
-    <div id="steven-modal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4 hidden"></div>
-    <div id="xiaoniu-modal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4 hidden"></div>
-    <div id="youth-modal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4 hidden"></div>
-    <div id="junior-modal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4 hidden"></div>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -465,15 +384,15 @@ if (isset($_SESSION['form_message'])) {
 
             function updateSwitcherStyles(lang) {
                 if (lang === 'en') {
-                    if (langEnDesktop) langEnDesktop.className = 'font-bold text-blue-600';
-                    if (langZhDesktop) langZhDesktop.className = 'font-normal text-gray-500 hover:text-blue-600';
-                    if (langEnMobile) langEnMobile.className = 'font-bold text-blue-600';
-                    if (langZhMobile) langZhMobile.className = 'font-normal text-gray-500 hover:text-blue-600';
+                    if (langEnDesktop) langEnDesktop.className = 'is-active';
+                    if (langZhDesktop) langZhDesktop.className = '';
+                    if (langEnMobile) langEnMobile.className = 'is-active';
+                    if (langZhMobile) langZhMobile.className = '';
                 } else { // lang === 'zh'
-                    if (langEnDesktop) langEnDesktop.className = 'font-normal text-gray-500 hover:text-blue-600';
-                    if (langZhDesktop) langZhDesktop.className = 'font-bold text-blue-600';
-                    if (langEnMobile) langEnMobile.className = 'font-normal text-gray-500 hover:text-blue-600';
-                    if (langZhMobile) langZhMobile.className = 'font-bold text-blue-600';
+                    if (langEnDesktop) langEnDesktop.className = '';
+                    if (langZhDesktop) langZhDesktop.className = 'is-active';
+                    if (langEnMobile) langEnMobile.className = '';
+                    if (langZhMobile) langZhMobile.className = 'is-active';
                 }
             }
 
