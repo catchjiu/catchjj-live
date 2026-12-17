@@ -120,9 +120,9 @@ mysqli_close($link);
             <!-- Language switcher -->
             <div class="flex items-center gap-1 text-xs text-slate-600">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
-                <button id="lang-en" class="font-bold px-1 transition">EN</button>
+                <button id="lang-en" class="font-bold px-1 transition whitespace-nowrap">EN</button>
                 <span class="text-slate-700">|</span>
-                <button id="lang-zh" class="px-1 hover:text-slate-300 transition">中文</button>
+                <button id="lang-zh" class="px-1 hover:text-slate-300 transition whitespace-nowrap">中文</button>
             </div>
             <svg class="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
             <span class="text-sm font-semibold text-slate-200 lang" data-lang-en="Competitors" data-lang-zh="選手">Competitors</span>
