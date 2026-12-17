@@ -95,6 +95,12 @@ RewriteRule ^sitemap\.xml$ sitemap.php [L]
 # query strings so tracking params cannot land after the fragment.
 RewriteRule ^times/?$ https://catchjj.com/\#weekly-schedule [R=301,NE,QSD,NC,L]
 
+# Old online store hidden for now (Dec 17 2026, "Remove it for now"). Files are kept;
+# delete this block to restore the store. 302 so browsers/Google don't cache it permanently.
+RewriteRule ^store(\.php)?/?$ https://catchjj.com/ [R=302,QSD,NC,L]
+RewriteRule ^(product|cart|checkout|checkout_fixed|checkout_minimal|checkout_simple|checkout_working|orders|order_confirmation|process_order)(\.php)?/?$ https://catchjj.com/ [R=302,QSD,NC,L]
+RewriteRule ^catch_clothing(/.*)?$ https://catchjj.com/ [R=302,QSD,NC,L]
+
 # Retired alternate landing page
 RewriteRule ^landing(\.html)?/?$ https://catchjj.com/ [R=301,QSD,NC,L]
 
