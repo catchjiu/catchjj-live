@@ -327,5 +327,5 @@
         <section class="bg-gradient-to-br from-violet-900 via-indigo-950 to-[#0c0c0f] border border-white/10 text-white p-10 rounded-2xl shadow-xl text-center mb-8">
             <h3 class="text-2xl md:text-3xl font-bold mb-3">準備開始你的巴西柔術之旅?</h3>
             <p class="text-lg text-white/85 max-w-2xl mx-auto mb-6">今天預約免費體驗課。無需經驗——只需帶著孩子，我們會負責其餘的。</p>
-            <a href="./#contact" class="inline-block bg-white text-violet-700 font-bold py-3 px-8 rounded-xl shadow-md hover:bg-slate-100 transition hover:scale-105">預約免費課程</a>
+            <button type="button" class="js-open-trial-modal inline-block bg-white text-violet-700 font-bold py-3 px-8 rounded-xl shadow-md hover:bg-slate-100 transition hover:scale-105" style="min-height:44px">預約免費體驗課</button>
         </section>

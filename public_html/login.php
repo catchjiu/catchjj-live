@@ -229,13 +229,17 @@ $isCctReturn = ($loginReturn === 'cct.php');
                 </p>
                 <p class="text-sm text-slate-500 mt-3">
                     <span class="lang" data-lang-en="Free trial class?" data-lang-zh="免費體驗課？">Free trial class?</span>
-                    <a href="/trial-signup.html" class="font-semibold text-violet-400 hover:text-violet-300 transition-colors lang no-underline" data-lang-en="Book a trial" data-lang-zh="預約體驗">Book a trial</a>
+                    <button type="button" class="js-open-trial-modal font-semibold text-violet-400 hover:text-violet-300 transition-colors lang no-underline bg-transparent border-0 p-0 cursor-pointer" data-lang-en="Book a trial" data-lang-zh="預約體驗" style="min-height:44px">Book a trial</button>
                 </p>
             </div>
         </div>
     </div>
 </main>
 
+<?php
+$trialContactLang = ($lang === 'zh') ? 'zh' : 'en';
+include __DIR__ . '/includes/trial_contact_modal.php';
+?>
 <footer class="border-t border-white/[0.06] py-8 mt-auto">
     <div class="container mx-auto px-4 text-center text-slate-600 text-sm">
         <p>&copy; <?php echo (int) date('Y'); ?> Catch Jiu Jitsu</p>
@@ -263,6 +267,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
+<?php include __DIR__ . '/includes/trial_contact_scripts.php'; ?>
 
 </body>
 </html>

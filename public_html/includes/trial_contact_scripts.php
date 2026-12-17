@@ -1,248 +1,167 @@
 <?php
 declare(strict_types=1);
 
-/** Book a Free Trial modal scripts. Set $trialContactLang to 'en' or 'zh' before including. */
+/** Book a Free Trial chooser: open/close, focus trap, Esc, #trial hash. */
 $trialContactLang = $trialContactLang ?? ($pageLang ?? 'en');
 $isZh = ($trialContactLang === 'zh');
 ?>
-<script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <script>
 (function () {
-    var isZh = <?php echo $isZh ? 'true' : 'false'; ?>;
-    var messages = isZh ? {
-        recaptchaRequired: '請完成reCAPTCHA驗證。',
-        waitBeforeResubmit: '請等待 {seconds} 秒後再提交。',
-        tooManyAttempts: '提交次數過多，請稍後再試。',
-        sending: '傳送中…',
-        success: '謝謝您！您的免費體驗課申請已成功提交。我們將在24小時內與您聯繫安排課程。',
-        genericError: '發生錯誤，請再試一次。',
-        invalidName: '請輸入姓名（至少2個字）。',
-        invalidAge: '請輸入3到100之間的有效年齡。',
-        invalidPhone: '請輸入有效的電話號碼。',
-        invalidEmail: '請輸入有效的電子郵件地址。',
-        phoneOrEmail: '請留下電話或電子郵件（擇一即可）。',
-        honeypot: '表單提交無效。'
-    } : {
-        recaptchaRequired: 'Please complete the reCAPTCHA verification.',
-        waitBeforeResubmit: 'Please wait a moment before submitting another request.',
-        tooManyAttempts: 'Too many submission attempts. Please try again later.',
-        sending: 'Sending...',
-        success: 'Thank you! Your free trial request has been submitted successfully. We will contact you within 24 hours to schedule your class.',
-        genericError: 'An error occurred. Please try again.',
-        invalidName: 'Please enter your name (at least 2 characters).',
-        invalidAge: 'Please enter a valid age between 3 and 100.',
-        invalidPhone: 'Please enter a valid phone number.',
-        invalidEmail: 'Please enter a valid email address.',
-        phoneOrEmail: 'Please leave a phone number or an email address.',
-        honeypot: 'Invalid form submission detected.'
-    };
+    var FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+    var modal = document.getElementById('contact-modal');
+    if (!modal) return;
 
-    window.recaptchaCompleted = false;
-    window.submissionAttempts = 0;
-    window.MAX_ATTEMPTS = 5;
-    window.lastSubmissionTime = 0;
-    window.SUBMISSION_COOLDOWN = 30000;
+    var closeBtn = document.getElementById('close-contact-modal');
+    var lineLink = document.getElementById('trial-chooser-line');
+    var lastFocus = null;
+    var previouslyOverflow = '';
 
-    window.generateCSRFToken = function () {
-        return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-    };
+    function isOpen() {
+        return !modal.classList.contains('hidden');
+    }
 
-    window.updateSubmitButtonState = function () {
-        var submitBtn = document.getElementById('submit-btn');
-        if (!submitBtn) return;
-        if (window.recaptchaCompleted && window.submissionAttempts < window.MAX_ATTEMPTS) {
-            submitBtn.disabled = false;
-            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-        } else {
-            submitBtn.disabled = true;
-            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    function pageIsZh() {
+        var htmlLang = (document.documentElement.lang || '').toLowerCase();
+        if (htmlLang.indexOf('zh') === 0) return true;
+        if (htmlLang.indexOf('en') === 0) return false;
+        return <?php echo $isZh ? 'true' : 'false'; ?>;
+    }
+
+    function syncChooserLang() {
+        var zh = pageIsZh();
+        if (lineLink) {
+            var href = lineLink.getAttribute(zh ? 'data-href-zh' : 'data-href-en');
+            if (href) lineLink.setAttribute('href', href);
         }
-    };
+        if (closeBtn) {
+            var label = closeBtn.getAttribute(zh ? 'data-lang-zh' : 'data-lang-en');
+            if (label) closeBtn.setAttribute('aria-label', label);
+        }
+    }
 
-    window.onRecaptchaSuccess = function () {
-        window.recaptchaCompleted = true;
-        var errorElement = document.getElementById('recaptcha-error');
-        if (errorElement) errorElement.classList.add('hidden');
-        window.updateSubmitButtonState();
-    };
+    function focusableNodes() {
+        return Array.prototype.filter.call(modal.querySelectorAll(FOCUSABLE), function (el) {
+            return !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true';
+        });
+    }
 
-    window.onRecaptchaExpired = function () {
-        window.recaptchaCompleted = false;
-        var errorElement = document.getElementById('recaptcha-error');
-        if (errorElement) errorElement.classList.remove('hidden');
-        window.updateSubmitButtonState();
-    };
-
-    window.checkRecaptchaReady = function () {
-        window.recaptchaReadyAttempts = (window.recaptchaReadyAttempts || 0) + 1;
-        if (typeof grecaptcha !== 'undefined' && grecaptcha.ready) {
-            grecaptcha.ready(function () {
-                window.updateSubmitButtonState();
-            });
+    function openTrialModal() {
+        if (!modal) return;
+        // The homepage also opens the chooser from its own click handlers, so one tap can
+        // call this twice. Re-running while open would remember "hidden" as the previous
+        // body overflow and leave the page unscrollable after closing.
+        if (isOpen()) {
+            syncChooserLang();
             return;
         }
-        if (window.recaptchaReadyAttempts < 25) {
-            setTimeout(window.checkRecaptchaReady, 1000);
-        }
-    };
+        lastFocus = document.activeElement;
+        var menu = document.getElementById('mobile-menu');
+        var menuBtn = document.getElementById('mobile-menu-button');
+        if (menu) menu.classList.remove('is-open');
+        if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+        syncChooserLang();
+        modal.classList.remove('hidden');
+        modal.setAttribute('aria-hidden', 'false');
+        previouslyOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        var nodes = focusableNodes();
+        var focusTarget = closeBtn || nodes[0];
+        window.setTimeout(function () {
+            if (focusTarget) focusTarget.focus();
+        }, 0);
+    }
 
-    document.addEventListener('DOMContentLoaded', function () {
-        var modal = document.getElementById('contact-modal');
-        var closeBtn = document.getElementById('close-contact-modal');
-        var contactForm = document.getElementById('contact-form');
-        var trialContactChoice = document.getElementById('trial-contact-choice');
-        var trialContactEmail = document.getElementById('trial-contact-email');
-        var trialShowEmailBtn = document.getElementById('trial-show-email');
-        var trialBackToChoiceBtn = document.getElementById('trial-back-to-choice');
-        var formStatus = document.getElementById('form-status');
-        var csrfInput = document.getElementById('csrf-token');
-
-        if (!modal) return;
-
-        function showTrialContactChoice() {
-            if (trialContactChoice) trialContactChoice.classList.remove('hidden');
-            if (trialContactEmail) trialContactEmail.classList.add('hidden');
-        }
-
-        function showTrialContactEmail() {
-            if (trialContactChoice) trialContactChoice.classList.add('hidden');
-            if (trialContactEmail) trialContactEmail.classList.remove('hidden');
-        }
-
-        function openTrialModal() {
-            modal.classList.remove('hidden');
-            showTrialContactChoice();
-            if (contactForm) contactForm.reset();
-            window.recaptchaCompleted = false;
-            window.submissionAttempts = 0;
-            if (csrfInput) csrfInput.value = window.generateCSRFToken();
-            var recaptchaError = document.getElementById('recaptcha-error');
-            if (recaptchaError) recaptchaError.classList.add('hidden');
-            if (formStatus) formStatus.classList.add('hidden');
-            setTimeout(function () {
-                if (typeof grecaptcha !== 'undefined') grecaptcha.reset();
-                window.updateSubmitButtonState();
-            }, 500);
-        }
-
-        function closeTrialModal() {
-            modal.classList.add('hidden');
-        }
-
-        function showFormStatus(message, type) {
-            var statusMessage = document.getElementById('form-status-message');
-            if (!formStatus || !statusMessage) return;
-            statusMessage.textContent = message;
-            statusMessage.className = 'text-lg font-semibold ' + (type === 'success' ? 'text-green-400' : 'text-red-400');
-            formStatus.classList.remove('hidden');
-        }
-
-        function checkRateLimit() {
-            var now = Date.now();
-            if (now - window.lastSubmissionTime < window.SUBMISSION_COOLDOWN) {
-                var remaining = Math.ceil((window.SUBMISSION_COOLDOWN - (now - window.lastSubmissionTime)) / 1000);
-                throw new Error(messages.waitBeforeResubmit.replace('{seconds}', String(remaining)));
+    function closeTrialModal() {
+        if (!isOpen()) return;
+        modal.classList.add('hidden');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = previouslyOverflow || '';
+        if (location.hash === '#trial') {
+            if (history.replaceState) {
+                history.replaceState(null, '', location.pathname + location.search);
+            } else {
+                location.hash = '';
             }
         }
-
-        function validateFormData(formData) {
-            if (formData.get('website')) throw new Error(messages.honeypot);
-            var name = (formData.get('name') || '').trim();
-            if (name.length < 2 || name.length > 80) {
-                throw new Error(messages.invalidName);
-            }
-            var age = parseInt(formData.get('age'), 10);
-            if (isNaN(age) || age < 3 || age > 100) throw new Error(messages.invalidAge);
-            var phone = (formData.get('phone') || '').trim();
-            var email = (formData.get('email') || '').trim();
-            if (!phone && !email) throw new Error(messages.phoneOrEmail);
-            if (phone && !/^[\+]?[0-9\s\-\(\)]{8,20}$/.test(phone)) throw new Error(messages.invalidPhone);
-            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error(messages.invalidEmail);
+        if (lastFocus && typeof lastFocus.focus === 'function') {
+            lastFocus.focus();
         }
+    }
 
-        document.querySelectorAll('.js-open-trial-modal').forEach(function (btn) {
-            btn.addEventListener('click', function (e) {
+    function maybeOpenFromHash() {
+        if (location.hash === '#trial') openTrialModal();
+    }
+
+    function isTrialTrigger(el) {
+        if (!el || !el.closest) return null;
+        return el.closest('.js-open-trial-modal, #open-contact-modal-top, #open-contact-modal-bottom, a[href="#trial"], a[href$="#trial"]');
+    }
+
+    function samePageTrialHash(href) {
+        if (!href) return false;
+        if (href === '#trial') return true;
+        try {
+            var url = new URL(href, window.location.href);
+            return url.hash === '#trial' && url.pathname === window.location.pathname;
+        } catch (e) {
+            return /#trial$/.test(href) && href.indexOf('http') !== 0;
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        var trigger = isTrialTrigger(e.target);
+        if (!trigger) return;
+        if (trigger.tagName === 'A') {
+            var href = trigger.getAttribute('href') || '';
+            if (samePageTrialHash(href) || trigger.classList.contains('js-open-trial-modal')) {
                 e.preventDefault();
                 openTrialModal();
-            });
-        });
-
-        if (closeBtn) closeBtn.addEventListener('click', closeTrialModal);
-        modal.addEventListener('click', function (e) {
-            if (e.target === modal) closeTrialModal();
-        });
-
-        if (trialShowEmailBtn) trialShowEmailBtn.addEventListener('click', showTrialContactEmail);
-        if (trialBackToChoiceBtn) {
-            trialBackToChoiceBtn.addEventListener('click', function () {
-                showTrialContactChoice();
-                if (formStatus) formStatus.classList.add('hidden');
-            });
+            }
+            return;
         }
-
-        if (contactForm) {
-            contactForm.addEventListener('submit', function (e) {
-                e.preventDefault();
-                try {
-                    if (!window.recaptchaCompleted) {
-                        if (typeof grecaptcha !== 'undefined' && grecaptcha.getResponse()) {
-                            window.recaptchaCompleted = true;
-                        } else {
-                            showFormStatus(messages.recaptchaRequired, 'error');
-                            return;
-                        }
-                    }
-                    checkRateLimit();
-                    if (window.submissionAttempts >= window.MAX_ATTEMPTS) {
-                        showFormStatus(messages.tooManyAttempts, 'error');
-                        return;
-                    }
-                    var formData = new FormData(contactForm);
-                    validateFormData(formData);
-                    formData.set('csrf_token', csrfInput ? csrfInput.value : '');
-                    var submitBtn = contactForm.querySelector('button[type="submit"]');
-                    var originalText = submitBtn.textContent;
-                    submitBtn.textContent = messages.sending;
-                    submitBtn.disabled = true;
-                    fetch('/free_trial_handler.php', {
-                        method: 'POST',
-                        body: formData,
-                        cache: 'no-store'
-                    })
-                    .then(function (response) { return response.json(); })
-                    .then(function (data) {
-                        if (data.success) {
-                            showFormStatus(data.message || messages.success, 'success');
-                            contactForm.reset();
-                            if (typeof grecaptcha !== 'undefined') grecaptcha.reset();
-                            window.recaptchaCompleted = false;
-                            window.updateSubmitButtonState();
-                            window.lastSubmissionTime = Date.now();
-                            window.submissionAttempts++;
-                        } else {
-                            showFormStatus(data.message || messages.genericError, 'error');
-                        }
-                    })
-                    .catch(function (error) {
-                        showFormStatus(error.message || messages.genericError, 'error');
-                        window.submissionAttempts++;
-                        if (typeof grecaptcha !== 'undefined') grecaptcha.reset();
-                        window.recaptchaCompleted = false;
-                        window.updateSubmitButtonState();
-                    })
-                    .finally(function () {
-                        submitBtn.textContent = originalText;
-                        window.updateSubmitButtonState();
-                    });
-                } catch (error) {
-                    showFormStatus(error.message, 'error');
-                }
-            });
-        }
-
-        if (csrfInput) csrfInput.value = window.generateCSRFToken();
-        window.updateSubmitButtonState();
-        window.checkRecaptchaReady();
+        e.preventDefault();
+        openTrialModal();
     });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeTrialModal);
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeTrialModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (!isOpen()) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeTrialModal();
+            return;
+        }
+        if (e.key !== 'Tab') return;
+        var nodes = focusableNodes();
+        if (!nodes.length) return;
+        var first = nodes[0];
+        var last = nodes[nodes.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    });
+
+    var langEn = document.getElementById('lang-en');
+    var langZh = document.getElementById('lang-zh');
+    if (langEn) langEn.addEventListener('click', function () { window.setTimeout(syncChooserLang, 0); });
+    if (langZh) langZh.addEventListener('click', function () { window.setTimeout(syncChooserLang, 0); });
+
+    window.openTrialModal = openTrialModal;
+    window.closeTrialModal = closeTrialModal;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', maybeOpenFromHash);
+    } else {
+        maybeOpenFromHash();
+    }
+    window.addEventListener('hashchange', maybeOpenFromHash);
 })();
 </script>
