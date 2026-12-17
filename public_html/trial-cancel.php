@@ -52,6 +52,13 @@ if ($ok) {
     $title = $lang === 'zh' ? '確認取消體驗課' : 'Cancel this trial class?';
 }
 
+$attendeeNames = [];
+if ($preview && $link && ($preview['status'] ?? '') === 'scheduled' && isset($owner) && is_array($owner)) {
+    $attendeeNames = trial_email_attendee_names($link, array_merge($preview, [
+        'first_name' => (string) ($owner['first_name'] ?? ''),
+        'last_name' => (string) ($owner['last_name'] ?? ''),
+    ]), $lang);
+}
 $classLabel = '';
 if ($preview) {
     $classLabel = ($lang === 'zh' && !empty($preview['name_zh'])) ? (string) $preview['name_zh'] : (string) ($preview['name'] ?? '');
@@ -98,6 +105,9 @@ if ($preview) {
                 <p class="cjj-cancel-copy"><?php echo $lang === 'zh' ? '即將取消：' : 'You are about to cancel:'; ?></p>
                 <?php if ($classLabel !== ''): ?>
                 <p class="cjj-cancel-class"><?php echo htmlspecialchars($classLabel, ENT_QUOTES, 'UTF-8'); ?></p>
+                <?php endif; ?>
+                <?php if (count($attendeeNames) > 1): ?>
+                <p class="cjj-cancel-copy"><?php echo ($lang === 'zh' ? '上課名單：' : 'Attending: ') . htmlspecialchars(implode($lang === 'zh' ? '、' : ', ', $attendeeNames), ENT_QUOTES, 'UTF-8'); ?></p>
                 <?php endif; ?>
                 <form method="POST" action="/trial-cancel.php">
                     <input type="hidden" name="token" value="<?php echo htmlspecialchars($token, ENT_QUOTES, 'UTF-8'); ?>">

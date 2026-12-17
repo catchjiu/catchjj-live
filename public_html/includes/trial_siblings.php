@@ -247,7 +247,7 @@ function trial_attendee_label(array $member, ?array $sibling, string $lang = 'en
         $name = trim((string) ($sibling['name'] ?? ''));
         $age = (int) ($sibling['age'] ?? 0);
         if ($age > 0) {
-            return $lang === 'zh' ? ($name . '（' . $age . ' 歲）') : ($name . ', ' . $age);
+            return $lang === 'zh' ? ($name . '（' . $age . ' 歲）') : ($name . ' (' . $age . ')');
         }
         return $name;
     }

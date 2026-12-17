@@ -72,6 +72,9 @@ try {
         exit;
     }
 
+    // Never expose the trial login hash (added with trial passwords).
+    unset($member['password_hash']);
+
     $member['attendee_name'] = trim((string) ($member['first_name'] ?? '') . ' ' . (string) ($member['last_name'] ?? ''));
     $member['is_sibling'] = false;
     if (trial_column_exists($link, 'trial_bookings', 'trial_sibling_id')) {

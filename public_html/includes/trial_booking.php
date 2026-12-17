@@ -126,13 +126,15 @@ function trial_list_active_bookings(mysqli $link, int $trialMemberId): array
     if ($joinSibling) {
         $sql .= ' LEFT JOIN trial_siblings ts ON ts.id = tb.trial_sibling_id';
     }
-    $sql .= ' WHERE tb.trial_member_id = ? AND tb.status <> \'cancelled\'
-            ORDER BY tb.booking_date ASC, c.start_time ASC, tb.id ASC';
+    // Same scope as before siblings: every trial record sharing this email.
+    $in = trial_sql_int_in(trial_member_ids_sharing_email($link, $trialMemberId));
+    $sql .= " WHERE tb.trial_member_id IN ({$in['placeholders']}) AND tb.status <> 'cancelled'
+            ORDER BY tb.booking_date ASC, c.start_time ASC, tb.id ASC";
     $stmt = mysqli_prepare($link, $sql);
     if (!$stmt) {
         return [];
     }
-    mysqli_stmt_bind_param($stmt, 'i', $trialMemberId);
+    mysqli_stmt_bind_param($stmt, $in['types'], ...$in['ids']);
     mysqli_stmt_execute($stmt);
     $res = mysqli_stmt_get_result($stmt);
     $rows = [];
@@ -199,7 +201,7 @@ function trial_party_booking_ids(mysqli $link, int $trialMemberId, int $classId,
     $stmt = mysqli_prepare(
         $link,
         "SELECT id FROM trial_bookings
-         WHERE trial_member_id = ? AND class_id = ? AND booking_date = ? AND status = 'scheduled'"
+         WHERE trial_member_id = ? AND class_id = ? AND booking_date = ? AND status IN ('scheduled', 'attended')"
     );
     if (!$stmt) {
         return [];
@@ -595,7 +597,23 @@ function trial_cancel_by_token(mysqli $link, string $token, string $lang = 'en')
     if (!$row) {
         return ['ok' => false, 'message' => $lang === 'zh' ? '連結無效。' : 'Invalid link.'];
     }
-    return trial_cancel_booking($link, (int) $row['id'], (int) $row['trial_member_id'], $lang);
+    $bookingId = (int) $row['id'];
+    $ownerId = (int) $row['trial_member_id'];
+    $result = trial_cancel_booking($link, $bookingId, $ownerId, $lang);
+    if (empty($result['ok'])) {
+        return $result;
+    }
+    // The email covers everyone booked together (parent + siblings, same class and date),
+    // so its cancel link cancels that whole party. Per-attendee cancel is on the dashboard.
+    $full = trial_booking_by_cancel_token($link, $token);
+    if (is_array($full)) {
+        foreach (trial_party_booking_ids($link, $ownerId, (int) $full['class_id'], (string) $full['booking_date']) as $otherId) {
+            if ($otherId !== $bookingId) {
+                trial_cancel_booking($link, $otherId, $ownerId, $lang);
+            }
+        }
+    }
+    return $result;
 }
 
 /**

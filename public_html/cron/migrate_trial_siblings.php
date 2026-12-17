@@ -5,7 +5,8 @@
  *   php /var/www/html/cron/migrate_trial_siblings.php
  *
  * Creates trial_siblings (id, trial_member_id, name, age, created_at) and
- * trial_bookings.trial_sibling_id (NULL = the main trial person).
+ * trial_bookings.trial_sibling_id (NULL = the main trial person), plus a virtual
+ * attendee_key and a per-attendee unique key replacing unique_trial_booking.
  * created_at is written by PHP (Asia/Taipei), not SQL NOW().
  *
  * Refuses HTTP.
@@ -120,6 +121,48 @@ if (migrate_sib_table_exists($link, 'trial_bookings')) {
             fwrite(STDERR, 'index idx_trial_bookings_sibling: ' . mysqli_error($link) . "\n");
             $ok = false;
         }
+    }
+
+    // The old UNIQUE (trial_member_id, class_id, booking_date) blocks a parent and a
+    // sibling (same account) from sharing a class. Replace it with a unique key per
+    // attendee: attendee_key = 0 for the main trial person, else the sibling id.
+    // Additive first; the old index is dropped only after the new one exists.
+    // No rows are changed (the new key is a superset of the old one).
+    $tb = migrate_sib_columns($link, 'trial_bookings');
+    if (in_array('attendee_key', $tb, true)) {
+        echo "skip trial_bookings.attendee_key (exists)\n";
+    } elseif (in_array('trial_sibling_id', $tb, true)) {
+        if (!mysqli_query($link, 'ALTER TABLE trial_bookings ADD COLUMN attendee_key INT AS (IFNULL(trial_sibling_id, 0)) VIRTUAL')) {
+            fwrite(STDERR, 'FAIL trial_bookings.attendee_key: ' . mysqli_error($link) . "\n");
+            $ok = false;
+        } else {
+            echo "added trial_bookings.attendee_key\n";
+        }
+    }
+    $hasNewUnique = migrate_sib_has_index($link, 'trial_bookings', 'uq_trial_booking_attendee');
+    if ($hasNewUnique) {
+        echo "skip index uq_trial_booking_attendee (exists)\n";
+    } elseif (in_array('attendee_key', migrate_sib_columns($link, 'trial_bookings'), true)) {
+        if (mysqli_query($link, 'ALTER TABLE trial_bookings ADD UNIQUE KEY uq_trial_booking_attendee (trial_member_id, class_id, booking_date, attendee_key)')) {
+            echo "added index uq_trial_booking_attendee\n";
+            $hasNewUnique = true;
+        } else {
+            fwrite(STDERR, 'FAIL index uq_trial_booking_attendee: ' . mysqli_error($link) . "\n");
+            $ok = false;
+        }
+    }
+    if (!migrate_sib_has_index($link, 'trial_bookings', 'unique_trial_booking')) {
+        echo "skip drop unique_trial_booking (already gone)\n";
+    } elseif ($hasNewUnique) {
+        if (mysqli_query($link, 'ALTER TABLE trial_bookings DROP INDEX unique_trial_booking')) {
+            echo "replaced unique_trial_booking with uq_trial_booking_attendee\n";
+        } else {
+            fwrite(STDERR, 'FAIL drop unique_trial_booking: ' . mysqli_error($link) . "\n");
+            $ok = false;
+        }
+    } else {
+        fwrite(STDERR, "kept unique_trial_booking (replacement index missing)\n");
+        $ok = false;
     }
 } else {
     fwrite(STDERR, "trial_bookings table missing\n");

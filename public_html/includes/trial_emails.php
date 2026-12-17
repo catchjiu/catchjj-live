@@ -79,7 +79,7 @@ function trial_email_attendee_names(mysqli $link, array $booking, string $lang =
     if ($joinSibling) {
         $sql .= ' LEFT JOIN trial_siblings ts ON ts.id = tb.trial_sibling_id';
     }
-    $sql .= " WHERE tb.trial_member_id = ? AND tb.class_id = ? AND tb.booking_date = ? AND tb.status = 'scheduled'
+    $sql .= " WHERE tb.trial_member_id = ? AND tb.class_id = ? AND tb.booking_date = ? AND tb.status IN ('scheduled', 'attended')
              ORDER BY tb.id ASC";
     $stmt = mysqli_prepare($link, $sql);
     if (!$stmt) {
@@ -98,7 +98,7 @@ function trial_email_attendee_names(mysqli $link, array $booking, string $lang =
                     $n = $lang === 'zh' ? '兄弟姐妹' : 'Sibling';
                 }
                 $names[] = $age > 0
-                    ? ($lang === 'zh' ? ($n . '（' . $age . ' 歲）') : ($n . ', ' . $age))
+                    ? ($lang === 'zh' ? ($n . '（' . $age . ' 歲）') : ($n . ' (' . $age . ')'))
                     : $n;
             } else {
                 $names[] = $parent !== '' ? $parent : ($lang === 'zh' ? '體驗學員' : 'Trial student');
@@ -120,7 +120,9 @@ function trial_email_attendees_html(mysqli $link, array $booking, string $lang):
     }
     $label = $lang === 'zh' ? '上課名單' : 'Attending';
     $safe = array_map(static fn($n) => htmlspecialchars($n, ENT_QUOTES, 'UTF-8'), $names);
-    return '<strong>' . $label . '：</strong> ' . implode('、', $safe) . '<br>';
+    return $lang === 'zh'
+        ? '<strong>' . $label . '：</strong>' . implode('、', $safe) . '<br>'
+        : '<strong>' . $label . ':</strong> ' . implode(', ', $safe) . '<br>';
 }
 
 function trial_email_attendees_text(mysqli $link, array $booking, string $lang): string

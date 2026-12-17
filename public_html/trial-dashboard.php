@@ -180,6 +180,9 @@ $first = htmlspecialchars(explode(' ', $name)[0] ?: 'there', ENT_QUOTES, 'UTF-8'
                 </label>
             <?php endforeach; ?>
             </div>
+            <p id="attend-cap-hint" class="text-amber-300 text-sm mt-3" hidden><?php echo $lang === 'zh'
+                ? '每堂課最多 2 位體驗學員。請先取消勾選部分人數，其他人可以預約另一堂課。'
+                : 'Each class takes max 2 trial students. Untick someone to book, then book the others into another class.'; ?></p>
         </fieldset>
         <?php endif; ?>
         <?php
@@ -268,6 +271,8 @@ function selectedTypes() {
 function refreshSlotButtons() {
     const n = selectedCount();
     const types = selectedTypes();
+    const capHint = document.getElementById('attend-cap-hint');
+    if (capHint) capHint.hidden = n <= 2;
     document.querySelectorAll('.book-btn').forEach(btn => {
         const spots = parseInt(btn.dataset.spots || '0', 10);
         const ok = (btn.dataset.okTypes || '').split(',').filter(Boolean);
