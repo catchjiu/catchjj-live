@@ -3,6 +3,7 @@
 require_once "../db_config.php";
 require_once "../includes/trial_member_helpers.php";
 require_once "../includes/trial_booking.php";
+require_once "../includes/trial_siblings.php";
 session_start();
 require_once "admin_auth.php";
 requireAdminAccess(["admin", "coach"]);
@@ -189,6 +190,8 @@ function handleDeleteTrialMember($link) {
         mysqli_stmt_bind_param($stmt_bookings, "i", $trial_member_id);
         mysqli_stmt_execute($stmt_bookings);
         mysqli_stmt_close($stmt_bookings);
+
+        trial_delete_siblings_for_member($link, (int) $trial_member_id);
         
         // Delete trial member
         $delete_member_sql = "DELETE FROM trial_members WHERE id = ?";
@@ -246,6 +249,8 @@ function handleGetTrialMember($link) {
     if (!$member) {
         throw new Exception('Trial member not found');
     }
+
+    $member['siblings'] = trial_list_siblings($link, $trial_member_id);
 
     echo json_encode(['success' => true, 'member' => $member]);
 }

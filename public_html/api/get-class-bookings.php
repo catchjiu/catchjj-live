@@ -8,6 +8,7 @@
 // Include database configuration
 require_once '../db_config.php';
 require_once '../includes/auto_attendance_helpers.php';
+require_once '../includes/trial_siblings.php';
 
 // Set headers for JSON response and CORS
 header('Content-Type: application/json');
@@ -98,18 +99,31 @@ try {
     }
 
     // Fetch trial bookings (include no_show so they stay visible after marking)
-    $trial_bookings_sql = "SELECT tb.id AS booking_id, tb.status, 
-                          CONCAT(tm.first_name, ' ', tm.last_name) AS member_name, 
-                          'trial' as booking_type 
-                          FROM trial_bookings tb 
-                          JOIN trial_members tm ON tb.trial_member_id = tm.id 
-                          WHERE tb.class_id = ? AND tb.booking_date = ? AND tb.status IN ('scheduled','no_show')";
+    $joinSiblings = trial_column_exists($link, 'trial_bookings', 'trial_sibling_id') && trial_siblings_ready($link);
+    $trial_bookings_sql = "SELECT tb.id AS booking_id, tb.status,
+                          CONCAT(tm.first_name, ' ', tm.last_name) AS account_name,
+                          CONCAT(tm.first_name, ' ', tm.last_name) AS member_name,
+                          'trial' as booking_type";
+    if ($joinSiblings) {
+        $trial_bookings_sql .= ", tb.trial_sibling_id, ts.name AS sibling_name, ts.age AS sibling_age";
+    }
+    $trial_bookings_sql .= " FROM trial_bookings tb
+                          JOIN trial_members tm ON tb.trial_member_id = tm.id";
+    if ($joinSiblings) {
+        $trial_bookings_sql .= " LEFT JOIN trial_siblings ts ON ts.id = tb.trial_sibling_id";
+    }
+    $trial_bookings_sql .= " WHERE tb.class_id = ? AND tb.booking_date = ? AND tb.status IN ('scheduled','no_show')";
     
     if ($stmt = mysqli_prepare($link, $trial_bookings_sql)) {
         mysqli_stmt_bind_param($stmt, "is", $class_id, $date);
         if (mysqli_stmt_execute($stmt)) {
             $result = mysqli_stmt_get_result($stmt);
             while ($row = mysqli_fetch_assoc($result)) {
+                if ($joinSiblings && !empty($row['trial_sibling_id']) && !empty($row['sibling_name'])) {
+                    $age = (int) ($row['sibling_age'] ?? 0);
+                    $row['member_name'] = $row['sibling_name'] . ($age > 0 ? ' (' . $age . ')' : '')
+                        . ' — sibling of ' . $row['account_name'];
+                }
                 $row['profile_picture_url'] = 'https://placehold.co/100x100/fbbf24/000000?text=' . urlencode(substr($row['member_name'], 0, 1));
                 $row['belt_color'] = null;
                 $row['belt_stripes'] = 0;

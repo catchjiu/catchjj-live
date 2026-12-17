@@ -1,6 +1,29 @@
 <?php
 declare(strict_types=1);
 
+function trial_table_exists(mysqli $link, string $table): bool
+{
+    static $cache = [];
+    if (array_key_exists($table, $cache)) {
+        return $cache[$table];
+    }
+    $stmt = mysqli_prepare(
+        $link,
+        'SELECT COUNT(*) AS c FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?'
+    );
+    if (!$stmt) {
+        $cache[$table] = false;
+        return false;
+    }
+    mysqli_stmt_bind_param($stmt, 's', $table);
+    mysqli_stmt_execute($stmt);
+    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+    $cache[$table] = ((int) ($row['c'] ?? 0)) > 0;
+    return $cache[$table];
+}
+
 function trial_column_exists(mysqli $link, string $table, string $column): bool
 {
     static $cache = [];

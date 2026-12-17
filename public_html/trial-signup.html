@@ -155,6 +155,18 @@
 
                     <hr class="cjj-hr">
 
+                    <div class="cjj-check cjj-check-hit">
+                        <input id="bring_siblings" name="bring_siblings" type="checkbox" value="1" aria-controls="siblings-section" aria-expanded="false">
+                        <label for="bring_siblings" class="lang" data-lang-en="A sibling will also try a class" data-lang-zh="兄弟姐妹也要一起體驗">A sibling will also try a class</label>
+                    </div>
+                    <div id="siblings-section" class="cjj-sibling-section" hidden>
+                        <p class="cjj-hint lang" data-lang-en="Each sibling gets one free trial. Age 3–17." data-lang-zh="每位兄弟姐妹各有一次免費體驗。年齡 3–17 歲。">Each sibling gets one free trial. Age 3–17.</p>
+                        <div id="siblings-list"></div>
+                        <button type="button" id="add-sibling" class="cjj-btn-ghost cjj-btn-add lang" data-lang-en="+ Add another sibling" data-lang-zh="+ 再加一位兄弟姐妹">+ Add another sibling</button>
+                    </div>
+
+                    <hr class="cjj-hr">
+
                     <h2 class="cjj-section-title lang" data-lang-en="Waiver Acceptance" data-lang-zh="免責聲明接受">Waiver Acceptance</h2>
 
                     <div class="cjj-check cjj-check-hit">
@@ -244,7 +256,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.12/cropper.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const langElements = document.querySelectorAll('.lang');
             const langPill = document.getElementById('cjj-lang-pill');
             const langInput = document.getElementById('lang-input');
             const signupForm = document.getElementById('signup-form');
@@ -289,7 +300,7 @@
                 document.cookie = 'catchjj_ui=' + lang + ';path=/;max-age=31536000;SameSite=Lax';
             };
             const setLanguage = (lang) => {
-                langElements.forEach(el => {
+                document.querySelectorAll('.lang').forEach(el => {
                     const text = el.getAttribute(`data-lang-${lang}`);
                     if (text) {
                         el.textContent = text;
@@ -298,6 +309,10 @@
                 document.querySelectorAll('[data-lang-en-placeholder]').forEach(el => {
                     const ph = el.getAttribute(`data-lang-${lang}-placeholder`);
                     if (ph) el.setAttribute('placeholder', ph);
+                });
+                document.querySelectorAll('[data-lang-en-aria]').forEach(el => {
+                    const aria = el.getAttribute(`data-lang-${lang}-aria`);
+                    if (aria) el.setAttribute('aria-label', aria);
                 });
                 if (langPill) langPill.textContent = lang === 'zh' ? 'EN' : '中文';
                 langInput.value = lang;
@@ -335,6 +350,120 @@
                     waiverError.style.display = 'none';
                 }
             });
+
+            // --- Sibling trial fields ---
+            const bringSiblings = document.getElementById('bring_siblings');
+            const siblingsSection = document.getElementById('siblings-section');
+            const siblingsList = document.getElementById('siblings-list');
+            const addSiblingBtn = document.getElementById('add-sibling');
+            const SIBLING_MAX = 3;
+
+            function siblingCount() {
+                return siblingsList ? siblingsList.querySelectorAll('.cjj-sibling-row').length : 0;
+            }
+
+            function addSiblingRow() {
+                if (!siblingsList || siblingCount() >= SIBLING_MAX) return;
+                const n = siblingCount() + 1;
+                const row = document.createElement('div');
+                row.className = 'cjj-sibling-row';
+                row.innerHTML = `
+                    <div class="cjj-sibling-row-head">
+                        <p class="cjj-sibling-row-title lang" data-lang-en="Sibling ${n}" data-lang-zh="兄弟姐妹 ${n}">Sibling ${n}</p>
+                        <button type="button" class="cjj-btn-ghost cjj-btn-compact sibling-remove lang" data-lang-en="Remove" data-lang-zh="移除" data-lang-en-aria="Remove sibling ${n}" data-lang-zh-aria="移除兄弟姐妹 ${n}">Remove</button>
+                    </div>
+                    <div class="cjj-sibling-fields">
+                        <div>
+                            <label class="cjj-form-label block mb-2 lang" data-lang-en="Name" data-lang-zh="姓名" for="sibling_name_${n}">Name</label>
+                            <input type="text" id="sibling_name_${n}" name="sibling_name[]" class="cjj-input sibling-name" maxlength="100" autocomplete="off" required>
+                        </div>
+                        <div>
+                            <label class="cjj-form-label block mb-2 lang" data-lang-en="Age" data-lang-zh="年齡" for="sibling_age_${n}">Age</label>
+                            <input type="number" id="sibling_age_${n}" name="sibling_age[]" class="cjj-input sibling-age" min="3" max="17" step="1" inputmode="numeric" required>
+                        </div>
+                    </div>
+                `;
+                siblingsList.appendChild(row);
+                row.querySelector('.sibling-remove').addEventListener('click', () => {
+                    row.remove();
+                    if (siblingCount() === 0 && bringSiblings) {
+                        bringSiblings.checked = false;
+                    }
+                    renumberSiblingRows();
+                    syncSiblingUi();
+                });
+                setLanguage(langInput.value);
+                syncSiblingUi();
+            }
+
+            function renumberSiblingRows() {
+                siblingsList.querySelectorAll('.cjj-sibling-row').forEach((row, i) => {
+                    const n = i + 1;
+                    const title = row.querySelector('.cjj-sibling-row-title');
+                    if (title) {
+                        title.setAttribute('data-lang-en', 'Sibling ' + n);
+                        title.setAttribute('data-lang-zh', '兄弟姐妹 ' + n);
+                    }
+                    const nameInput = row.querySelector('.sibling-name');
+                    const ageInput = row.querySelector('.sibling-age');
+                    const nameLabel = row.querySelector('label[for^="sibling_name_"]');
+                    const ageLabel = row.querySelector('label[for^="sibling_age_"]');
+                    if (nameInput) {
+                        nameInput.id = 'sibling_name_' + n;
+                        if (nameLabel) nameLabel.setAttribute('for', nameInput.id);
+                    }
+                    if (ageInput) {
+                        ageInput.id = 'sibling_age_' + n;
+                        if (ageLabel) ageLabel.setAttribute('for', ageInput.id);
+                    }
+                    const remove = row.querySelector('.sibling-remove');
+                    if (remove) {
+                        remove.setAttribute('data-lang-en-aria', 'Remove sibling ' + n);
+                        remove.setAttribute('data-lang-zh-aria', '移除兄弟姐妹 ' + n);
+                    }
+                });
+                setLanguage(langInput.value);
+            }
+
+            function setSiblingFieldsEnabled(on) {
+                if (!siblingsSection) return;
+                siblingsSection.querySelectorAll('input').forEach(el => {
+                    el.disabled = !on;
+                });
+            }
+
+            function syncSiblingUi() {
+                const on = !!(bringSiblings && bringSiblings.checked);
+                if (siblingsSection) {
+                    siblingsSection.hidden = !on;
+                    siblingsSection.classList.toggle('is-open', on);
+                }
+                if (bringSiblings) {
+                    bringSiblings.setAttribute('aria-expanded', on ? 'true' : 'false');
+                }
+                if (on && siblingCount() === 0) {
+                    addSiblingRow();
+                    return;
+                }
+                if (!on) {
+                    setSiblingFieldsEnabled(false);
+                } else {
+                    setSiblingFieldsEnabled(true);
+                }
+                if (addSiblingBtn) {
+                    addSiblingBtn.hidden = !on || siblingCount() >= SIBLING_MAX;
+                }
+            }
+
+            if (bringSiblings) {
+                bringSiblings.addEventListener('change', syncSiblingUi);
+            }
+            if (addSiblingBtn) {
+                addSiblingBtn.addEventListener('click', () => {
+                    addSiblingRow();
+                });
+            }
+            syncSiblingUi();
 
             // --- Profile Picture Cropping Logic ---
             profilePictureInput.addEventListener('change', function(event) {
@@ -437,6 +566,27 @@
                 }
 
 
+
+                if (bringSiblings && bringSiblings.checked) {
+                    const rows = siblingsList ? siblingsList.querySelectorAll('.cjj-sibling-row') : [];
+                    if (!rows.length) {
+                        showMessage(langInput.value === 'zh' ? '請填寫兄弟姐妹的姓名與年齡。' : 'Please enter each sibling’s name and age.', 'error');
+                        return;
+                    }
+                    for (let i = 0; i < rows.length; i++) {
+                        const nameVal = (rows[i].querySelector('.sibling-name') || {}).value.trim();
+                        const ageVal = (rows[i].querySelector('.sibling-age') || {}).value.trim();
+                        const ageNum = parseInt(ageVal, 10);
+                        if (!nameVal) {
+                            showMessage(langInput.value === 'zh' ? '請輸入兄弟姐妹的姓名。' : 'Please enter each sibling’s name.', 'error');
+                            return;
+                        }
+                        if (!ageVal || Number.isNaN(ageNum) || ageNum < 3 || ageNum > 17) {
+                            showMessage(langInput.value === 'zh' ? '兄弟姐妹年齡需為 3 到 17 歲。' : 'Sibling age must be between 3 and 17.', 'error');
+                            return;
+                        }
+                    }
+                }
 
                 const passwordEl = document.getElementById('password');
                 const confirmEl = document.getElementById('confirm-password');
