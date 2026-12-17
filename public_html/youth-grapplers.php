@@ -235,20 +235,7 @@ $schemaGraph = [
                 'latitude' => BUSINESS_GEO['latitude'],
                 'longitude' => BUSINESS_GEO['longitude'],
             ],
-            'openingHoursSpecification' => [
-                [
-                    '@type' => 'OpeningHoursSpecification',
-                    'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-                    'opens' => '10:00',
-                    'closes' => '21:00',
-                ],
-                [
-                    '@type' => 'OpeningHoursSpecification',
-                    'dayOfWeek' => ['Saturday', 'Sunday'],
-                    'opens' => '10:00',
-                    'closes' => '18:00',
-                ],
-            ],
+            'openingHoursSpecification' => getDefaultOpeningHoursSpecification(),
             'parentOrganization' => ['@type' => 'Organization', 'name' => SITE_NAME, 'url' => SITE_URL],
         ],
     ],
