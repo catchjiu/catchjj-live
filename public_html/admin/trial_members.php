@@ -693,6 +693,7 @@ mysqli_close($link);
                     <div><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">Email</p><p class="text-slate-300">${escapeHtml(member.email)}</p></div>
                     <div><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">Phone</p><p class="text-slate-300">${escapeHtml(member.phone_number)}</p></div>
                     <div><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">Line ID</p><p class="text-slate-300">${escapeHtml(member.line_id || '—')}</p></div>
+                    <div><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">City</p><p class="text-slate-300">${escapeHtml(member.address || '—')}</p></div>
                     <div><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">Type</p><p class="text-slate-300">${escapeHtml((member.member_type || '').charAt(0).toUpperCase() + (member.member_type || '').slice(1))}</p></div>
                     <div><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">Source</p><p class="text-slate-300">${escapeHtml((member.source || 'website').charAt(0).toUpperCase() + (member.source || 'website').slice(1))}${referralHtml}</p></div>
                     <div><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">Status</p><p class="text-slate-300">${escapeHtml((member.status || '').charAt(0).toUpperCase() + (member.status || '').slice(1))}</p></div>

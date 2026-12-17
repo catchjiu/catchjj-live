@@ -65,7 +65,7 @@ $errors = signup_collect_common_errors([
     'line_id' => $line_id,
     'address' => $address,
     'waiver_acceptance' => $waiver,
-], $lang);
+], $lang, true);
 
 if ($errors) {
     trial_signup_fail(implode(' ', $errors));
