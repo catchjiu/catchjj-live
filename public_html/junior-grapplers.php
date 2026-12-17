@@ -17,7 +17,7 @@ $juniorScheduleRows = (isset($link) && $link instanceof mysqli)
     ? grapplers_fetch_schedule($link, 'junior', false)
     : grapplers_schedule_fallback('junior', false);
 
-$pageTitle = 'Junior Grapplers (9-15) | Teens & Tweens BJJ in Kaohsiung | Catch Jiu Jitsu';
+$pageTitle = '高雄青少年巴西柔術 Junior BJJ 9–15｜Catch 巴西柔術';
 $pageDescription = 'Brazilian Jiu-Jitsu for ages 9–15 in Kaohsiung — same belt standards as Youth, with coaching that matches growing athletes. Book a free trial.';
 $ogImage = SITE_URL . '/4c91677d-27ee-4e09-a2de-9176a97a56ff.jpg';
 

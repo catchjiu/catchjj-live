@@ -18,7 +18,7 @@ $adultScheduleRows = (isset($link) && $link instanceof mysqli)
     ? grapplers_fetch_schedule($link, 'adult', false)
     : grapplers_schedule_fallback('adult', false);
 
-$pageTitle = 'Adult Grapplers (16+) | BJJ for Beginners & Competitors | Catch Jiu Jitsu Kaohsiung';
+$pageTitle = '高雄成人巴西柔術 Adult BJJ 16+｜Catch 巴西柔術';
 $pageDescription = 'Brazilian Jiu-Jitsu for adults 16+ in Kaohsiung — beginner-friendly fundamentals, competition team depth, and BJJ + Judo + Wrestling under one roof. Book a free trial.';
 $ogImage = SITE_URL . '/dan-2.jpg';
 

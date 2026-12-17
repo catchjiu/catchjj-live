@@ -28,7 +28,7 @@ $adultScheduleRows = (isset($link) && $link instanceof mysqli)
     ? grapplers_fetch_schedule($link, 'adult', true)
     : grapplers_schedule_fallback('adult', true);
 
-$pageTitle = '成人柔術班（16+ 歲）｜高雄巴西柔術｜Catch Jiu Jitsu';
+$pageTitle = '高雄成人巴西柔術 16 歲以上｜Catch 巴西柔術';
 $pageDescription = '高雄 16 歲以上巴西柔術：初學友善、全國賽事隊深度，BJJ＋柔道＋摔角一館搞定。立即預約免費體驗。';
 $ogImage = SITE_URL . '/dan-2.jpg';
 

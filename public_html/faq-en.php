@@ -7,7 +7,7 @@ header('Content-Type: text/html; charset=UTF-8');
 
 $pageLang = 'en';
 $htmlLang = 'en';
-$pageTitle = 'FAQ — Kids BJJ Kaohsiung | Catch Jiu Jitsu';
+$pageTitle = '常見問題 FAQ｜高雄巴西柔術 Catch';
 $pageDescription = 'Answers about Brazilian Jiu-Jitsu for kids in Kaohsiung: safety, ages, free trials, pricing, belts, competition, and more at Catch Jiu Jitsu.';
 $canonicalUrl = SITE_URL . '/faq-en.php';
 $ogLocale = 'en_US';

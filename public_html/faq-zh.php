@@ -7,7 +7,7 @@ header('Content-Type: text/html; charset=UTF-8');
 
 $pageLang = 'zh';
 $htmlLang = 'zh-Hant';
-$pageTitle = '常見問題 — 高雄兒童巴西柔術 | Catch 柔術';
+$pageTitle = '常見問題｜高雄巴西柔術 Catch Jiu Jitsu';
 $pageDescription = 'Catch 柔術家長指南：巴西柔術是什麼、安全性、年齡、免費體驗、費用與道服等完整 FAQ（高雄前金區）。';
 $canonicalUrl = SITE_URL . '/faq-zh.php';
 $ogLocale = 'zh_TW';

@@ -29,7 +29,7 @@ $youthScheduleRows = (isset($link) && $link instanceof mysqli)
     ? grapplers_fetch_schedule($link, 'youth', true)
     : grapplers_schedule_fallback('youth', true);
 
-$pageTitle = '幼兒柔術班（5–8 歲）｜高雄兒童巴西柔術｜Catch Jiu Jitsu';
+$pageTitle = '高雄幼兒巴西柔術 5–8 歲｜Catch 巴西柔術';
 $pageDescription = '高雄 5–8 歲兒童巴西柔術課程：在安全、有趣且注重技術的環境中建立自信與協調。立即預約免費體驗課。';
 $ogImage = SITE_URL . '/Untitled-2.jpg';
 

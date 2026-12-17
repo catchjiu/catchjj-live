@@ -11,7 +11,7 @@ define('SITE_NAME', 'Catch Jiu Jitsu');
 if (!defined('SITE_URL')) {
     define('SITE_URL', rtrim(app_url(''), '/'));
 }
-define('SITE_DESCRIPTION', 'Premier Brazilian Jiu Jitsu & Judo academy in Kaohsiung, Taiwan. Expert BJJ and Judo training for children and adults in Qianjin District. 高雄市前金區頂級巴西柔術與柔道道場，提供兒童及成人專業訓練。');
+define('SITE_DESCRIPTION', 'Premier Brazilian Jiu Jitsu & Judo academy in Kaohsiung, Taiwan. Expert BJJ and Judo training for children and adults in Qianjin District. 高雄市前金區頂級巴西柔術與柔道道場，提供兒童及成人專業訓練。地址：高雄市前金區中華三路79號3樓。');
 define('BUSINESS_ADDRESS', [
     'streetAddress'   => '3F, No. 79, Jhonghua 3rd Rd',
     'addressLocality' => 'Qianjin District',
@@ -24,6 +24,7 @@ define('BUSINESS_GEO', [
     'latitude'  => '22.6272741',
     'longitude' => '120.2964735',
 ]);
+define('BUSINESS_GOOGLE_MAPS_URL', 'https://www.google.com/maps/place/?q=place_id:ChIJlzDMkA4FbjQRh9bo-rH4_1A');
 define('BUSINESS_SOCIAL', [
     'facebook'  => 'https://www.facebook.com/catchjiujitsu',
     'instagram' => 'https://www.instagram.com/catchjiujitsu',
@@ -279,7 +280,7 @@ function getSportsActivityLocationSchema($openingHours = null) {
         'name'          => SITE_NAME,
         'alternateName' => 'Catch 巴西柔術',
         'description'   => SITE_DESCRIPTION,
-        'url'           => SITE_URL,
+        'url'           => SITE_URL . '/',
         'telephone'     => BUSINESS_PHONE,
         'logo'          => [
             '@type'  => 'ImageObject',
@@ -291,7 +292,7 @@ function getSportsActivityLocationSchema($openingHours = null) {
         'address'       => [
             '@type'           => 'PostalAddress',
             'streetAddress'   => BUSINESS_ADDRESS['streetAddress'],
-            'addressLocality' => '高雄市前金區',
+            'addressLocality' => BUSINESS_ADDRESS['addressLocality'],
             'addressRegion'   => 'Kaohsiung City',
             'postalCode'      => BUSINESS_ADDRESS['postalCode'],
             'addressCountry'  => BUSINESS_ADDRESS['addressCountry'],
@@ -303,7 +304,7 @@ function getSportsActivityLocationSchema($openingHours = null) {
         ],
         'openingHoursSpecification' => $openingHours ?? getDefaultOpeningHoursSpecification(),
         'knowsLanguage' => ['en', 'zh-Hant'],
-        'priceRange'    => '$$',
+        'priceRange'    => 'NT$600',
         'currenciesAccepted' => 'TWD',
         'award' => [
             'Taiwan International Open — 1st Place Team Award, Adult Gi',
@@ -328,7 +329,7 @@ function getSportsActivityLocationSchema($openingHours = null) {
             ],
         ],
         'parentOrganization' => ['@id' => SITE_URL . '/#organization'],
-        'sameAs'        => array_values(BUSINESS_SOCIAL),
+        'sameAs'        => array_merge(array_values(BUSINESS_SOCIAL), [BUSINESS_GOOGLE_MAPS_URL]),
         'hasOfferCatalog' => [
             '@type' => 'OfferCatalog',
             'name'  => 'BJJ & Judo Classes | 巴西柔術與柔道課程',

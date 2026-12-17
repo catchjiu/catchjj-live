@@ -18,6 +18,7 @@ $staticUrls = [
     ['/competitors',        'weekly',  '0.8'],
     ['/events_public',    'daily',   '0.8'],
     ['/competition',      'weekly',  '0.8'],
+    ['/trial-signup.html','weekly',  '0.9'],
 ];
 
 // Fetch all published blog posts from the database
@@ -67,10 +68,10 @@ foreach ($staticUrls as $url) {
 
 // Dedicated EN/ZH FAQ URLs — separate canonical pages with cross-language alternates
 $bilingualFaqPairs = [
-    ['/faq-en.php', '/faq-zh.php'],
-    ['/youth-grapplers.php', '/youth-grapplers-zh.php'],
-    ['/junior-grapplers.php', '/junior-grapplers-zh.php'],
-    ['/adult-grapplers.php', '/adult-grapplers-zh.php'],
+    ['/faq-en', '/faq-zh'],
+    ['/youth-grapplers', '/youth-grapplers-zh'],
+    ['/junior-grapplers', '/junior-grapplers-zh'],
+    ['/adult-grapplers', '/adult-grapplers-zh'],
 ];
 foreach ($bilingualFaqPairs as [$enPath, $zhPath]) {
     $locEn = htmlspecialchars($baseUrl . $enPath, ENT_XML1, 'UTF-8');

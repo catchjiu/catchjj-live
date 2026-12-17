@@ -58,11 +58,11 @@ mysqli_close($link);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php require_once __DIR__ . '/google_analytics.php'; ?>
-    <title>Competitors — Catch JJ</title>
+    <title>高雄巴西柔術選手 Competitors｜Catch 巴西柔術</title>
     <meta name="description" content="Meet the Catch Jiu Jitsu competitors who represent our Kaohsiung academy.">
     <link rel="canonical" href="https://catchjj.com/competitors">
     <link rel="icon" type="image/png" href="favicon.png">
-    <meta property="og:title" content="Competitors - CATCH JIU JITSU ACADEMY">
+    <meta property="og:title" content="高雄巴西柔術選手 Competitors｜Catch 巴西柔術">
     <meta property="og:description" content="Meet the Catch Jiu Jitsu competitors who represent our Kaohsiung academy">
     <meta property="og:image" content="https://catchjj.com/og-champ.png">
     <meta property="og:image:width" content="1200">
@@ -72,7 +72,7 @@ mysqli_close($link);
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Catch Jiu Jitsu">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Competitors - CATCH JIU JITSU ACADEMY">
+    <meta name="twitter:title" content="高雄巴西柔術選手 Competitors｜Catch 巴西柔術">
     <meta name="twitter:description" content="Meet the Catch Jiu Jitsu competitors who represent our Kaohsiung academy">
     <meta name="twitter:image" content="https://catchjj.com/og-champ.png">
     <script>

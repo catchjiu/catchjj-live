@@ -18,7 +18,7 @@ $youthScheduleRows = (isset($link) && $link instanceof mysqli)
     ? grapplers_fetch_schedule($link, 'youth', false)
     : grapplers_schedule_fallback('youth', false);
 
-$pageTitle = 'Youth Grapplers (5-8) | Kids BJJ Classes in Kaohsiung | Catch Jiu Jitsu';
+$pageTitle = '高雄兒童巴西柔術 Youth BJJ 5–8｜Catch 巴西柔術';
 $pageDescription = 'Confidence-building Brazilian Jiu Jitsu classes for kids 5-8 in Kaohsiung. Safe, fun, skill-focused. Book your free trial today.';
 // [PHOTO] Swap hero image — keep absolute URL for OG
 $ogImage = SITE_URL . '/Untitled-2.jpg';

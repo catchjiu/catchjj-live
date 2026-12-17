@@ -41,7 +41,7 @@ if (!isset($_GET['api'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php require_once __DIR__ . '/google_analytics.php'; ?>
-    <title>Catch Jiu Jitsu | BJJ Kaohsiung: Kids &amp; Adult Brazilian Jiu-Jitsu, Judo</title>
+    <title>Catch 巴西柔術｜高雄巴西柔術・兒童柔術・免費體驗</title>
     <meta name="description" content="Brazilian Jiu-Jitsu in Kaohsiung for kids and adults. Classes for youth, juniors, and adults 16+, plus judo. Book a free trial in Qianjin District.">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://catchjj.com/">
@@ -63,7 +63,7 @@ if (!isset($_GET['api'])) {
     
     // Output Open Graph and Twitter Card tags
     outputSEOTags(
-        "Catch Jiu Jitsu | BJJ Kaohsiung: Kids & Adult Brazilian Jiu-Jitsu, Judo",
+        "Catch 巴西柔術｜高雄巴西柔術・兒童柔術・免費體驗",
         "Brazilian Jiu-Jitsu in Kaohsiung for kids and adults. Classes for youth, juniors, and adults 16+, plus judo. Book a free trial in Qianjin District.",
         SITE_URL . '/logo.png',
         SITE_URL . '/',

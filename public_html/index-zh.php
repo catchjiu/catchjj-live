@@ -32,7 +32,7 @@ if (!isset($_GET['api'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php require_once __DIR__ . '/google_analytics.php'; ?>
-    <title>Catch 巴西柔術｜高雄巴西柔術・兒童與成人柔術、柔道</title>
+    <title>Catch 巴西柔術｜高雄巴西柔術・兒童柔術・免費體驗</title>
     <meta name="description" content="高雄前金區巴西柔術，兒童、青少年與成人課程，另有柔道。預約免費體驗。">
     <meta name="robots" content="index,follow">
     <link rel="canonical" href="https://catchjj.com/index-zh">
@@ -54,7 +54,7 @@ if (!isset($_GET['api'])) {
     
     // Output Open Graph and Twitter Card tags
     outputSEOTags(
-        "Catch 巴西柔術｜高雄巴西柔術・兒童與成人柔術、柔道",
+        "Catch 巴西柔術｜高雄巴西柔術・兒童柔術・免費體驗",
         "高雄前金區巴西柔術，兒童、青少年與成人課程，另有柔道。預約免費體驗。",
         SITE_URL . '/logo.png',
         SITE_URL . '/index-zh',
