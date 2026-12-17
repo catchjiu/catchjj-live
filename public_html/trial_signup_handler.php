@@ -7,6 +7,7 @@ header('Content-Type: application/json; charset=UTF-8');
 require_once __DIR__ . '/db_config.php';
 require_once __DIR__ . '/includes/signup_field_rules.php';
 require_once __DIR__ . '/includes/trial_auth.php';
+require_once __DIR__ . '/includes/trial_siblings.php';
 
 function trial_signup_fail(string $message): void
 {
@@ -71,8 +72,17 @@ if ($errors) {
     trial_signup_fail(implode(' ', $errors));
 }
 
+$parsedSiblings = trial_parse_signup_siblings($_POST, $lang);
+if (!$parsedSiblings['ok']) {
+    trial_signup_fail(implode(' ', $parsedSiblings['errors']));
+}
+$siblingsToSave = $parsedSiblings['siblings'];
+
 if (!$link) {
     trial_signup_fail('Database unavailable.');
+}
+if ($siblingsToSave !== [] && !trial_siblings_ready($link)) {
+    trial_signup_fail($lang === 'zh' ? '兄弟姐妹報名尚未啟用。' : 'Sibling signup is not available yet.');
 }
 if (!trial_column_exists($link, 'trial_members', 'password_hash')) {
     trial_signup_fail($lang === 'zh' ? '體驗註冊尚未啟用。' : 'Trial signup is not available yet.');
@@ -122,6 +132,8 @@ $fields = [
     'waiver_acceptance' => $waiver,
 ];
 
+mysqli_begin_transaction($link);
+
 if ($existingTrial) {
     $sets = [];
     $types = '';
@@ -143,12 +155,14 @@ if ($existingTrial) {
     $sql = 'UPDATE trial_members SET ' . implode(', ', $sets) . ' WHERE id = ? AND (password_hash IS NULL OR password_hash = \'\')';
     $stmt = mysqli_prepare($link, $sql);
     if (!$stmt) {
+        mysqli_rollback($link);
         error_log('trial_signup claim prepare: ' . mysqli_error($link));
         trial_signup_fail($lang === 'zh' ? '註冊失敗，請稍後再試。' : 'Could not create the trial account.');
     }
     mysqli_stmt_bind_param($stmt, $types, ...$params);
     if (!mysqli_stmt_execute($stmt) || mysqli_stmt_affected_rows($stmt) < 1) {
         mysqli_stmt_close($stmt);
+        mysqli_rollback($link);
         trial_signup_fail($lang === 'zh' ? '此電子郵件已有體驗帳戶。請直接登入。' : 'This email already has a trial account. Please log in.');
     }
     mysqli_stmt_close($stmt);
@@ -171,6 +185,7 @@ if ($existingTrial) {
     $sql = 'INSERT INTO trial_members (' . implode(', ', $cols) . ') VALUES (' . implode(', ', $placeholders) . ')';
     $stmt = mysqli_prepare($link, $sql);
     if (!$stmt) {
+        mysqli_rollback($link);
         error_log('trial_signup prepare: ' . mysqli_error($link));
         trial_signup_fail($lang === 'zh' ? '註冊失敗，請稍後再試。' : 'Could not create the trial account.');
     }
@@ -178,10 +193,22 @@ if ($existingTrial) {
     if (!mysqli_stmt_execute($stmt)) {
         error_log('trial_signup execute: ' . mysqli_error($link));
         mysqli_stmt_close($stmt);
+        mysqli_rollback($link);
         trial_signup_fail($lang === 'zh' ? '註冊失敗，請稍後再試。' : 'Could not create the trial account.');
     }
     $newId = (int) mysqli_insert_id($link);
     mysqli_stmt_close($stmt);
+}
+
+if ($siblingsToSave !== [] && !trial_insert_siblings($link, $newId, $siblingsToSave)) {
+    mysqli_rollback($link);
+    error_log('trial_signup siblings insert failed');
+    trial_signup_fail($lang === 'zh' ? '無法儲存兄弟姐妹資料。' : 'Could not save sibling details.');
+}
+
+if (!mysqli_commit($link)) {
+    mysqli_rollback($link);
+    trial_signup_fail($lang === 'zh' ? '註冊失敗，請稍後再試。' : 'Could not create the trial account.');
 }
 
 $row = trial_fetch_member($link, $newId);

@@ -9,6 +9,7 @@
 
 // Include database configuration
 require_once '../db_config.php';
+require_once '../includes/trial_siblings.php';
 
 // Set headers for JSON response and CORS
 header('Content-Type: application/json');
@@ -69,6 +70,29 @@ try {
         http_response_code(404);
         echo json_encode(['success' => false, 'message' => 'Trial booking not found']);
         exit;
+    }
+
+    $member['attendee_name'] = trim((string) ($member['first_name'] ?? '') . ' ' . (string) ($member['last_name'] ?? ''));
+    $member['is_sibling'] = false;
+    if (trial_column_exists($link, 'trial_bookings', 'trial_sibling_id')) {
+        $sibStmt = mysqli_prepare($link, 'SELECT trial_sibling_id FROM trial_bookings WHERE id = ? LIMIT 1');
+        if ($sibStmt) {
+            mysqli_stmt_bind_param($sibStmt, 'i', $booking_id);
+            mysqli_stmt_execute($sibStmt);
+            $sibRow = mysqli_fetch_assoc(mysqli_stmt_get_result($sibStmt));
+            mysqli_stmt_close($sibStmt);
+            $sid = (int) ($sibRow['trial_sibling_id'] ?? 0);
+            if ($sid > 0) {
+                $sib = trial_fetch_sibling($link, $sid, (int) ($member['id'] ?? 0));
+                if ($sib) {
+                    $member['is_sibling'] = true;
+                    $member['sibling_name'] = $sib['name'];
+                    $member['sibling_age'] = (int) $sib['age'];
+                    $member['attendee_name'] = (string) $sib['name'];
+                    $member['age'] = (int) $sib['age'];
+                }
+            }
+        }
     }
 
     echo json_encode([

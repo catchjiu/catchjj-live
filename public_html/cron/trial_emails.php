@@ -93,28 +93,28 @@ while ($row = mysqli_fetch_assoc($res)) {
     $id = (int) $row['id'];
 
     if (trial_should_send_reminder_now($row, $now)) {
-        if (!trial_claim_booking_column($link, $id, 'reminder_sent_at')) {
+        if (!trial_claim_party_column($link, $row, 'reminder_sent_at')) {
             $sent['skipped']++;
             continue;
         }
         if (trial_send_reminder_email($link, $row)) {
             $sent['reminder']++;
         } else {
-            trial_unclaim_booking_column($link, $id, 'reminder_sent_at');
+            trial_unclaim_party_column($link, $row, 'reminder_sent_at');
             $sent['skipped']++;
         }
         continue;
     }
 
     if (trial_should_send_followup_now($row, $now)) {
-        if (!trial_claim_booking_column($link, $id, 'followup_sent_at')) {
+        if (!trial_claim_party_column($link, $row, 'followup_sent_at')) {
             $sent['skipped']++;
             continue;
         }
         if (trial_send_followup_email($link, $row)) {
             $sent['followup']++;
         } else {
-            trial_unclaim_booking_column($link, $id, 'followup_sent_at');
+            trial_unclaim_party_column($link, $row, 'followup_sent_at');
             $sent['skipped']++;
         }
         continue;

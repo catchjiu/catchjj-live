@@ -3,6 +3,7 @@
 require_once "../db_config.php";
 require_once "../includes/referral_helpers.php";
 require_once "../includes/trial_member_helpers.php";
+require_once "../includes/trial_siblings.php";
 session_start();
 require_once "admin_auth.php";
 requireAdminAccess(["admin", "coach"]);
@@ -76,6 +77,11 @@ mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 $trial_members = mysqli_fetch_all($result, MYSQLI_ASSOC);
 mysqli_stmt_close($stmt);
+
+$siblingMap = trial_siblings_grouped_by_member(
+    $link,
+    array_map(static fn($row) => (int) ($row['id'] ?? 0), $trial_members)
+);
 
 // Get statistics
 $stats_sql = "SELECT 
@@ -401,6 +407,16 @@ mysqli_close($link);
                                             <?php if ($member['age']): ?>
                                                 <div class="text-xs text-slate-600 mt-0.5">Age: <?php echo (int)$member['age']; ?></div>
                                             <?php endif; ?>
+                                            <?php
+                                            $rowSiblings = $siblingMap[(int)$member['id']] ?? [];
+                                            if ($rowSiblings):
+                                                $sibBits = [];
+                                                foreach ($rowSiblings as $sib) {
+                                                    $sibBits[] = trim((string) ($sib['name'] ?? '')) . ' (' . (int) ($sib['age'] ?? 0) . ')';
+                                                }
+                                            ?>
+                                                <div class="text-xs text-violet-400 mt-0.5">Siblings: <?php echo htmlspecialchars(implode(', ', $sibBits)); ?></div>
+                                            <?php endif; ?>
                                         </div>
                                         <?php if ($is_unviewed): ?>
                                             <span class="new-badge" data-en="New" data-zh="新">New</span>
@@ -698,10 +714,21 @@ mysqli_close($link);
                     <div><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">Source</p><p class="text-slate-300">${escapeHtml((member.source || 'website').charAt(0).toUpperCase() + (member.source || 'website').slice(1))}${referralHtml}</p></div>
                     <div><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">Status</p><p class="text-slate-300">${escapeHtml((member.status || '').charAt(0).toUpperCase() + (member.status || '').slice(1))}</p></div>
                     <div class="col-span-2"><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">Next Class</p><p class="text-slate-300">${escapeHtml(nextClass)}</p></div>
+                    <div class="col-span-2"><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">Siblings</p><p class="text-slate-300">${siblingViewHtml(member)}</p></div>
                     <div class="col-span-2"><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">Notes</p><p class="text-slate-300 whitespace-pre-wrap">${escapeHtml(member.notes || '—')}</p></div>
                     <div><p class="text-[10px] uppercase tracking-wide text-slate-600 mb-1">Created</p><p class="text-slate-300">${escapeHtml(member.created_at || '—')}</p></div>
                 </div>
             `;
+        }
+
+        function siblingViewHtml(member) {
+            const list = Array.isArray(member.siblings) ? member.siblings : [];
+            if (!list.length) return '—';
+            return list.map(s => {
+                const n = escapeHtml(s.name || '');
+                const age = s.age ? ` (${escapeHtml(String(s.age))})` : '';
+                return n + age;
+            }).join(', ');
         }
 
         function escapeHtml(str) {

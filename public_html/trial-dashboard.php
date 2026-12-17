@@ -6,6 +6,7 @@ require_once __DIR__ . '/includes/trial_auth.php';
 require_once __DIR__ . '/includes/trial_booking.php';
 require_once __DIR__ . '/includes/trial_emails.php';
 require_once __DIR__ . '/includes/trial_lang.php';
+require_once __DIR__ . '/includes/trial_siblings.php';
 
 $trialId = trial_require_login();
 $member = trial_fetch_member($link, $trialId);
@@ -26,12 +27,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !empty($_POST['action'])) {
     }
     $action = (string) $_POST['action'];
     if ($action === 'book_class') {
-        $result = trial_book_class(
+        $attendees = trial_parse_book_attendees_from_post($link, $member, $_POST, $lang);
+        $result = trial_book_attendees(
             $link,
             $trialId,
             (int) ($_POST['class_id'] ?? 0),
             (string) ($_POST['booking_date'] ?? ''),
-            $lang
+            $lang,
+            $attendees
         );
         if (!empty($result['ok']) && !empty($result['booking_id'])) {
             trial_send_booking_emails($link, (int) $result['booking_id']);
@@ -48,11 +51,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !empty($_POST['action'])) {
     exit;
 }
 
-$existing = trial_existing_non_cancelled($link, $trialId);
-$slots = $existing ? [] : trial_list_bookable_slots($link, $memberType);
+$bookings = trial_list_active_bookings($link, $trialId);
+$remaining = trial_remaining_attendees($link, $member, $lang);
+$hasSiblings = count(trial_account_attendees($link, $member, $lang)) > 1;
+$slots = $remaining === [] ? [] : trial_list_bookable_slots_for_attendees($link, $remaining);
 $name = trim(($member['first_name'] ?? '') . ' ' . ($member['last_name'] ?? ''));
 $first = htmlspecialchars(explode(' ', $name)[0] ?: 'there', ENT_QUOTES, 'UTF-8');
-$canCancel = $existing && trial_can_cancel_slot((string) $existing['booking_date'], (string) $existing['start_time']);
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo $lang === 'zh' ? 'zh-Hant' : 'en'; ?>">
@@ -103,22 +107,37 @@ $canCancel = $existing && trial_can_cancel_slot((string) $existing['booking_date
     <h1 class="font-display text-4xl text-slate-50 mb-8"><?php echo $lang === 'zh' ? '你好，' : 'Hello,'; ?> <?php echo $first; ?></h1>
 
     <section class="dash-card p-6 mb-10">
-        <h2 class="font-display text-2xl text-slate-50 mb-4"><?php echo $lang === 'zh' ? '我的體驗預約' : 'My trial booking'; ?></h2>
-        <?php if (!$existing): ?>
+        <h2 class="font-display text-2xl text-slate-50 mb-4"><?php echo $lang === 'zh' ? '我的體驗預約' : 'My trial bookings'; ?></h2>
+        <?php if ($bookings === []): ?>
             <p class="text-slate-400"><?php echo $lang === 'zh' ? '您還沒有預約。每人限一堂體驗課。' : 'You have not booked yet. One trial class per person.'; ?></p>
-        <?php else:
-            $cn = ($lang === 'zh' && !empty($existing['name_zh'])) ? $existing['name_zh'] : $existing['name'];
-            $when = trial_format_when($existing, $lang);
-            ?>
+        <?php else: ?>
+            <div class="space-y-5">
+            <?php foreach ($bookings as $existing):
+                $cn = ($lang === 'zh' && !empty($existing['name_zh'])) ? $existing['name_zh'] : $existing['name'];
+                $when = trial_format_when($existing, $lang);
+                $canCancel = trial_can_cancel_slot((string) $existing['booking_date'], (string) $existing['start_time']);
+                $who = $name;
+                if (!empty($existing['trial_sibling_id']) && !empty($existing['sibling_name'])) {
+                    $who = trial_attendee_label($member, [
+                        'name' => $existing['sibling_name'],
+                        'age' => $existing['sibling_age'] ?? 0,
+                    ], $lang);
+                } elseif ($hasSiblings) {
+                    $who = trial_attendee_label($member, null, $lang);
+                }
+                ?>
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <p class="text-xl font-semibold text-slate-50"><?php echo htmlspecialchars((string) $cn, ENT_QUOTES, 'UTF-8'); ?></p>
                     <p class="text-slate-400 text-sm mt-1"><?php echo htmlspecialchars($when, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <?php if ($hasSiblings): ?>
+                    <p class="text-slate-300 text-sm mt-1"><?php echo htmlspecialchars($who, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <?php endif; ?>
                     <p class="text-slate-500 text-xs mt-2"><?php echo htmlspecialchars(trial_gym_address(), ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
                 <?php if ($canCancel): ?>
-                <button type="button" id="cancel-booking" data-booking-id="<?php echo (int) $existing['id']; ?>"
-                    class="px-4 py-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 text-sm font-semibold">
+                <button type="button" class="cancel-booking min-h-[44px] px-4 py-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/30 text-sm font-semibold"
+                    data-booking-id="<?php echo (int) $existing['id']; ?>">
                     <?php echo $lang === 'zh' ? '取消預約' : 'Cancel booking'; ?>
                 </button>
                 <?php else: ?>
@@ -127,16 +146,42 @@ $canCancel = $existing && trial_can_cancel_slot((string) $existing['booking_date
                     : 'Online cancel is closed within 2 hours of class. Message LINE @catchjiujitsu.'; ?></p>
                 <?php endif; ?>
             </div>
+            <?php endforeach; ?>
+            </div>
         <?php endif; ?>
         <p id="flash" class="hidden mt-4 text-sm"></p>
     </section>
 
-    <?php if (!$existing): ?>
+    <?php if ($remaining !== []): ?>
     <section>
         <h2 class="font-display text-2xl text-slate-50 mb-2"><?php echo $lang === 'zh' ? '本週與下週可預約課程' : 'This week and next week'; ?></h2>
         <p class="text-slate-500 text-sm mb-6"><?php echo $lang === 'zh'
-            ? '僅柔術課。兒童限週三、週五、週六。每堂最多 2 位體驗學員。'
-            : 'Jiu jitsu only. Kids: Wednesday, Friday and Saturday. Max 2 trial students per class.'; ?></p>
+            ? '僅柔術課。兒童限週三、週五、週六。每堂最多 2 位體驗學員。每位兄弟姐妹各有一次體驗。'
+            : 'Jiu jitsu only. Kids: Wednesday, Friday and Saturday. Max 2 trial students per class. Each sibling gets one trial.'; ?></p>
+        <?php if ($hasSiblings): ?>
+        <fieldset class="dash-card p-4 mb-6">
+            <legend class="text-sm font-semibold text-slate-200 px-1"><?php echo $lang === 'zh' ? '誰要上課？' : 'Who is attending?'; ?></legend>
+            <div class="space-y-1 mt-2">
+            <?php foreach ($remaining as $att):
+                $isMain = ($att['kind'] ?? '') === 'main';
+                $inputId = $isMain ? 'attend_main' : ('sibling_' . (int) $att['id']);
+                ?>
+                <label for="<?php echo htmlspecialchars($inputId, ENT_QUOTES, 'UTF-8'); ?>"
+                    class="flex items-center gap-3 min-h-[44px] text-slate-200">
+                    <?php if ($isMain): ?>
+                    <input type="checkbox" id="attend_main" name="attend_main" value="1" checked
+                        class="attend-choice w-5 h-5 accent-violet-500" data-kind="main" data-type="<?php echo htmlspecialchars($att['member_type'], ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php else: ?>
+                    <input type="checkbox" id="<?php echo htmlspecialchars($inputId, ENT_QUOTES, 'UTF-8'); ?>"
+                        name="sibling_ids[]" value="<?php echo (int) $att['id']; ?>" checked
+                        class="attend-choice w-5 h-5 accent-violet-500" data-kind="sibling" data-type="<?php echo htmlspecialchars($att['member_type'], ENT_QUOTES, 'UTF-8'); ?>">
+                    <?php endif; ?>
+                    <span><?php echo htmlspecialchars((string) $att['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                </label>
+            <?php endforeach; ?>
+            </div>
+        </fieldset>
+        <?php endif; ?>
         <?php
         $byDay = [];
         foreach ($slots as $slot) {
@@ -164,9 +209,11 @@ $canCancel = $existing && trial_can_cancel_slot((string) $existing['booking_date
                         <?php if ($slot['is_full']): ?>
                             <span class="text-xs text-slate-500"><?php echo $lang === 'zh' ? '額滿' : 'Full'; ?></span>
                         <?php else: ?>
-                            <button type="button" class="book-btn text-xs font-semibold px-4 py-2 rounded-lg bg-violet-600 text-white"
+                            <button type="button" class="book-btn min-h-[44px] text-xs font-semibold px-4 py-2 rounded-lg bg-violet-600 text-white"
                                 data-class-id="<?php echo (int) $slot['class_id']; ?>"
-                                data-booking-date="<?php echo htmlspecialchars($slot['booking_date'], ENT_QUOTES, 'UTF-8'); ?>">
+                                data-booking-date="<?php echo htmlspecialchars($slot['booking_date'], ENT_QUOTES, 'UTF-8'); ?>"
+                                data-spots="<?php echo (int) $slot['trial_spots_left']; ?>"
+                                data-ok-types="<?php echo htmlspecialchars(implode(',', $slot['ok_types'] ?? [$memberType]), ENT_QUOTES, 'UTF-8'); ?>">
                                 <?php echo $lang === 'zh' ? '預約' : 'Book'; ?>
                             </button>
                         <?php endif; ?>
@@ -193,25 +240,98 @@ async function post(body) {
     const res = await fetch('/trial-dashboard.php', { method: 'POST', body: data, credentials: 'same-origin' });
     return res.json();
 }
+function selectedAttendees() {
+    const boxes = document.querySelectorAll('.attend-choice');
+    if (!boxes.length) {
+        return { attend_main: '1', sibling_ids: [] };
+    }
+    const sibling_ids = [];
+    let attend_main = '';
+    boxes.forEach(box => {
+        if (!box.checked) return;
+        if (box.dataset.kind === 'main') attend_main = '1';
+        else sibling_ids.push(box.value);
+    });
+    return { attend_main, sibling_ids };
+}
+function selectedCount() {
+    const sel = selectedAttendees();
+    return (sel.attend_main ? 1 : 0) + sel.sibling_ids.length;
+}
+function selectedTypes() {
+    const types = new Set();
+    document.querySelectorAll('.attend-choice:checked').forEach(box => {
+        if (box.dataset.type) types.add(box.dataset.type);
+    });
+    return types;
+}
+function refreshSlotButtons() {
+    const n = selectedCount();
+    const types = selectedTypes();
+    document.querySelectorAll('.book-btn').forEach(btn => {
+        const spots = parseInt(btn.dataset.spots || '0', 10);
+        const ok = (btn.dataset.okTypes || '').split(',').filter(Boolean);
+        let eligible = true;
+        if (types.size) {
+            types.forEach(t => {
+                if (!ok.includes(t)) eligible = false;
+            });
+        }
+        const row = btn.closest('.dash-card');
+        if (!eligible || n < 1) {
+            btn.disabled = true;
+            btn.classList.add('opacity-40');
+            if (row) row.dataset.blocked = '1';
+        } else if (n > spots) {
+            btn.disabled = true;
+            btn.classList.add('opacity-40');
+            if (row) row.dataset.blocked = 'spots';
+        } else {
+            btn.disabled = false;
+            btn.classList.remove('opacity-40');
+            if (row) row.dataset.blocked = '';
+        }
+    });
+}
+document.querySelectorAll('.attend-choice').forEach(box => {
+    box.addEventListener('change', refreshSlotButtons);
+});
+refreshSlotButtons();
 document.querySelectorAll('.book-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
-        if (!confirm(zh ? '確定預約這堂體驗課？每人僅能預約一次。' : 'Book this trial class? You can only book one.')) return;
+        const sel = selectedAttendees();
+        const n = (sel.attend_main ? 1 : 0) + sel.sibling_ids.length;
+        if (n < 1) {
+            show(zh ? '請選擇要上課的人。' : 'Select who is attending.', false);
+            return;
+        }
+        const spots = parseInt(btn.dataset.spots || '0', 10);
+        if (n > spots) {
+            show(zh
+                ? ('體驗名額不足。這堂課剩 ' + spots + ' 個名額，您選擇了 ' + n + ' 人。')
+                : ('Not enough trial spots. This class has ' + spots + ' spots left, and you selected ' + n + ' attendee(s).'),
+                false);
+            return;
+        }
+        if (!confirm(zh ? '確定預約這堂體驗課？每人僅能預約一次。' : 'Book this trial class? Each person can only book one.')) return;
         btn.disabled = true;
-        const out = await post({ action: 'book_class', class_id: btn.dataset.classId, booking_date: btn.dataset.bookingDate });
+        const body = { action: 'book_class', class_id: btn.dataset.classId, booking_date: btn.dataset.bookingDate };
+        if (sel.attend_main) body.attend_main = '1';
+        sel.sibling_ids.forEach((id, i) => { body['sibling_ids[' + i + ']'] = id; });
+        const out = await post(body);
         show(out.message || (out.ok ? (zh ? '已預約' : 'Booked') : (zh ? '失敗' : 'Failed')), !!out.ok);
         if (out.ok) setTimeout(() => location.reload(), 800);
         else btn.disabled = false;
     });
 });
-const cancelBtn = document.getElementById('cancel-booking');
-if (cancelBtn) {
+document.querySelectorAll('.cancel-booking').forEach(cancelBtn => {
     cancelBtn.addEventListener('click', async () => {
         if (!confirm(zh ? '確定取消這堂體驗課？' : 'Cancel this trial class?')) return;
         const out = await post({ action: 'cancel_booking', booking_id: cancelBtn.dataset.bookingId });
         show(out.message || '', !!out.ok);
         if (out.ok) setTimeout(() => location.reload(), 800);
     });
-}
+});
 </script>
 </body>
 </html>
