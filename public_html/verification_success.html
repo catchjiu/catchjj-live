@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-N7SDVBRQ0T"></script>
     <script>
@@ -12,14 +13,24 @@
     </script>
     <title>Account Verified</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Inter', sans-serif; }</style>
+    <link rel="icon" href="/favicon.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/cjj-auth.css">
 </head>
-<body class="bg-gray-100 flex items-center justify-center h-screen">
-    <div class="text-center bg-white p-10 rounded-lg shadow-lg max-w-md mx-auto">
-        <h1 class="text-3xl font-black text-green-600 lang" data-lang-en="Success!" data-lang-zh="成功！">Success!</h1>
-        <p class="mt-4 text-gray-700 lang" data-lang-en="Your account has been successfully verified." data-lang-zh="您的帳戶已成功驗證。">Your account has been successfully verified.</p>
-        <a href="/login.php" class="mt-6 inline-block bg-blue-600 text-white font-bold py-2 px-4 rounded hover:bg-blue-700 lang" data-lang-en="Log In Now" data-lang-zh="立即登入">Log In Now</a>
+<body class="cjj-auth cjj-auth-page">
+    <header class="cjj-auth-header">
+        <a href="/" class="cjj-auth-brand">
+            <img src="/small%20logo.png" alt="Catch Jiu Jitsu Academy" class="cjj-auth-logo" onerror="this.src='/logo.png'">
+            <span class="cjj-auth-brand-text">Catch <span class="cjj-gold">Academy</span></span>
+        </a>
+        <a href="/" class="cjj-auth-home lang" data-lang-en="Home" data-lang-zh="首頁">Home</a>
+    </header>
+    <div class="cjj-auth-main">
+        <div class="cjj-panel cjj-cancel-card">
+            <h1 class="cjj-page-title lang" data-lang-en="Success!" data-lang-zh="成功！">Success!</h1>
+            <p class="cjj-cancel-copy lang" data-lang-en="Your account has been successfully verified." data-lang-zh="您的帳戶已成功驗證。">Your account has been successfully verified.</p>
+            <a href="/login.php" class="cjj-btn-primary lang" data-lang-en="Log In Now" data-lang-zh="立即登入">Log In Now</a>
+        </div>
     </div>
 
     <script>

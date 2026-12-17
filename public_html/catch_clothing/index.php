@@ -57,11 +57,12 @@ if (isset($_SESSION['id'])) {
     <title><?php echo $settings['store_name'] ?? 'Catch Clothing Store'; ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/cjj-auth.css">
+    <link rel="stylesheet" href="/css/cjj-public.css">
     <style>
         .hero-section {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 80px 0;
+            padding: 48px 0;
         }
         .product-card {
             transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -110,7 +111,7 @@ if (isset($_SESSION['id'])) {
         }
     </style>
 </head>
-<body>
+<body class="cjj-public">
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
         <div class="container">
@@ -194,8 +195,9 @@ if (isset($_SESSION['id'])) {
                 <?php foreach ($featured_products as $product): ?>
                     <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                         <div class="card product-card h-100">
-                            <img src="<?php echo $product['image_url'] ? '../uploads/products/' . $product['image_url'] : 'https://via.placeholder.com/300x250?text=No+Image'; ?>" 
-                                 class="card-img-top product-image" alt="<?php echo htmlspecialchars($product['name']); ?>">
+                            <img src="<?php echo $product['image_url'] ? '../uploads/products/' . $product['image_url'] : '/img/no-photo.svg'; ?>" 
+                                 class="card-img-top product-image" alt="<?php echo htmlspecialchars($product['name']); ?>"
+                                 onerror="this.onerror=null;this.src='/img/no-photo.svg';">
                             <div class="card-body d-flex flex-column">
                                 <h5 class="card-title"><?php echo htmlspecialchars($product['name']); ?></h5>
                                 <p class="card-text text-muted"><?php echo htmlspecialchars(substr($product['description'], 0, 100)) . '...'; ?></p>
@@ -225,8 +227,9 @@ if (isset($_SESSION['id'])) {
                 <?php foreach ($products as $product): ?>
                     <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
                         <div class="card product-card h-100">
-                            <img src="<?php echo $product['image_url'] ? '../uploads/products/' . $product['image_url'] : 'https://via.placeholder.com/300x250?text=No+Image'; ?>" 
-                                 class="card-img-top product-image" alt="<?php echo htmlspecialchars($product['name']); ?>">
+                            <img src="<?php echo $product['image_url'] ? '../uploads/products/' . $product['image_url'] : '/img/no-photo.svg'; ?>" 
+                                 class="card-img-top product-image" alt="<?php echo htmlspecialchars($product['name']); ?>"
+                                 onerror="this.onerror=null;this.src='/img/no-photo.svg';">
                             <div class="card-body d-flex flex-column">
                                 <h5 class="card-title"><?php echo htmlspecialchars($product['name']); ?></h5>
                                 <p class="card-text text-muted"><?php echo htmlspecialchars(substr($product['description'], 0, 100)) . '...'; ?></p>

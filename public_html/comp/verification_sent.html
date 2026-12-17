@@ -5,79 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verification Sent - Catch Jiu Jitsu</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="/favicon.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .verification-bg {
-            background-color: #f3f4f6;
-            background-image:
-                radial-gradient(at 47% 33%, hsl(200.00, 0%, 100%) 0, transparent 59%),
-                radial-gradient(at 82% 65%, hsl(215.00, 70%, 85%) 0, transparent 55%);
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/cjj-auth.css">
 </head>
-<body class="verification-bg min-h-screen">
-    <div class="container mx-auto px-4 py-8">
-        <div class="max-w-2xl mx-auto">
-            <!-- Header -->
-            <div class="text-center mb-8">
-                <a href="../index.html" class="inline-block mb-6">
-                    <img src="../logo.png" alt="Catch Jiu Jitsu Logo" class="h-16 mx-auto">
-                </a>
-                <h1 class="text-4xl font-bold text-gray-900 mb-4">Verification Email Sent!</h1>
-                <p class="text-lg text-gray-600">Please check your email to complete your competitor account setup.</p>
-            </div>
-
-            <!-- Main Content -->
-            <div class="bg-white rounded-2xl shadow-xl p-8 text-center">
-                <div class="mb-8">
-                    <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                        <svg class="w-12 h-12 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                        </svg>
-                    </div>
-                    
-                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Check Your Email</h2>
-                    <p class="text-gray-600 mb-6">
-                        We've sent a verification email to your registered email address. 
-                        Please click the verification link in the email to activate your competitor account.
-                    </p>
-                    
-                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                        <h3 class="font-semibold text-blue-900 mb-2">What happens next?</h3>
-                        <ul class="text-sm text-blue-800 text-left space-y-1">
-                            <li>• Check your email inbox (and spam folder)</li>
-                            <li>• Click the verification link in the email</li>
-                            <li>• Your account will be activated</li>
-                            <li>• An admin will complete your competitor profile setup</li>
-                            <li>• You'll receive access to competition features</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="space-y-4">
-                    <a href="../login.html" class="inline-block w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg px-6 py-3 transition-colors">
-                        Go to Login
-                    </a>
-                    
-                    <a href="signup.html" class="inline-block w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold rounded-lg px-6 py-3 transition-colors">
-                        Sign Up Another Account
-                    </a>
-                    
-                    <a href="../index.html" class="inline-block w-full bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg px-6 py-3 transition-colors">
-                        Return to Homepage
-                    </a>
-                </div>
-
-                <div class="mt-8 pt-6 border-t border-gray-200">
-                    <p class="text-sm text-gray-500">
-                        Didn't receive the email? Check your spam folder or 
-                        <a href="mailto:catchjiujitsu@gmail.com" class="text-blue-600 hover:underline">contact us</a> for assistance.
-                    </p>
+<body class="cjj-auth cjj-auth-page">
+    <header class="cjj-auth-header">
+        <a href="../index.html" class="cjj-auth-brand">
+            <img src="/small%20logo.png" alt="Catch Jiu Jitsu Logo" class="cjj-auth-logo" onerror="this.src='/logo.png'">
+            <span class="cjj-auth-brand-text">Catch <span class="cjj-gold">Academy</span></span>
+        </a>
+        <a href="../index.html" class="cjj-auth-home">Home</a>
+    </header>
+    <div class="cjj-auth-main">
+        <div class="cjj-panel cjj-cancel-card">
+            <h1 class="cjj-page-title">Verification Email Sent!</h1>
+            <p class="cjj-page-subtitle">Please check your email to complete your competitor account setup.</p>
+            <div class="cjj-cancel-copy" style="text-align:left;">
+                <p class="cjj-section-title" style="text-align:center;margin-bottom:0.75rem;">Check Your Email</p>
+                <p>We've sent a verification email to your registered email address. Please click the verification link in the email to activate your competitor account.</p>
+                <div class="cjj-note" style="text-align:left;margin-top:1rem;">
+                    <p class="cjj-form-label" style="margin-bottom:0.5rem;">What happens next?</p>
+                    <ul class="text-sm" style="padding-left:1.1rem;line-height:1.7;">
+                        <li>Check your email inbox (and spam folder)</li>
+                        <li>Click the verification link in the email</li>
+                        <li>Your account will be activated</li>
+                        <li>An admin will complete your competitor profile setup</li>
+                        <li>You'll receive access to competition features</li>
+                    </ul>
                 </div>
             </div>
+            <div class="space-y-3 mt-6">
+                <a href="../login.html" class="cjj-btn-primary">Go to Login</a>
+                <a href="signup.html" class="cjj-btn-ghost" style="width:100%;">Sign Up Another Account</a>
+                <a href="../index.html" class="cjj-btn-ghost" style="width:100%;">Return to Homepage</a>
+            </div>
+            <p class="cjj-cancel-fine">
+                Didn't receive the email? Check your spam folder or
+                <a href="mailto:catchjiujitsu@gmail.com" class="cjj-link">contact us</a> for assistance.
+            </p>
         </div>
     </div>
 </body>

@@ -441,7 +441,8 @@ body.cjj-auth select {
     text-align: center;
 }
 
-#profilePicturePreview {
+#profilePicturePreview,
+.profile-picture-preview {
     width: 120px;
     height: 120px;
     border-radius: 50%;
@@ -597,9 +598,17 @@ input[type="file"] { display: none; }
 }
 
 .cjj-link {
-    color: #c4b5fd;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.2rem;
+    background: none;
+    border: none;
+    font: inherit;
     font-weight: 600;
+    color: #c4b5fd;
     text-decoration: none;
+    cursor: pointer;
 }
 
 .cjj-link:hover,
