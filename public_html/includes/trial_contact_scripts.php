@@ -47,6 +47,13 @@ $isZh = ($trialContactLang === 'zh');
 
     function openTrialModal() {
         if (!modal) return;
+        // The homepage also opens the chooser from its own click handlers, so one tap can
+        // call this twice. Re-running while open would remember "hidden" as the previous
+        // body overflow and leave the page unscrollable after closing.
+        if (isOpen()) {
+            syncChooserLang();
+            return;
+        }
         lastFocus = document.activeElement;
         var menu = document.getElementById('mobile-menu');
         var menuBtn = document.getElementById('mobile-menu-button');
