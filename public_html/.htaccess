@@ -88,6 +88,12 @@ RewriteRule ^referral-popup\.html$ referral-popup.php [R=301,L,QSA]
 # Sitemap
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
+# Legacy Google booking URL → homepage weekly schedule
+# Absolute https avoids an http hop behind the proxy. NE keeps the # fragment
+# (otherwise Apache encodes it as %23; unescaped # is a comment). QSD drops
+# query strings so tracking params cannot land after the fragment.
+RewriteRule ^times/?$ https://catchjj.com/\#weekly-schedule [R=301,NE,QSD,NC,L]
+
 # Admin dashboard
 RewriteRule ^admin/?$ admin/admin_dashboard.php [L,QSA]
 

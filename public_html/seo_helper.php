@@ -79,23 +79,39 @@ function getOrganizationSchema() {
 }
 
 /**
+ * Opening hours matching the Kaohsiung Google Business listing.
+ * Days with two sessions get two OpeningHoursSpecification entries.
+ */
+function getDefaultOpeningHoursSpecification() {
+    $sessions = [
+        ['Monday',    '19:00', '20:00'],
+        ['Tuesday',   '07:00', '08:30'],
+        ['Tuesday',   '19:00', '21:30'],
+        ['Wednesday', '11:00', '12:30'],
+        ['Wednesday', '18:30', '20:40'],
+        ['Thursday',  '07:00', '08:30'],
+        ['Thursday',  '19:00', '21:30'],
+        ['Friday',    '11:00', '12:30'],
+        ['Friday',    '18:30', '22:00'],
+        ['Saturday',  '13:00', '17:00'],
+        ['Sunday',    '10:00', '15:00'],
+    ];
+    $hours = [];
+    foreach ($sessions as $session) {
+        $hours[] = [
+            '@type'     => 'OpeningHoursSpecification',
+            'dayOfWeek' => $session[0],
+            'opens'     => $session[1],
+            'closes'    => $session[2],
+        ];
+    }
+    return $hours;
+}
+
+/**
  * Generate LocalBusiness Schema
  */
 function getLocalBusinessSchema($openingHours = null) {
-    $defaultHours = [
-        [
-            '@type'     => 'OpeningHoursSpecification',
-            'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-            'opens'     => '07:00',
-            'closes'    => '21:00',
-        ],
-        [
-            '@type'     => 'OpeningHoursSpecification',
-            'dayOfWeek' => ['Saturday', 'Sunday'],
-            'opens'     => '07:00',
-            'closes'    => '18:00',
-        ],
-    ];
     $schema = [
         '@context' => 'https://schema.org',
         '@type' => 'LocalBusiness',
@@ -114,7 +130,7 @@ function getLocalBusinessSchema($openingHours = null) {
         'telephone' => BUSINESS_PHONE,
         'priceRange' => '$$',
         'sameAs' => array_values(BUSINESS_SOCIAL),
-        'openingHoursSpecification' => $openingHours ?? $defaultHours,
+        'openingHoursSpecification' => $openingHours ?? getDefaultOpeningHoursSpecification(),
     ];
     
     return $schema;
@@ -256,22 +272,6 @@ function getReviewSchema($reviewBody, $author, $rating, $datePublished = null) {
  * @param array|null $openingHours  Array of OpeningHoursSpecification objects (optional override)
  */
 function getSportsActivityLocationSchema($openingHours = null) {
-    // Classes run 7 days/week — update times if your schedule changes
-    $defaultHours = [
-        [
-            '@type'     => 'OpeningHoursSpecification',
-            'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-            'opens'     => '07:00',
-            'closes'    => '21:00',
-        ],
-        [
-            '@type'     => 'OpeningHoursSpecification',
-            'dayOfWeek' => ['Saturday', 'Sunday'],
-            'opens'     => '07:00',
-            'closes'    => '18:00',
-        ],
-    ];
-
     return [
         '@context'      => 'https://schema.org',
         '@type'         => 'SportsActivityLocation',
@@ -301,7 +301,7 @@ function getSportsActivityLocationSchema($openingHours = null) {
             'latitude'  => BUSINESS_GEO['latitude'],
             'longitude' => BUSINESS_GEO['longitude'],
         ],
-        'openingHoursSpecification' => $openingHours ?? $defaultHours,
+        'openingHoursSpecification' => $openingHours ?? getDefaultOpeningHoursSpecification(),
         'knowsLanguage' => ['en', 'zh-Hant'],
         'priceRange'    => '$$',
         'currenciesAccepted' => 'TWD',
