@@ -137,5 +137,32 @@
     .cjj-lang-toggle button:hover {
         color: #c4b5fd;
     }
+
+    .cjj-lang-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.35rem 0.8rem;
+        border-radius: 0.65rem;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        background: rgba(212, 175, 55, 0.08);
+        color: #e8c97e;
+        text-decoration: none;
+        cursor: pointer;
+        font-family: inherit;
+        line-height: 1;
+    }
+    .cjj-lang-pill:hover,
+    .cjj-lang-pill:focus-visible {
+        background: rgba(212, 175, 55, 0.14);
+        border-color: rgba(212, 175, 55, 0.5);
+        color: #f5e3b0;
+        outline: none;
+    }
 </style>
 <?php require_once __DIR__ . '/marketing_heading_styles.php'; ?>

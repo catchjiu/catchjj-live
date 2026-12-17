@@ -15,6 +15,7 @@ $siteNavHome = $siteNavHome ?? ($isZhNav ? 'index-zh.php' : 'index.php');
 $siteNavAltLangUrl = $siteNavAltLangUrl ?? ($isZhNav ? 'index.php?lang=en' : 'index-zh.php?lang=zh');
 $siteNavFaqActive = $siteNavFaqActive ?? false;
 $siteNavGrapplerActive = $siteNavGrapplerActive ?? null;
+$siteNavGoldLangPill = $siteNavGoldLangPill ?? false;
 
 $siteNavGrapplerHrefs = $isZhNav
     ? ['youth' => 'youth-grapplers-zh.php', 'junior' => 'junior-grapplers-zh.php', 'adult' => 'adult-grapplers-zh.php']
@@ -113,6 +114,26 @@ $navLogoFallback = app_path('/logo.png');
     color: #a78bfa;
     font-weight: 700;
 }
+#navbar .cjj-nav-lang a.cjj-lang-pill {
+    color: #e8c97e;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.35rem 0.8rem;
+    border-radius: 0.65rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    background: rgba(212, 175, 55, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+#navbar .cjj-nav-lang a.cjj-lang-pill:hover {
+    color: #f5e3b0;
+    background: rgba(212, 175, 55, 0.14);
+    border-color: rgba(212, 175, 55, 0.5);
+}
 #navbar #mobile-menu { display: none; background: #0c0c0f; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 #navbar #mobile-menu.is-open { display: block; }
 @media (min-width: 768px) {
@@ -134,7 +155,9 @@ $navLogoFallback = app_path('/logo.png');
             </a>
             <div class="cjj-nav-mobile-toggle flex items-center">
                 <div class="cjj-nav-lang" aria-label="<?php echo $isZhNav ? '語言' : 'Language'; ?>">
-                    <?php if ($isZhNav): ?>
+                    <?php if (!empty($siteNavGoldLangPill)): ?>
+                    <a class="cjj-lang-pill no-underline" href="<?php echo htmlspecialchars($siteNavAltLangUrl, ENT_QUOTES, 'UTF-8'); ?>"><?php echo $isZhNav ? 'EN' : '中文'; ?></a>
+                    <?php elseif ($isZhNav): ?>
                     <a class="no-underline" href="<?php echo htmlspecialchars($siteNavAltLangUrl, ENT_QUOTES, 'UTF-8'); ?>">EN</a>
                     <span class="text-slate-600" aria-hidden="true">|</span>
                     <span class="is-active">中文</span>
