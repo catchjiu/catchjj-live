@@ -32,5 +32,10 @@ $heroId = 'faq-hero';
     </div>
 
 <?php require_once __DIR__ . '/faq/partials/footer.php'; ?>
+<?php
+$trialContactLang = 'zh';
+include __DIR__ . '/includes/trial_contact_modal.php';
+include __DIR__ . '/includes/trial_contact_scripts.php';
+?>
 </body>
 </html>

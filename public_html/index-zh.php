@@ -275,8 +275,8 @@ if (!isset($_GET['api'])) {
         .cjj-lang-toggle .is-current { color: #c4b5fd; }
         .cjj-sticky-bar { display: none; }
         @media (max-width: 767px) {
-            .cjj-sticky-bar { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: rgba(12,12,15,0.96); border-top: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom)); justify-content: space-around; }
-            .cjj-sticky-bar a { color: #e2e8f0; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; text-align: center; text-decoration: none; padding: 0.35rem; }
+            .cjj-sticky-bar { display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: rgba(12,12,15,0.96); border-top: 1px solid rgba(255,255,255,0.1); padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom)); justify-content: space-around; align-items: center; }
+            .cjj-sticky-bar a, .cjj-sticky-bar button { color: #e2e8f0; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; text-align: center; text-decoration: none; padding: 0.35rem; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; font-family: inherit; }
             body { padding-bottom: 4.5rem; }
         }
         #open-contact-modal-top:hover,
@@ -701,7 +701,7 @@ if (!isset($_GET['api'])) {
 <span class="cjj-hero-cinematic">Catch 柔術</span>
 </h1>
 <p class="cjj-hero-subtitle mt-4 text-lg md:text-2xl font-semibold text-slate-100 reveal reveal-delay-1">高雄頂級柔術學院</p>
-<button class="mt-6 bg-violet-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-violet-900/40 transition hover:bg-violet-500 hover:scale-105 reveal reveal-delay-2" id="open-contact-modal-top" type="button">預約免費體驗課</button>
+<button class="js-open-trial-modal mt-6 bg-violet-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-violet-900/40 transition hover:bg-violet-500 hover:scale-105 reveal reveal-delay-2" id="open-contact-modal-top" type="button">預約免費體驗課</button>
 </div>
 </header>
 <div class="section-divider" aria-hidden="true">
@@ -965,7 +965,7 @@ if (!isset($_GET['api'])) {
 <p class="mt-4 text-sm text-slate-500 leading-relaxed">
 <span lang="zh-Hant">成人與兒童巴西柔術及柔道 — 高雄</span>
 </p>
-<button class="mt-6 bg-violet-600 text-white font-bold py-4 px-8 rounded-xl shadow-lg shadow-violet-900/40 transition hover:bg-violet-500 hover:scale-105" id="open-contact-modal-bottom">預約免費體驗課</button>
+<button class="js-open-trial-modal mt-6 bg-violet-600 text-white font-bold py-4 px-8 rounded-xl shadow-lg shadow-violet-900/40 transition hover:bg-violet-500 hover:scale-105" id="open-contact-modal-bottom" type="button">預約免費體驗課</button>
 </section>
 </div>
 <div class="section-divider" aria-hidden="true">
@@ -1032,80 +1032,10 @@ if (!isset($_GET['api'])) {
 <!-- ================================================== -->
 <!-- ===== NEW INTERACTIVE SCHEDULE MODAL END ========= -->
 <!-- ================================================== -->
-<div class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 hidden" id="contact-modal">
-<div class="bg-[#121216] text-slate-200 border border-white/[0.08] rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col">
-<header class="flex items-center justify-between p-4 border-b border-white/10">
-<h3 class="text-2xl font-bold text-slate-100">預約免費體驗課</h3>
-<button class="text-slate-500 hover:text-slate-100 text-3xl" id="close-contact-modal">×</button>
-</header>
-<div class="p-6 overflow-auto" id="form-container">
-<div id="trial-contact-choice">
-<p class="text-center text-sm text-slate-400 mb-5">選擇聯絡方式 — 大多數人透過 LINE 聯絡我們，回覆最快。</p>
-<div class="rounded-xl border border-[#06C755]/40 bg-[#06C755]/10 p-5 mb-4">
-<span class="inline-block text-[10px] font-bold uppercase tracking-wider text-[#06C755] bg-[#06C755]/20 px-2 py-0.5 rounded-full mb-3">推薦</span>
-<h4 class="text-lg font-bold text-slate-100 mb-1">透過 LINE 聯絡我們</h4>
-<p class="text-sm text-slate-400 mb-4">點擊下方按鈕開啟對話。請告訴我們您的姓名、年齡，以及希望來訪的時間。</p>
-<a class="flex items-center justify-center gap-2 w-full text-white font-semibold rounded-lg text-sm px-5 py-3 text-center transition hover:brightness-110" href="https://line.me/R/oaMessage/@catchjiujitsu/?%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E9%A0%90%E7%B4%84%E5%85%8D%E8%B2%BB%E9%AB%94%E9%A9%97%E8%AA%B2" rel="noopener noreferrer" style="background-color:#06C755" target="_blank">
-<svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
-開啟 LINE 對話
-</a>
-<p class="text-xs text-slate-500 text-center mt-3">@catchjiujitsu</p>
-</div>
-<div class="relative flex items-center py-2">
-<div class="flex-grow border-t border-white/10"></div>
-<span class="flex-shrink mx-3 text-xs text-slate-500 uppercase tracking-wider">或</span>
-<div class="flex-grow border-t border-white/10"></div>
-</div>
-<a class="w-full mt-2 block text-slate-300 hover:text-slate-100 border border-white/10 hover:border-white/20 bg-zinc-950 font-medium rounded-lg text-sm px-5 py-3 text-center transition" href="/trial-signup.html">線上預約體驗課</a>
-<p class="text-xs text-slate-500 text-center mt-3">免費體驗僅限在地居民。訪客單堂 NT$600，一週 NT$2,000。</p>
-</div>
-<div class="hidden" id="trial-contact-email">
-<button class="flex items-center gap-1 text-sm text-slate-400 hover:text-slate-200 mb-4 transition" id="trial-back-to-choice" type="button">
-<span aria-hidden="true">←</span> 返回
-</button>
-<form action="/free_trial_handler.php" class="space-y-4" id="contact-form" method="POST">
-<input id="user-language" name="language" type="hidden" value="zh"/>
-<input name="contact_method" type="hidden" value="email"/>
-<!-- Honeypot field to catch bots -->
-<div class="absolute left-[-9999px] top-[-9999px] opacity-0 pointer-events-none">
-<input autocomplete="off" name="website" tabindex="-1" type="text"/>
-</div>
-<!-- CSRF protection -->
-<input id="csrf-token" name="csrf_token" type="hidden"/>
-<div>
-<label class="block mb-2 text-sm font-medium text-slate-100" for="name">姓名</label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="name" maxlength="80" minlength="2" name="name" autocomplete="name" required="" title="請輸入姓名" type="text"/>
-<div class="text-xs text-slate-500 mt-1">您的姓名</div>
-</div>
-<div>
-<label class="block mb-2 text-sm font-medium text-slate-100" for="age">年齡</label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="age" max="100" min="3" name="age" autocomplete="off" inputmode="numeric" required="" title="Please enter a valid age between 3 and 100" type="number"/>
-<div class="text-xs text-slate-500 mt-1">年齡必須在3到100之間</div>
-</div>
-<div>
-<label class="block mb-2 text-sm font-medium text-slate-100" for="phone">電話號碼</label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="phone" name="phone" autocomplete="tel" title="請輸入電話" type="tel"/>
-<div class="text-xs text-slate-500 mt-1">電話或電子郵件擇一即可</div>
-</div>
-<div>
-<label class="block mb-2 text-sm font-medium text-slate-100" for="email">電子郵件</label>
-<input class="bg-zinc-950 border border-white/10 text-slate-100 text-sm rounded-lg focus:ring-violet-500 focus:border-violet-500 block w-full p-2.5" id="email" name="email" autocomplete="email" title="請輸入電子郵件" type="email"/>
-<div class="text-xs text-slate-500 mt-1">電話或電子郵件擇一即可</div>
-</div>
-<!-- reCAPTCHA -->
-<div class="flex justify-center">
-<div class="g-recaptcha" data-callback="onRecaptchaSuccess" data-expired-callback="onRecaptchaExpired" data-sitekey="<?php echo recaptcha_site_key_attr(); ?>"></div>
-</div>
-<div class="text-red-500 text-sm text-center hidden" id="recaptcha-error">請完成reCAPTCHA驗證</div>
-<button class="w-full text-white bg-violet-600 hover:bg-violet-500 focus:ring-4 focus:outline-none focus:ring-violet-900 font-medium rounded-lg text-sm px-5 py-2.5 text-center" disabled="" id="submit-btn" type="submit">提交請求</button>
-</form>
-<div class="hidden mt-4 text-center" id="form-status">
-<p class="text-lg font-semibold text-slate-100" id="form-status-message"></p>
-</div>
-</div>
-</div>
-</div>
-</div>
+<?php
+$trialContactLang = 'zh';
+include __DIR__ . '/includes/trial_contact_modal.php';
+?>
 <div class="modal fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-80 p-4 hidden" id="gallery-modal">
 <button class="absolute top-4 right-4 text-white text-5xl font-bold z-10" id="close-gallery-modal">×</button>
 <button class="absolute left-4 text-white text-5xl font-bold z-10" id="prev-image">‹</button>
@@ -1767,6 +1697,7 @@ if (!isset($_GET['api'])) {
             }
             
             function setupRealTimeValidation() {
+                if (!contactForm) return;
                 const inputs = contactForm.querySelectorAll('input[required], input[pattern]');
                 
                 inputs.forEach(input => {
@@ -1940,6 +1871,10 @@ if (!isset($_GET['api'])) {
 
             // Modals
             function openContactTrialModal() {
+                if (typeof window.openTrialModal === 'function') {
+                    window.openTrialModal();
+                    return;
+                }
                 loadRecaptchaOnce();
                 const modal = document.getElementById('contact-modal');
                 if (!modal) return;
@@ -2030,8 +1965,8 @@ if (!isset($_GET['api'])) {
                 });
             });
 
-            // Contact Form
-            contactForm.addEventListener('submit', function(e) {
+            // Contact Form (legacy email path — only if the form is still on the page)
+            if (contactForm) contactForm.addEventListener('submit', function(e) {
                 e.preventDefault();
                 
                 try {
@@ -2203,7 +2138,8 @@ if (!isset($_GET['api'])) {
             // --- Final Initialization ---
             document.getElementById('current-year').textContent = new Date().getFullYear();
             // Initialize CSRF token
-            document.getElementById('csrf-token').value = window.generateCSRFToken();
+            const csrfTokenEl = document.getElementById('csrf-token');
+            if (csrfTokenEl) csrfTokenEl.value = window.generateCSRFToken();
             
             // Initialize submit button state
             updateSubmitButtonState();
@@ -2465,8 +2401,10 @@ if (!isset($_GET['api'])) {
 <?php require __DIR__ . '/includes/home_maps_loader.php'; ?>
 <nav class="cjj-sticky-bar" aria-label="快速連結">
 <a href="https://line.me/R/ti/p/@catchjiujitsu">LINE</a>
+<button type="button" class="js-open-trial-modal">體驗</button>
 <a href="#weekly-schedule">課表</a>
 <a href="#location">地圖</a>
 </nav>
+<?php include __DIR__ . '/includes/trial_contact_scripts.php'; ?>
 </body>
 </html>
