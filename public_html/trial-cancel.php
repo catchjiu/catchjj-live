@@ -74,7 +74,7 @@ if ($preview) {
 <body class="cjj-auth cjj-auth-page">
     <header class="cjj-auth-header">
         <a href="/" class="cjj-auth-brand">
-            <img src="/small%20logo.png" alt="Catch Jiu Jitsu Academy" class="cjj-auth-logo" onerror="this.src='/logo.png'">
+            <img src="/small%20logo.png" alt="Catch Jiu Jitsu Academy" class="cjj-auth-logo" height="32" width="32" onerror="this.onerror=null;this.src='/logo.png';">
             <span class="cjj-auth-brand-text">Catch <span class="cjj-gold">Academy</span></span>
         </a>
         <div class="cjj-auth-header-actions">

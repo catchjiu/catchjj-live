@@ -67,7 +67,7 @@ $canCancel = $existing && trial_can_cancel_slot((string) $existing['booking_date
         body { font-family: Inter, 'Noto Sans TC', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
         .font-display { font-weight: 900; letter-spacing: -0.04em; text-transform: uppercase; }
         .dash-card { border-radius: 1.25rem; border: 1px solid var(--line); background: linear-gradient(165deg, rgba(22,22,40,0.62), rgba(8,8,17,0.92)); }
-        .dash-brand-logo { height: 2rem; width: 2rem; object-fit: contain; filter: brightness(0) invert(1); }
+        .dash-brand-logo { height: 2rem; width: 2rem; object-fit: contain; flex-shrink: 0; filter: brightness(0) invert(1); }
         .cjj-lang-pill {
             display: inline-flex; align-items: center; justify-content: center;
             min-height: 44px; min-width: 44px; padding: 0.35rem 0.8rem;
@@ -84,8 +84,8 @@ $canCancel = $existing && trial_can_cancel_slot((string) $existing['booking_date
 </head>
 <body class="min-h-screen">
 <header class="border-b border-white/10 px-4 py-4 flex items-center justify-between max-w-6xl mx-auto">
-    <a href="/trial-dashboard.php" class="flex items-center gap-3">
-        <img src="/small%20logo.png" alt="" class="dash-brand-logo" onerror="this.src='/logo.png'">
+    <a href="/" class="flex items-center gap-3" aria-label="<?php echo $lang === 'zh' ? 'Catch 柔術學院 — 首頁' : 'Catch Jiu Jitsu Academy — Home'; ?>">
+        <img src="/small%20logo.png" alt="" class="dash-brand-logo" height="32" width="32" onerror="this.onerror=null;this.src='/logo.png';">
         <div>
             <div class="font-display text-lg text-slate-50">Catch <span class="text-amber-300">Academy</span></div>
             <div class="text-[10px] uppercase tracking-[0.3em] text-slate-500"><?php echo $lang === 'zh' ? '體驗專區' : 'Trial portal'; ?></div>
