@@ -447,11 +447,17 @@ function dash_add_trial(): array {
     $existing = trial_fetch_member_by_email($link, $email);
     if ($existing) {
         $tid = (int) $existing['id'];
-        $st = mysqli_prepare($link, "UPDATE trial_members SET first_name = ?, last_name = ?, phone_number = ?, age = ?, line_id = ?, member_type = ?, notes = ? WHERE id = ?");
-        if (!$st) return ['success' => false, 'message' => 'DB error'];
-        mysqli_stmt_bind_param($st, 'sssisssi', $first, $last, $phone, $age, $line, $mtype, $notes, $tid);
-        if (!mysqli_stmt_execute($st)) { $e = mysqli_stmt_error($st); mysqli_stmt_close($st); return ['success' => false, 'message' => 'Failed to update trial member: ' . $e]; }
-        mysqli_stmt_close($st);
+        if (!trial_reuse_fill_empty_fields($link, $existing, [
+            'first_name' => $first,
+            'last_name' => $last,
+            'phone_number' => $phone,
+            'age' => $age,
+            'line_id' => $line,
+            'member_type' => $mtype,
+            'notes' => $notes,
+        ])) {
+            return ['success' => false, 'message' => 'Failed to update trial member'];
+        }
         $msg = "Trial reused: $first $last";
     } else {
         $st = mysqli_prepare($link, "INSERT INTO trial_members (first_name, last_name, email, phone_number, age, line_id, member_type, status, notes, source, admin_viewed_at)

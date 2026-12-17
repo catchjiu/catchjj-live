@@ -140,19 +140,23 @@ function trial_send_reminder_email(mysqli $link, array $booking): bool
     $when = trial_format_when($booking, $lang);
     $className = trial_class_label($booking, $lang);
     $name = trim($booking['first_name'] . ' ' . $booking['last_name']);
+    $bookingDate = (string) ($booking['booking_date'] ?? '');
+    $isTomorrow = $bookingDate !== '' && trial_now()->format('Y-m-d') < $bookingDate;
 
     if ($lang === 'zh') {
-        $subject = '今天的體驗課提醒 — Catch 柔術';
+        $whenWord = $isTomorrow ? '明天' : '今天';
+        $subject = $whenWord . '的體驗課提醒 — Catch 柔術';
         $html = trial_email_wrap($subject, '<p>您好 ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '，</p>'
-            . '<p>今天的體驗課：<strong>' . htmlspecialchars($className, ENT_QUOTES, 'UTF-8') . '</strong><br>'
+            . '<p>' . $whenWord . '的體驗課：<strong>' . htmlspecialchars($className, ENT_QUOTES, 'UTF-8') . '</strong><br>'
             . htmlspecialchars($when, ENT_QUOTES, 'UTF-8') . '</p>'
             . '<p>請穿著貼身衣物（rash guard、短褲或緊身褲），不要有金屬或拉鍊。請帶水壺，並提早約 10 分鐘到場。</p>'
             . '<p>地址：' . htmlspecialchars(trial_gym_address(), ENT_QUOTES, 'UTF-8') . '</p>'
             . '<p>若無法前來，請至少於開課 2 小時前<a href="' . htmlspecialchars($cancel, ENT_QUOTES, 'UTF-8') . '">取消</a>，或用 LINE @catchjiujitsu 聯絡我們。</p>');
     } else {
-        $subject = 'Today\'s trial class — Catch Jiu Jitsu';
+        $whenWord = $isTomorrow ? 'Tomorrow' : 'Today';
+        $subject = $whenWord . '\'s trial class — Catch Jiu Jitsu';
         $html = trial_email_wrap($subject, '<p>Hi ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . ',</p>'
-            . '<p>Reminder: <strong>' . htmlspecialchars($className, ENT_QUOTES, 'UTF-8') . '</strong><br>'
+            . '<p>' . $whenWord . '\'s class: <strong>' . htmlspecialchars($className, ENT_QUOTES, 'UTF-8') . '</strong><br>'
             . htmlspecialchars($when, ENT_QUOTES, 'UTF-8') . '</p>'
             . '<p>Wear tight-fitting clothing (rash guard, shorts or leggings). No metal, no zippers. Bring a water bottle, and arrive about 10 minutes early.</p>'
             . '<p>Address: ' . htmlspecialchars(trial_gym_address(), ENT_QUOTES, 'UTF-8') . '</p>'

@@ -4,7 +4,8 @@
  *
  *   php /var/www/html/cron/migrate_trial_self_serve.php
  *
- * Refuses HTTP. Does not use SQL NOW()/CURDATE().
+ * Refuses HTTP. Dates for the past-booking email stamp are computed in PHP
+ * (Asia/Taipei), not SQL NOW()/CURDATE().
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -124,6 +125,38 @@ if (!migrate_has_index($link, 'trial_bookings', 'uq_trial_bookings_cancel_token'
     }
 } else {
     echo "skip index uq_trial_bookings_cancel_token (exists)\n";
+}
+
+$tb = migrate_existing_columns($link, 'trial_bookings');
+$stampCols = ['confirmation_sent_at', 'reminder_sent_at', 'followup_sent_at'];
+$presentStamp = array_values(array_filter($stampCols, static fn($c) => in_array($c, $tb, true)));
+if ($presentStamp !== []) {
+    $tz = new DateTimeZone('Asia/Taipei');
+    $nowTaipei = new DateTimeImmutable('now', $tz);
+    $today = $nowTaipei->format('Y-m-d');
+    $stamp = $nowTaipei->format('Y-m-d H:i:s');
+    $sets = [];
+    foreach ($presentStamp as $col) {
+        $sets[] = '`' . str_replace('`', '', $col) . '` = COALESCE(`' . str_replace('`', '', $col) . '`, ?)';
+    }
+    $sql = 'UPDATE trial_bookings SET ' . implode(', ', $sets) . ' WHERE booking_date < ?';
+    $stmt = mysqli_prepare($link, $sql);
+    if ($stmt) {
+        $types = str_repeat('s', count($presentStamp)) . 's';
+        $params = array_fill(0, count($presentStamp), $stamp);
+        $params[] = $today;
+        mysqli_stmt_bind_param($stmt, $types, ...$params);
+        if (!mysqli_stmt_execute($stmt)) {
+            fwrite(STDERR, 'stamp past booking emails: ' . mysqli_stmt_error($stmt) . "\n");
+            $ok = false;
+        } else {
+            echo 'stamped sent_at on ' . mysqli_stmt_affected_rows($stmt) . " past trial_bookings (booking_date < {$today} Taipei)\n";
+        }
+        mysqli_stmt_close($stmt);
+    } else {
+        fwrite(STDERR, 'stamp past booking emails prepare: ' . mysqli_error($link) . "\n");
+        $ok = false;
+    }
 }
 
 echo $ok ? "migration complete\n" : "migration finished with errors\n";

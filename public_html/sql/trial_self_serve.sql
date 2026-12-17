@@ -18,4 +18,7 @@
 --
 -- PHP (Asia/Taipei) supplies application dates/times; do not use SQL
 -- NOW()/CURDATE() in application code.
+-- The CLI migration also stamps confirmation/reminder/followup sent_at on
+-- rows whose booking_date is before today (Taipei) so historical bookings
+-- never receive the new emails.
 -- Do not drop or alter the girls member_type enum — existing rows keep it.

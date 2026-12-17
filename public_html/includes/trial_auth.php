@@ -71,18 +71,24 @@ function trial_authenticate(mysqli $link, string $email, string $password): ?arr
     if ($email === '' || $password === '' || !trial_column_exists($link, 'trial_members', 'password_hash')) {
         return null;
     }
-    $sql = 'SELECT * FROM trial_members WHERE email = ? AND password_hash IS NOT NULL AND password_hash != \'\' LIMIT 1';
+    $sql = 'SELECT * FROM trial_members WHERE email = ? AND password_hash IS NOT NULL AND password_hash != \'\' ORDER BY id DESC';
     $stmt = mysqli_prepare($link, $sql);
     if (!$stmt) {
         return null;
     }
     mysqli_stmt_bind_param($stmt, 's', $email);
     mysqli_stmt_execute($stmt);
-    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-    mysqli_stmt_close($stmt);
-    if (!$row || !password_verify($password, (string) $row['password_hash'])) {
-        return null;
+    $res = mysqli_stmt_get_result($stmt);
+    $match = null;
+    if ($res) {
+        while ($row = mysqli_fetch_assoc($res)) {
+            if (password_verify($password, (string) $row['password_hash'])) {
+                $match = $row;
+                break;
+            }
+        }
     }
-    return $row;
+    mysqli_stmt_close($stmt);
+    return $match;
 }
 

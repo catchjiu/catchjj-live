@@ -147,24 +147,17 @@ try {
 
     if (!empty($dup['id'])) {
         $trial_member_id = (int) $dup['id'];
-        $upd = mysqli_prepare(
-            $link,
-            'UPDATE trial_members SET first_name = ?, last_name = ?, phone_number = ?, line_id = ?, member_type = ?, status = ?, notes = ? WHERE id = ?'
-        );
-        mysqli_stmt_bind_param(
-            $upd,
-            'sssssssi',
-            $first_name,
-            $last_name,
-            $phone_ins,
-            $line_id,
-            $member_type,
-            $status_tm,
-            $notes,
-            $trial_member_id
-        );
-        mysqli_stmt_execute($upd);
-        mysqli_stmt_close($upd);
+        if (!trial_reuse_fill_empty_fields($link, $dup, [
+            'first_name' => $first_name,
+            'last_name' => $last_name,
+            'phone_number' => $phone,
+            'age' => $age,
+            'line_id' => $line_id,
+            'member_type' => $member_type,
+            'notes' => $notes,
+        ])) {
+            throw new Exception('Could not update trial member');
+        }
     } elseif ($age_is_null) {
         $ins_tm = "INSERT INTO trial_members 
             (first_name, last_name, email, phone_number, line_id, member_type, language, status, source, notes, admin_viewed_at)
@@ -232,6 +225,12 @@ try {
         throw new Exception('Could not create booking');
     }
     $booking_id = (int) $saved['booking_id'];
+    $stStatus = mysqli_prepare($link, "UPDATE trial_members SET status = 'scheduled' WHERE id = ? AND status = 'pending'");
+    if ($stStatus) {
+        mysqli_stmt_bind_param($stStatus, 'i', $trial_member_id);
+        mysqli_stmt_execute($stStatus);
+        mysqli_stmt_close($stStatus);
+    }
 
     mysqli_commit($link);
 

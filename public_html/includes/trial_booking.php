@@ -105,17 +105,18 @@ function trial_can_cancel_slot(string $bookingDate, string $startTime): bool
 
 function trial_existing_non_cancelled(mysqli $link, int $trialMemberId): ?array
 {
+    $in = trial_sql_int_in(trial_member_ids_sharing_email($link, $trialMemberId));
     $sql = "SELECT tb.*, c.name, c.name_zh, c.start_time, c.end_time, c.day_of_week
             FROM trial_bookings tb
             JOIN classes c ON c.id = tb.class_id
-            WHERE tb.trial_member_id = ? AND tb.status <> 'cancelled'
+            WHERE tb.trial_member_id IN ({$in['placeholders']}) AND tb.status <> 'cancelled'
             ORDER BY tb.booking_date ASC, c.start_time ASC
             LIMIT 1";
     $stmt = mysqli_prepare($link, $sql);
     if (!$stmt) {
         return null;
     }
-    mysqli_stmt_bind_param($stmt, 'i', $trialMemberId);
+    mysqli_stmt_bind_param($stmt, $in['types'], ...$in['ids']);
     mysqli_stmt_execute($stmt);
     $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
     mysqli_stmt_close($stmt);
@@ -198,13 +199,14 @@ function trial_book_class(mysqli $link, int $trialMemberId, int $classId, string
             throw new RuntimeException('class');
         }
 
+        $related = trial_sql_int_in(trial_member_ids_sharing_email($link, $trialMemberId));
         $exist = mysqli_prepare(
             $link,
             "SELECT id FROM trial_bookings
-             WHERE trial_member_id = ? AND status <> 'cancelled'
+             WHERE trial_member_id IN ({$related['placeholders']}) AND status <> 'cancelled'
              FOR UPDATE"
         );
-        mysqli_stmt_bind_param($exist, 'i', $trialMemberId);
+        mysqli_stmt_bind_param($exist, $related['types'], ...$related['ids']);
         mysqli_stmt_execute($exist);
         $existing = mysqli_fetch_assoc(mysqli_stmt_get_result($exist));
         mysqli_stmt_close($exist);
@@ -280,12 +282,13 @@ function trial_cancel_booking(mysqli $link, int $bookingId, int $trialMemberId, 
         return ['ok' => false, 'message' => $lang === 'zh' ? $zh : $en];
     };
 
+    $related = trial_sql_int_in(trial_member_ids_sharing_email($link, $trialMemberId));
     $sql = "SELECT tb.*, c.start_time
             FROM trial_bookings tb
             JOIN classes c ON c.id = tb.class_id
-            WHERE tb.id = ? AND tb.trial_member_id = ? LIMIT 1";
+            WHERE tb.id = ? AND tb.trial_member_id IN ({$related['placeholders']}) LIMIT 1";
     $stmt = mysqli_prepare($link, $sql);
-    mysqli_stmt_bind_param($stmt, 'ii', $bookingId, $trialMemberId);
+    mysqli_stmt_bind_param($stmt, 'i' . $related['types'], $bookingId, ...$related['ids']);
     mysqli_stmt_execute($stmt);
     $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
     mysqli_stmt_close($stmt);
@@ -303,18 +306,19 @@ function trial_cancel_booking(mysqli $link, int $bookingId, int $trialMemberId, 
     }
 
     $now = trial_now()->format('Y-m-d H:i:s');
+    $ownerId = (int) $row['trial_member_id'];
     if (trial_column_exists($link, 'trial_bookings', 'cancelled_at')) {
         $upd = mysqli_prepare(
             $link,
             "UPDATE trial_bookings SET status = 'cancelled', cancelled_at = ? WHERE id = ? AND trial_member_id = ?"
         );
-        mysqli_stmt_bind_param($upd, 'sii', $now, $bookingId, $trialMemberId);
+        mysqli_stmt_bind_param($upd, 'sii', $now, $bookingId, $ownerId);
     } else {
         $upd = mysqli_prepare(
             $link,
             "UPDATE trial_bookings SET status = 'cancelled' WHERE id = ? AND trial_member_id = ?"
         );
-        mysqli_stmt_bind_param($upd, 'ii', $bookingId, $trialMemberId);
+        mysqli_stmt_bind_param($upd, 'ii', $bookingId, $ownerId);
     }
     mysqli_stmt_execute($upd);
     mysqli_stmt_close($upd);
@@ -323,7 +327,7 @@ function trial_cancel_booking(mysqli $link, int $bookingId, int $trialMemberId, 
     if (!$left) {
         $st = mysqli_prepare($link, "UPDATE trial_members SET status = 'pending' WHERE id = ? AND status = 'scheduled'");
         if ($st) {
-            mysqli_stmt_bind_param($st, 'i', $trialMemberId);
+            mysqli_stmt_bind_param($st, 'i', $ownerId);
             mysqli_stmt_execute($st);
             mysqli_stmt_close($st);
         }

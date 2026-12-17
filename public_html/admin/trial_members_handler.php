@@ -74,29 +74,17 @@ function handleCreateTrialMember($link) {
     $existing = trial_fetch_member_by_email($link, $email);
     if ($existing) {
         $existing_id = (int) $existing['id'];
-        $sql = "UPDATE trial_members
-                SET first_name = ?, last_name = ?, phone_number = ?, age = ?, line_id = ?,
-                    member_type = ?, status = ?, notes = ?, updated_at = NOW()
-                WHERE id = ?";
-        $stmt = mysqli_prepare($link, $sql);
-        mysqli_stmt_bind_param(
-            $stmt,
-            "sssissssi",
-            $first_name,
-            $last_name,
-            $phone_number,
-            $age,
-            $line_id,
-            $member_type,
-            $status,
-            $notes,
-            $existing_id
-        );
-        if (!mysqli_stmt_execute($stmt)) {
-            mysqli_stmt_close($stmt);
+        if (!trial_reuse_fill_empty_fields($link, $existing, [
+            'first_name' => $first_name,
+            'last_name' => $last_name,
+            'phone_number' => $phone_number,
+            'age' => $age,
+            'line_id' => $line_id,
+            'member_type' => $member_type,
+            'notes' => $notes,
+        ])) {
             throw new Exception('Failed to update existing trial member: ' . mysqli_error($link));
         }
-        mysqli_stmt_close($stmt);
         echo json_encode([
             'success' => true,
             'message' => 'Existing trial member reused',

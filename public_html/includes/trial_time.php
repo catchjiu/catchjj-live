@@ -52,6 +52,11 @@ function trial_reminder_window_start(string $bookingDate, string $startTime): Da
     return $start->setTime(8, 0, 0);
 }
 
+function trial_class_starts_before_ten(string $bookingDate, string $startTime): bool
+{
+    return (int) trial_class_start($bookingDate, $startTime)->format('G') < 10;
+}
+
 function trial_should_send_reminder_now(array $row, DateTimeImmutable $now): bool
 {
     if (($row['status'] ?? '') !== 'scheduled') {
@@ -60,11 +65,23 @@ function trial_should_send_reminder_now(array $row, DateTimeImmutable $now): boo
     if (!empty($row['reminder_sent_at'])) {
         return false;
     }
-    $start = trial_class_start((string) $row['booking_date'], (string) $row['start_time']);
+    $date = (string) $row['booking_date'];
+    $startTime = (string) $row['start_time'];
+    $today = $now->format('Y-m-d');
+    $tomorrow = $now->modify('+1 day')->format('Y-m-d');
+    $nightBefore = trial_class_starts_before_ten($date, $startTime);
+    if ($date === $today) {
+        // day-of reminder
+    } elseif ($date === $tomorrow && $nightBefore) {
+        // 20:00 the evening before a class that starts before 10:00
+    } else {
+        return false;
+    }
+    $start = trial_class_start($date, $startTime);
     if ($now >= $start) {
         return false;
     }
-    $windowStart = trial_reminder_window_start((string) $row['booking_date'], (string) $row['start_time']);
+    $windowStart = trial_reminder_window_start($date, $startTime);
     if ($now < $windowStart) {
         return false;
     }
@@ -81,13 +98,15 @@ function trial_should_send_reminder_now(array $row, DateTimeImmutable $now): boo
 function trial_should_send_followup_now(array $row, DateTimeImmutable $now): bool
 {
     $status = (string) ($row['status'] ?? '');
-    if (!in_array($status, ['scheduled', 'attended'], true)) {
+    if ($status === '' || in_array($status, ['cancelled', 'no_show'], true)) {
         return false;
     }
     if (!empty($row['followup_sent_at'])) {
         return false;
     }
-    $start = trial_class_start((string) $row['booking_date'], (string) $row['start_time']);
-    $sendAt = $start->setTime(0, 0, 0)->modify('+1 day')->setTime(10, 0, 0);
-    return $now >= $sendAt;
+    if ((int) $now->format('G') < 10) {
+        return false;
+    }
+    $yesterday = $now->modify('-1 day')->format('Y-m-d');
+    return (string) $row['booking_date'] === $yesterday;
 }

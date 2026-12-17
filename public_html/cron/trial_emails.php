@@ -8,7 +8,8 @@
  * Reminder: 20:00 Asia/Taipei the evening before if class starts before 10:00;
  * otherwise 08:00 on class day. Never after class start, never if booked after
  * the send window, never if booked less than ~1 hour before class.
- * Follow-up: 10:00 Asia/Taipei the day after class.
+ * Follow-up: 10:00 Asia/Taipei the day after class, only if booking_date is
+ * exactly yesterday and status is not cancelled or no_show.
  * Dates/times are computed in PHP (Taipei), never SQL NOW()/CURDATE().
  * CLI only. Overlap-safe via flock + GET_LOCK + atomic sent_at claim.
  */
@@ -58,6 +59,9 @@ $release = static function () use ($link, $lockFh): void {
 };
 
 $now = trial_now();
+$today = $now->format('Y-m-d');
+$yesterday = $now->modify('-1 day')->format('Y-m-d');
+$tomorrow = $now->modify('+1 day')->format('Y-m-d');
 $sent = ['reminder' => 0, 'followup' => 0, 'skipped' => 0];
 
 $sql = "SELECT tb.*,
@@ -67,10 +71,20 @@ $sql = "SELECT tb.*,
         FROM trial_bookings tb
         JOIN classes c ON c.id = tb.class_id
         JOIN trial_members tm ON tm.id = tb.trial_member_id
-        WHERE tb.status <> 'cancelled'";
-$res = mysqli_query($link, $sql);
+        WHERE tb.status NOT IN ('cancelled', 'no_show')
+          AND tb.booking_date IN (?, ?, ?)";
+$stmt = mysqli_prepare($link, $sql);
+if (!$stmt) {
+    fwrite(STDERR, mysqli_error($link) . "\n");
+    $release();
+    exit(1);
+}
+mysqli_stmt_bind_param($stmt, 'sss', $yesterday, $today, $tomorrow);
+mysqli_stmt_execute($stmt);
+$res = mysqli_stmt_get_result($stmt);
 if (!$res) {
     fwrite(STDERR, mysqli_error($link) . "\n");
+    mysqli_stmt_close($stmt);
     $release();
     exit(1);
 }
@@ -109,6 +123,7 @@ while ($row = mysqli_fetch_assoc($res)) {
     $sent['skipped']++;
 }
 mysqli_free_result($res);
+mysqli_stmt_close($stmt);
 $release();
 
 echo json_encode([

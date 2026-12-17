@@ -89,13 +89,13 @@ if (mysqli_fetch_assoc(mysqli_stmt_get_result($st))) {
 }
 mysqli_stmt_close($st);
 
-$existingTrial = trial_fetch_member_by_email($link, $email);
-if ($existingTrial) {
-    $existingHash = trim((string) ($existingTrial['password_hash'] ?? ''));
-    if ($existingHash !== '') {
+$existingRows = trial_list_members_by_email($link, $email);
+foreach ($existingRows as $existingRow) {
+    if (trial_member_has_password($existingRow)) {
         trial_signup_fail($lang === 'zh' ? '此電子郵件已有體驗帳戶。請直接登入。' : 'This email already has a trial account. Please log in.');
     }
 }
+$existingTrial = trial_pick_member_from_rows($link, $existingRows);
 
 $age = signup_age_from_dob($dob);
 $ageValue = $age === null ? 0 : (int) $age;
@@ -127,7 +127,7 @@ if ($existingTrial) {
     $types = '';
     $params = [];
     foreach ($fields as $col => $value) {
-        if ($col === 'email') {
+        if ($col === 'email' || $col === 'status') {
             continue;
         }
         if (in_array($col, ['password_hash', 'dob', 'gender', 'belt_color', 'address', 'chinese_name', 'waiver_acceptance'], true)
