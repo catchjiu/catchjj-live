@@ -9,6 +9,7 @@
 require_once '../db_config.php';
 require_once '../includes/auto_attendance_helpers.php';
 require_once '../includes/trial_siblings.php';
+require_once '../includes/staff_api_auth.php';
 
 // Set headers for JSON response and CORS
 header('Content-Type: application/json');
@@ -28,6 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     echo json_encode(['success' => false, 'message' => 'Method not allowed']);
     exit;
 }
+
+// Lists who is booked (member and trial names): staff (admin/coach) only.
+staff_api_require_staff();
 
 try {
     if (!$link) {

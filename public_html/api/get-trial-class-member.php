@@ -10,6 +10,7 @@
 // Include database configuration
 require_once '../db_config.php';
 require_once '../includes/trial_siblings.php';
+require_once '../includes/staff_api_auth.php';
 
 // Set headers for JSON response and CORS
 header('Content-Type: application/json');
@@ -30,6 +31,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit;
 }
 
+// Contains trial member contact details: staff (admin/coach) only.
+staff_api_require_staff();
+
 try {
     if (!$link) {
         throw new Exception('Database connection not available');
@@ -40,6 +44,8 @@ try {
         throw new Exception('booking_id is required');
     }
 
+    // Only the fields the coach schedule trial popup displays.
+    // Deliberately excludes dob, address, password_hash and other private columns.
     $sql = "SELECT tb.id AS booking_id,
                    tb.booking_date,
                    tb.status AS booking_status,
@@ -47,7 +53,17 @@ try {
                    c.name_zh,
                    c.start_time,
                    c.end_time,
-                   tm.*,
+                   tm.id,
+                   tm.first_name,
+                   tm.last_name,
+                   tm.email,
+                   tm.phone_number,
+                   tm.line_id,
+                   tm.age,
+                   tm.member_type,
+                   tm.status,
+                   tm.source,
+                   tm.notes,
                    (SELECT COUNT(*) FROM trial_bookings tb2
                     WHERE tb2.trial_member_id = tm.id) AS total_trial_bookings
             FROM trial_bookings tb
@@ -72,8 +88,6 @@ try {
         exit;
     }
 
-    // Never expose the trial login hash (added with trial passwords).
-    unset($member['password_hash']);
 
     $member['attendee_name'] = trim((string) ($member['first_name'] ?? '') . ' ' . (string) ($member['last_name'] ?? ''));
     $member['is_sibling'] = false;
