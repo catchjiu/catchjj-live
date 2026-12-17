@@ -134,8 +134,15 @@ function isLoggedIn($allowed_roles = null) {
         }
     }
     
+    if (!empty($_SESSION['trial_loggedin'])) {
+        return false;
+    }
+    if (($_SESSION['role'] ?? '') === 'trial') {
+        return false;
+    }
+
     // Check role if specified
-    if ($allowed_roles !== null && !in_array($_SESSION["role"], $allowed_roles)) {
+    if ($allowed_roles !== null && !in_array($_SESSION["role"], $allowed_roles, true)) {
         return false;
     }
     
@@ -143,6 +150,49 @@ function isLoggedIn($allowed_roles = null) {
     $_SESSION["last_activity"] = time();
     
     return true;
+}
+
+function isTrialAccountSession(): bool
+{
+    ensureSessionStarted();
+    return !empty($_SESSION['trial_loggedin']) && (int) ($_SESSION['trial_member_id'] ?? 0) > 0;
+}
+
+function isMemberAccountSession(): bool
+{
+    if (isTrialAccountSession()) {
+        return false;
+    }
+    ensureSessionStarted();
+    if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
+        return false;
+    }
+    if (!isset($_SESSION['id']) || (int) $_SESSION['id'] <= 0) {
+        return false;
+    }
+    return ($_SESSION['role'] ?? '') !== 'trial';
+}
+
+/**
+ * Member-only gate. Trial sessions must not use users.id.
+ */
+function requireMemberAccount(bool $asJson = false): void
+{
+    if (isMemberAccountSession()) {
+        return;
+    }
+    if ($asJson) {
+        http_response_code(401);
+        header('Content-Type: application/json; charset=UTF-8');
+        echo json_encode([
+            'status' => 'error',
+            'success' => false,
+            'message' => 'You must be logged in as a member.',
+        ]);
+        exit;
+    }
+    header('Location: /login.php');
+    exit;
 }
 
 /**

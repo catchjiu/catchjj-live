@@ -215,9 +215,8 @@
 
                         <div>
                             <label for="belt_color" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Belt Color" data-lang-zh="腰帶顏色">Belt Color</label>
-                            <select id="belt_color" name="belt_color" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
-                                <option value="">Select Belt Color</option>
-                                <option value="White">White</option>
+                            <select id="belt_color" name="belt_color" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3">
+                                <option value="White" selected>White</option>
                                 <option value="Yellow">Yellow</option>
                                 <option value="Orange">Orange</option>
                                 <option value="Green">Green</option>
@@ -235,7 +234,6 @@
                                <option value="" disabled selected class="lang" data-lang-en="Select type" data-lang-zh="選擇類型">Select type</option>
                                <option value="child" class="lang" data-lang-en="Children's Program" data-lang-zh="兒童課程">Children's Program</option>
                                <option value="adult" class="lang" data-lang-en="Adults Program" data-lang-zh="成人課程">Adults Program</option>
-                               <option value="girls" class="lang" data-lang-en="Girls Program" data-lang-zh="女子課程">Girls Program</option>
                            </select>
                         </div>
                     </div>
@@ -246,6 +244,10 @@
                     <div>
                         <label for="email" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Email" data-lang-zh="電子郵件">Email</label>
                         <input type="email" id="email" name="email" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
+                    </div>
+                    <div>
+                        <label for="phone" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Phone" data-lang-zh="電話">Phone</label>
+                        <input type="tel" id="phone" name="phone" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required autocomplete="tel">
                     </div>
                     <div>
                         <label for="password" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Password" data-lang-zh="密碼">Password</label>
@@ -261,13 +263,13 @@
                     <h2 class="text-xl font-bold text-gray-800 tracking-tight lang" data-lang-en="Additional Information" data-lang-zh="其他資訊">Additional Information</h2>
 
                     <div>
-                        <label for="line_id" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Line ID" data-lang-zh="Line ID">Line ID</label>
-                        <input type="text" id="line_id" name="line_id" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3">
+                        <label for="line_id" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="LINE ID" data-lang-zh="LINE ID">LINE ID</label>
+                        <input type="text" id="line_id" name="line_id" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
                     </div>
 
                     <div>
                         <label for="address" class="block mb-2 text-sm font-medium text-gray-900 lang" data-lang-en="Address" data-lang-zh="地址">Address</label>
-                        <input type="text" id="address" name="address" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3">
+                        <input type="text" id="address" name="address" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-3" required>
                     </div>
 
                     <div>
@@ -558,6 +560,13 @@
 
 
 
+                const passwordEl = document.getElementById('password');
+                const confirmEl = document.getElementById('confirm-password');
+                if (passwordEl.value !== confirmEl.value) {
+                    showMessage(langInput.value === 'zh' ? '兩次輸入的密碼不一致。' : 'Password confirmation does not match.', 'error');
+                    return;
+                }
+
                 showMessage(langInput.value === 'zh' ? '正在註冊您的帳戶...' : 'Registering your account...', 'info');
                 document.getElementById('signup-button').disabled = true; // Disable button
 
@@ -595,6 +604,7 @@
                         headers: {
                             'Content-Type': 'application/x-www-form-urlencoded',
                         },
+                        credentials: 'same-origin',
                         body: postData.toString()
                     });
 

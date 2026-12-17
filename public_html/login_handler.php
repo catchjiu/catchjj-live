@@ -5,6 +5,7 @@ require_once "session_manager.php";
 // Include the database configuration file
 require_once "db_config.php";
 require_once "includes/user_account_helpers.php";
+require_once "includes/trial_auth.php";
 
 if (!function_exists('getSafeInternalReturnUrl')) {
     function getSafeInternalReturnUrl($url) {
@@ -81,8 +82,23 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
             }
             $returnPost = $_POST['return_url'] ?? '';
             $safe_return = is_string($returnPost) ? getSafeInternalReturnUrl($returnPost) : null;
+            if ($safe_return && strpos($safe_return, 'trial-') === 0 && ($user['role'] ?? '') !== 'trial') {
+                $safe_return = null;
+            }
             $redirect_url = $role_redirect ?: ($safe_return ?: getRedirectUrl($user['role'], false));
             header("location: " . $redirect_url);
+            exit;
+        }
+
+        $trial = trial_authenticate($link, $email, $password);
+        if ($trial) {
+            trial_create_session($trial);
+            $returnPost = $_POST['return_url'] ?? '';
+            $safe_return = is_string($returnPost) ? getSafeInternalReturnUrl($returnPost) : null;
+            if ($safe_return && strpos($safe_return, 'trial-') !== 0) {
+                $safe_return = null;
+            }
+            header('location: ' . ($safe_return ?: 'trial-dashboard.php'));
             exit;
         }
 

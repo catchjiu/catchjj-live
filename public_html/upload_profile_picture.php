@@ -11,7 +11,8 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-session_start();
+require_once "session_manager.php";
+ensureSessionStarted();
 
 // --- Main Response Array ---
 // We'll build our response in this array and encode it once at the end.
@@ -36,8 +37,39 @@ if (!$link) {
     exit;
 }
 
+$posted_trial_id = (int) ($_POST['trial_member_id'] ?? 0);
+$posted_user_id = (int) ($_POST['user_id'] ?? 0);
+$is_trial_photo = $posted_trial_id > 0;
+$session_trial_id = (int) ($_SESSION['trial_member_id'] ?? 0);
+$session_user_id = (int) ($_SESSION['id'] ?? 0);
+$signup_user_id = (int) ($_SESSION['signup_upload_user_id'] ?? 0);
+$signup_ok = $signup_user_id > 0 && time() <= (int) ($_SESSION['signup_upload_expires'] ?? 0);
+
+if ($is_trial_photo) {
+    if (empty($_SESSION['trial_loggedin']) || $session_trial_id !== $posted_trial_id) {
+        http_response_code(401);
+        $response["message"] = "Not authorized to upload this photo.";
+        ob_end_clean();
+        echo json_encode($response);
+        exit;
+    }
+    $upload_owner_id = $posted_trial_id;
+} elseif ($posted_user_id > 0) {
+    $member_ok = isMemberAccountSession() && $session_user_id === $posted_user_id;
+    if (!$member_ok && !($signup_ok && $signup_user_id === $posted_user_id)) {
+        http_response_code(401);
+        $response["message"] = "Not authorized to upload this photo.";
+        ob_end_clean();
+        echo json_encode($response);
+        exit;
+    }
+    $upload_owner_id = $posted_user_id;
+} else {
+    $upload_owner_id = 0;
+}
+
 // --- Input Validation ---
-if (!isset($_POST['user_id']) || empty($_POST['user_id'])) {
+if ($upload_owner_id <= 0) {
     http_response_code(400); // Bad Request
     $response["message"] = "User ID is missing or empty.";
 } elseif (!isset($_FILES['cropped_image'])) {
@@ -61,7 +93,7 @@ if (!isset($_POST['user_id']) || empty($_POST['user_id'])) {
         $response["message"] = "File size must be less than 5MB.";
     } else {
         // All initial checks passed, proceed with file handling.
-        $user_id = $_POST['user_id'];
+        $user_id = $upload_owner_id;
 
         // --- File Handling ---
         // Use an absolute server path for reliability.
@@ -82,7 +114,9 @@ if (!isset($_POST['user_id']) || empty($_POST['user_id'])) {
 
             if (move_uploaded_file($image['tmp_name'], $destination)) {
                 // --- Database Update ---
-                $sql = "UPDATE users SET profile_picture_url = ? WHERE id = ?";
+                $sql = $is_trial_photo
+                    ? "UPDATE trial_members SET profile_picture_url = ? WHERE id = ?"
+                    : "UPDATE users SET profile_picture_url = ? WHERE id = ?";
                 if ($stmt = mysqli_prepare($link, $sql)) {
                     mysqli_stmt_bind_param($stmt, "si", $url_path, $user_id);
                     if (mysqli_stmt_execute($stmt)) {
@@ -92,6 +126,9 @@ if (!isset($_POST['user_id']) || empty($_POST['user_id'])) {
                             "message" => "Profile picture updated successfully.",
                             "new_url" => $url_path
                         ];
+                        if ($signup_ok && $signup_user_id === $upload_owner_id) {
+                            unset($_SESSION['signup_upload_user_id'], $_SESSION['signup_upload_expires']);
+                        }
                     } else {
                         http_response_code(500);
                         $response["message"] = "Database error: Could not execute update.";

@@ -1,12 +1,8 @@
 <?php
 require_once "db_config.php";
-session_start();
-
-// Check if user is logged in
-if (!isset($_SESSION['id'])) {
-    header('Location: login.html');
-    exit();
-}
+require_once __DIR__ . '/../session_manager.php';
+ensureSessionStarted();
+requireMemberAccount();
 
 $user_id = $_SESSION['id'];
 $message = '';

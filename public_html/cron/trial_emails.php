@@ -1,0 +1,133 @@
+<?php
+/**
+ * Trial booking reminder + follow-up emails.
+ *
+ * Coolify scheduled task (every 15 minutes, UTC is fine):
+ *   php /var/www/html/cron/trial_emails.php
+ *
+ * Reminder: 20:00 Asia/Taipei the evening before if class starts before 10:00;
+ * otherwise 08:00 on class day. Never after class start, never if booked after
+ * the send window, never if booked less than ~1 hour before class.
+ * Follow-up: 10:00 Asia/Taipei the day after class, only if booking_date is
+ * exactly yesterday and status is not cancelled or no_show.
+ * Dates/times are computed in PHP (Taipei), never SQL NOW()/CURDATE().
+ * CLI only. Overlap-safe via flock + GET_LOCK + atomic sent_at claim.
+ */
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo "Forbidden\n";
+    exit(1);
+}
+
+chdir(dirname(__DIR__));
+require_once __DIR__ . '/../db_config.php';
+require_once __DIR__ . '/../includes/trial_emails.php';
+require_once __DIR__ . '/../includes/trial_booking.php';
+
+if (!$link) {
+    fwrite(STDERR, "Database unavailable\n");
+    exit(1);
+}
+
+$lockPath = sys_get_temp_dir() . '/catchjj_trial_emails.lock';
+$lockFh = fopen($lockPath, 'c');
+if (!$lockFh || !flock($lockFh, LOCK_EX | LOCK_NB)) {
+    echo json_encode(['success' => true, 'skipped' => 'flock'], JSON_UNESCAPED_SLASHES) . PHP_EOL;
+    exit(0);
+}
+
+$gotLock = false;
+$lockRes = mysqli_query($link, "SELECT GET_LOCK('catchjj_trial_emails', 0) AS l");
+if ($lockRes) {
+    $lockRow = mysqli_fetch_assoc($lockRes);
+    mysqli_free_result($lockRes);
+    $gotLock = ((int) ($lockRow['l'] ?? 0)) === 1;
+}
+if (!$gotLock) {
+    flock($lockFh, LOCK_UN);
+    fclose($lockFh);
+    echo json_encode(['success' => true, 'skipped' => 'get_lock'], JSON_UNESCAPED_SLASHES) . PHP_EOL;
+    exit(0);
+}
+
+$release = static function () use ($link, $lockFh): void {
+    mysqli_query($link, "SELECT RELEASE_LOCK('catchjj_trial_emails')");
+    flock($lockFh, LOCK_UN);
+    fclose($lockFh);
+};
+
+$now = trial_now();
+$today = $now->format('Y-m-d');
+$yesterday = $now->modify('-1 day')->format('Y-m-d');
+$tomorrow = $now->modify('+1 day')->format('Y-m-d');
+$sent = ['reminder' => 0, 'followup' => 0, 'skipped' => 0];
+
+$sql = "SELECT tb.*,
+               c.name, c.name_zh, c.start_time, c.end_time, c.day_of_week,
+               tm.first_name, tm.last_name, tm.email, tm.phone_number, tm.line_id,
+               tm.member_type, tm.language
+        FROM trial_bookings tb
+        JOIN classes c ON c.id = tb.class_id
+        JOIN trial_members tm ON tm.id = tb.trial_member_id
+        WHERE tb.status NOT IN ('cancelled', 'no_show')
+          AND tb.booking_date IN (?, ?, ?)";
+$stmt = mysqli_prepare($link, $sql);
+if (!$stmt) {
+    fwrite(STDERR, mysqli_error($link) . "\n");
+    $release();
+    exit(1);
+}
+mysqli_stmt_bind_param($stmt, 'sss', $yesterday, $today, $tomorrow);
+mysqli_stmt_execute($stmt);
+$res = mysqli_stmt_get_result($stmt);
+if (!$res) {
+    fwrite(STDERR, mysqli_error($link) . "\n");
+    mysqli_stmt_close($stmt);
+    $release();
+    exit(1);
+}
+
+while ($row = mysqli_fetch_assoc($res)) {
+    $id = (int) $row['id'];
+
+    if (trial_should_send_reminder_now($row, $now)) {
+        if (!trial_claim_booking_column($link, $id, 'reminder_sent_at')) {
+            $sent['skipped']++;
+            continue;
+        }
+        if (trial_send_reminder_email($link, $row)) {
+            $sent['reminder']++;
+        } else {
+            trial_unclaim_booking_column($link, $id, 'reminder_sent_at');
+            $sent['skipped']++;
+        }
+        continue;
+    }
+
+    if (trial_should_send_followup_now($row, $now)) {
+        if (!trial_claim_booking_column($link, $id, 'followup_sent_at')) {
+            $sent['skipped']++;
+            continue;
+        }
+        if (trial_send_followup_email($link, $row)) {
+            $sent['followup']++;
+        } else {
+            trial_unclaim_booking_column($link, $id, 'followup_sent_at');
+            $sent['skipped']++;
+        }
+        continue;
+    }
+
+    $sent['skipped']++;
+}
+mysqli_free_result($res);
+mysqli_stmt_close($stmt);
+$release();
+
+echo json_encode([
+    'success' => true,
+    'taipei' => $now->format('Y-m-d H:i:s'),
+    'sent' => $sent,
+], JSON_UNESCAPED_SLASHES) . PHP_EOL;

@@ -34,7 +34,8 @@ RewriteCond %{REQUEST_URI} !/reset_password(\.php)?$ [NC]
 RewriteCond %{REQUEST_URI} !/admin/reset_member_password(\.php)?$ [NC]
 RewriteCond %{REQUEST_URI} !/setup_ticker(\.php)?$ [NC]
 RewriteCond %{REQUEST_URI} !/admin/setup_ticker(\.php)?$ [NC]
-RewriteRule (^|/)(setup_|reset_|force_|detect_|test_|debug_|fix_)[^/]+(\.php|\.html)?$ - [F,L]
+RewriteRule (^|/)(setup_|reset_|force_|detect_|test_|debug_|fix_|migrate_)[^/]+(\.php|\.html)?$ - [F,L]
+RewriteRule (^|/)trial_emails\.php$ - [F,L]
 
 # check_* diagnostics, but not the real check-in kiosk pages
 RewriteCond %{REQUEST_URI} !/admin/check_in [NC]

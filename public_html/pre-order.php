@@ -18,7 +18,7 @@ if (is_readable(__DIR__ . '/includes/member_lang_helpers.php')) {
 ensureSessionStarted();
 
 $is_view_as = isset($_SESSION['view_as_user_id']) && ($_SESSION['role'] ?? '') === 'admin';
-$logged_in = !empty($_SESSION['loggedin']) && $_SESSION['loggedin'] === true;
+$logged_in = isMemberAccountSession();
 $member_id = 0;
 if ($logged_in) {
     $member_id = $is_view_as ? (int) $_SESSION['view_as_user_id'] : (int) ($_SESSION['id'] ?? 0);

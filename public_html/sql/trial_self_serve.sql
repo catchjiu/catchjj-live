@@ -1,0 +1,24 @@
+-- Self-serve free trial signup / booking.
+--
+-- Do not run this file. ALTER TABLE ADD COLUMN here is not idempotent
+-- (users.phone_number already exists on production).
+--
+-- Apply schema with the PHP CLI migration, which skips columns/indexes
+-- that already exist:
+--
+--   php /var/www/html/cron/migrate_trial_self_serve.php
+--
+-- Intended columns (all nullable or defaulted; existing rows stay valid):
+--   users.phone_number VARCHAR(32) NULL
+--   trial_members.password_hash, dob, gender, belt_color (default White),
+--     address, chinese_name, waiver_acceptance (NOT NULL DEFAULT 0),
+--     profile_picture_url
+--   trial_bookings.cancel_token (+ unique index), confirmation_sent_at,
+--     reminder_sent_at, followup_sent_at, cancelled_at
+--
+-- PHP (Asia/Taipei) supplies application dates/times; do not use SQL
+-- NOW()/CURDATE() in application code.
+-- The CLI migration also stamps confirmation/reminder/followup sent_at on
+-- rows whose booking_date is before today (Taipei) so historical bookings
+-- never receive the new emails.
+-- Do not drop or alter the girls member_type enum — existing rows keep it.

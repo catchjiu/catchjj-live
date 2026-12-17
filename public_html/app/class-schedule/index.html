@@ -2145,6 +2145,16 @@
             return payload;
         }
 
+        async function postWalkinTrial(payload) {
+            const res = await fetch(`${API}/add-walkin-booking.php`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            return { res, data };
+        }
+
         async function addTrialToClass() {
             if (!S.selectedClass || S.addTrialBusy) return;
             const name = ($('trial-name')?.value || '').trim();
@@ -2157,12 +2167,16 @@
             setTrialFormMsg('', false);
             renderTrialFormPanel();
             try {
-                const res = await fetch(`${API}/add-walkin-booking.php`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(readTrialFormPayload()),
-                });
-                const data = await res.json();
+                const payload = readTrialFormPayload();
+                let { res, data } = await postWalkinTrial(payload);
+                if (data && data.needs_override) {
+                    if (confirm((data.message || 'This class already has 2 scheduled trials.') + '\nAdd another trial anyway?')) {
+                        payload.override = true;
+                        ({ res, data } = await postWalkinTrial(payload));
+                    } else {
+                        throw new Error(data.message || t('could_not_add_trial'));
+                    }
+                }
                 if (!res.ok || !data.success) throw new Error(data.message || t('could_not_add_trial'));
                 S.trialFormOpen = false;
                 resetTrialForm();

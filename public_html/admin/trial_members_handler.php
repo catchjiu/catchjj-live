@@ -2,6 +2,7 @@
 // Trial Members Handler - Backend API for CRUD operations
 require_once "../db_config.php";
 require_once "../includes/trial_member_helpers.php";
+require_once "../includes/trial_booking.php";
 session_start();
 require_once "admin_auth.php";
 requireAdminAccess(["admin", "coach"]);
@@ -70,18 +71,28 @@ function handleCreateTrialMember($link) {
         throw new Exception('Please enter a valid email address');
     }
     
-    // Check if email already exists
-    $check_sql = "SELECT id FROM trial_members WHERE email = ?";
-    $stmt_check = mysqli_prepare($link, $check_sql);
-    mysqli_stmt_bind_param($stmt_check, "s", $email);
-    mysqli_stmt_execute($stmt_check);
-    $result = mysqli_stmt_get_result($stmt_check);
-    
-    if (mysqli_num_rows($result) > 0) {
-        mysqli_stmt_close($stmt_check);
-        throw new Exception('A trial member with this email already exists');
+    $existing = trial_fetch_member_by_email($link, $email);
+    if ($existing) {
+        $existing_id = (int) $existing['id'];
+        if (!trial_reuse_fill_empty_fields($link, $existing, [
+            'first_name' => $first_name,
+            'last_name' => $last_name,
+            'phone_number' => $phone_number,
+            'age' => $age,
+            'line_id' => $line_id,
+            'member_type' => $member_type,
+            'notes' => $notes,
+        ])) {
+            throw new Exception('Failed to update existing trial member: ' . mysqli_error($link));
+        }
+        echo json_encode([
+            'success' => true,
+            'message' => 'Existing trial member reused',
+            'id' => $existing_id,
+            'reused' => true,
+        ]);
+        return;
     }
-    mysqli_stmt_close($stmt_check);
     
     // Insert new trial member
     $sql = "INSERT INTO trial_members (first_name, last_name, email, phone_number, age, line_id, member_type, status, notes, source, admin_viewed_at) 
@@ -257,6 +268,7 @@ function handleAssignToClass($link) {
     $class_id = $_POST['class_id'] ?? '';
     $booking_date = $_POST['booking_date'] ?? '';
     $notes = $_POST['notes'] ?? '';
+    $override = trial_request_override_flag($_POST['override'] ?? '');
     
     if (empty($trial_member_id) || empty($class_id) || empty($booking_date)) {
         throw new Exception('Trial member, class, and date are required');
@@ -299,20 +311,17 @@ function handleAssignToClass($link) {
         throw new Exception('This member type is not allowed for this class');
     }
     
-    // Check if already assigned to this class on this date
-    $existing_sql = "SELECT id FROM trial_bookings WHERE trial_member_id = ? AND class_id = ? AND booking_date = ?";
-    $stmt_existing = mysqli_prepare($link, $existing_sql);
-    mysqli_stmt_bind_param($stmt_existing, "iis", $trial_member_id, $class_id, $booking_date);
-    mysqli_stmt_execute($stmt_existing);
-    $existing_result = mysqli_stmt_get_result($stmt_existing);
-    
-    if (mysqli_num_rows($existing_result) > 0) {
-        mysqli_stmt_close($stmt_existing);
-        throw new Exception('Trial member is already assigned to this class on this date');
+    $capBlock = trial_admin_trial_cap_block($link, (int) $class_id, $booking_date, $override);
+    if ($capBlock) {
+        echo json_encode([
+            'success' => false,
+            'needs_override' => true,
+            'message' => $capBlock['message'],
+            'trial_count' => $capBlock['trial_count'] ?? 0,
+        ]);
+        return;
     }
-    mysqli_stmt_close($stmt_existing);
-    
-    // Check class capacity (including existing bookings and trial bookings)
+
     $capacity_sql = "SELECT 
                         (SELECT COUNT(*) FROM bookings WHERE class_id = ? AND booking_date = ?) +
                         (SELECT COUNT(*) FROM trial_bookings WHERE class_id = ? AND booking_date = ? AND status = 'scheduled') 
@@ -328,36 +337,37 @@ function handleAssignToClass($link) {
         throw new Exception('This class is already at full capacity for the selected date');
     }
     
-    // Start transaction
     mysqli_begin_transaction($link);
     
     try {
-        // Insert trial booking
-        $insert_sql = "INSERT INTO trial_bookings (trial_member_id, class_id, booking_date, status, notes) 
-                       VALUES (?, ?, ?, 'scheduled', ?)";
-        $stmt_insert = mysqli_prepare($link, $insert_sql);
-        mysqli_stmt_bind_param($stmt_insert, "iiss", $trial_member_id, $class_id, $booking_date, $notes);
-        
-        if (mysqli_stmt_execute($stmt_insert)) {
-            mysqli_stmt_close($stmt_insert);
-            
-            // Update trial member status to 'scheduled' if it was 'pending'
-            $update_status_sql = "UPDATE trial_members SET status = 'scheduled', updated_at = NOW() 
-                                  WHERE id = ? AND status = 'pending'";
-            $stmt_status = mysqli_prepare($link, $update_status_sql);
-            mysqli_stmt_bind_param($stmt_status, "i", $trial_member_id);
-            mysqli_stmt_execute($stmt_status);
-            mysqli_stmt_close($stmt_status);
-            
-            mysqli_commit($link);
-            echo json_encode([
-                'success' => true, 
-                'message' => 'Trial member successfully assigned to ' . $class_info['name'] . ' on ' . date('M j, Y', strtotime($booking_date))
-            ]);
-        } else {
-            mysqli_stmt_close($stmt_insert);
+        $token = bin2hex(random_bytes(32));
+        $saved = trial_insert_or_revive_scheduled(
+            $link,
+            (int) $trial_member_id,
+            (int) $class_id,
+            $booking_date,
+            $token,
+            (string) $notes
+        );
+        if (empty($saved['ok'])) {
+            if (!empty($saved['duplicate'])) {
+                throw new Exception('Trial member is already assigned to this class on this date');
+            }
             throw new Exception('Failed to assign trial member to class');
         }
+
+        $update_status_sql = "UPDATE trial_members SET status = 'scheduled', updated_at = NOW() 
+                              WHERE id = ? AND status = 'pending'";
+        $stmt_status = mysqli_prepare($link, $update_status_sql);
+        mysqli_stmt_bind_param($stmt_status, "i", $trial_member_id);
+        mysqli_stmt_execute($stmt_status);
+        mysqli_stmt_close($stmt_status);
+
+        mysqli_commit($link);
+        echo json_encode([
+            'success' => true, 
+            'message' => 'Trial member successfully assigned to ' . $class_info['name'] . ' on ' . date('M j, Y', strtotime($booking_date))
+        ]);
     } catch (Exception $e) {
         mysqli_rollback($link);
         throw $e;

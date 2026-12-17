@@ -11,6 +11,7 @@ session_start();
 // Include database configuration
 require_once __DIR__ . '/../db_config.php';
 require_once __DIR__ . '/../includes/user_account_helpers.php';
+require_once __DIR__ . '/../includes/trial_auth.php';
 
 // Set headers for JSON response and CORS
 header('Content-Type: application/json');
@@ -105,8 +106,27 @@ try {
             ]
         ]);
     } else {
-        http_response_code(401);
-        echo json_encode(['success' => false, 'message' => 'Invalid email or password']);
+        $trial = trial_authenticate($link, $email, $password);
+        if ($trial) {
+            trial_create_session($trial);
+            echo json_encode([
+                'success' => true,
+                'message' => 'Login successful',
+                'account' => 'trial',
+                'trial_member_id' => (int) $trial['id'],
+                'redirect' => '/trial-dashboard.php',
+                'user' => [
+                    'name' => trim(($trial['first_name'] ?? '') . ' ' . ($trial['last_name'] ?? '')),
+                    'email' => $trial['email'] ?? '',
+                    'account' => 'trial',
+                    'memberType' => $trial['member_type'] ?? 'adult',
+                    'redirect' => '/trial-dashboard.php',
+                ]
+            ]);
+        } else {
+            http_response_code(401);
+            echo json_encode(['success' => false, 'message' => 'Invalid email or password']);
+        }
     }
 
 } catch (Exception $e) {

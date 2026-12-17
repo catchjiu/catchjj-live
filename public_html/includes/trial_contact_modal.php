@@ -19,7 +19,8 @@ $trialCopy = $isZh ? [
     'line_btn' => '開啟 LINE 對話',
     'line_url' => 'https://line.me/R/oaMessage/@catchjiujitsu/?%E4%BD%A0%E5%A5%BD%EF%BC%8C%E6%88%91%E6%83%B3%E9%A0%90%E7%B4%84%E5%85%8D%E8%B2%BB%E9%AB%94%E9%A9%97%E8%AA%B2',
     'or' => '或',
-    'email_choice' => '改以電子郵件提交',
+    'email_choice' => '線上預約體驗課',
+    'signup_note' => '免費體驗僅限在地居民。訪客單堂 NT$600，一週 NT$2,000。',
     'back' => '返回',
     'name' => '姓名',
     'name_hint' => '請輸入您的姓名',
@@ -40,7 +41,8 @@ $trialCopy = $isZh ? [
     'line_btn' => 'Open LINE Chat',
     'line_url' => 'https://line.me/R/oaMessage/@catchjiujitsu/?Hi%2C%20I%27d%20like%20to%20book%20a%20free%20trial%20class',
     'or' => 'or',
-    'email_choice' => 'Submit via email instead',
+    'email_choice' => 'Book a trial online',
+    'signup_note' => 'Free trials are for people living locally. Visitors pay drop-in: NT$600 per class or NT$2,000 per week.',
     'back' => 'Back',
     'name' => 'Name',
     'name_hint' => 'Your full name',
@@ -92,7 +94,8 @@ $lineIcon = '<svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox
 <span class="flex-shrink mx-3 text-xs text-slate-500 uppercase tracking-wider"><?php echo htmlspecialchars($trialCopy['or'], ENT_QUOTES, 'UTF-8'); ?></span>
 <div class="flex-grow border-t border-white/10"></div>
 </div>
-<button type="button" class="w-full mt-2 text-slate-300 hover:text-slate-100 border border-white/10 hover:border-white/20 bg-zinc-950 font-medium rounded-lg text-sm px-5 py-3 text-center transition" id="trial-show-email"><?php echo htmlspecialchars($trialCopy['email_choice'], ENT_QUOTES, 'UTF-8'); ?></button>
+<a class="w-full mt-2 block text-slate-300 hover:text-slate-100 border border-white/10 hover:border-white/20 bg-zinc-950 font-medium rounded-lg text-sm px-5 py-3 text-center transition" href="/trial-signup.html"><?php echo htmlspecialchars($trialCopy['email_choice'], ENT_QUOTES, 'UTF-8'); ?></a>
+<p class="text-xs text-slate-500 text-center mt-3"><?php echo htmlspecialchars($trialCopy['signup_note'], ENT_QUOTES, 'UTF-8'); ?></p>
 </div>
 <div class="hidden" id="trial-contact-email">
 <button type="button" class="flex items-center gap-1 text-sm text-slate-400 hover:text-slate-200 mb-4 transition" id="trial-back-to-choice">
