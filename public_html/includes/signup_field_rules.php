@@ -25,7 +25,7 @@ function signup_normalize_member_type(?string $type): string
  *
  * @return list<string>
  */
-function signup_collect_common_errors(array $data, string $lang = 'en'): array
+function signup_collect_common_errors(array $data, string $lang = 'en', bool $addressAsCity = false): array
 {
     $zh = $lang === 'zh';
     $errors = [];
@@ -69,8 +69,16 @@ function signup_collect_common_errors(array $data, string $lang = 'en'): array
     if (trim((string) ($data['line_id'] ?? '')) === '') {
         $errors[] = $zh ? '請輸入 LINE ID。' : 'LINE ID is required.';
     }
-    if (trim((string) ($data['address'] ?? '')) === '') {
-        $errors[] = $zh ? '請輸入地址。' : 'Address is required.';
+    $address = trim((string) ($data['address'] ?? ''));
+    if ($address === '') {
+        $errors[] = $addressAsCity
+            ? ($zh ? '請輸入居住城市。' : 'City of residence is required.')
+            : ($zh ? '請輸入地址。' : 'Address is required.');
+    } elseif ($addressAsCity) {
+        $len = function_exists('mb_strlen') ? mb_strlen($address, 'UTF-8') : strlen($address);
+        if ($len > 100) {
+            $errors[] = $zh ? '居住城市最多 100 個字。' : 'City of residence must be at most 100 characters.';
+        }
     }
     if (empty($data['waiver_acceptance'])) {
         $errors[] = $zh ? '您必須接受免責聲明才能繼續。' : 'You must accept the waiver to continue.';
