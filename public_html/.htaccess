@@ -104,6 +104,10 @@ RewriteRule ^catch_clothing(/.*)?$ https://catchjj.com/ [R=302,QSD,NC,L]
 # Retired alternate landing page
 RewriteRule ^landing(\.html)?/?$ https://catchjj.com/ [R=301,QSD,NC,L]
 
+# Champions page renamed to Competitors (Dec 17 2026); keep old links working
+RewriteRule ^champions(\.php)?/?$ https://catchjj.com/competitors [R=301,NC,L]
+RewriteRule ^champions-zh(\.php)?/?$ https://catchjj.com/competitors [R=301,NC,L]
+
 # Admin dashboard
 RewriteRule ^admin/?$ admin/admin_dashboard.php [L,QSA]
 

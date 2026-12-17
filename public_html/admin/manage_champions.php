@@ -379,7 +379,7 @@ if ($result = mysqli_query($link, $sql)) {
             <h1>🏆 <span data-en="Champions Management" data-zh="冠军管理">Champions Management</span></h1>
             <div>
                 <a href="edit_champion.php" class="btn btn-primary"><span data-en="+ Add New Champion" data-zh="+ 添加新冠军">+ Add New Champion</span></a>
-                <a href="../champions.php" class="view-link" target="_blank" style="margin-left: 15px;">👁️ <span data-en="View Public Page" data-zh="查看公开页面">View Public Page</span></a>
+                <a href="../competitors" class="view-link" target="_blank" style="margin-left: 15px;">👁️ <span data-en="View Public Page" data-zh="查看公开页面">View Public Page</span></a>
             </div>
         </div>
         

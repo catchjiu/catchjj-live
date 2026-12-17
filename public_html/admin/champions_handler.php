@@ -27,6 +27,9 @@ switch ($action) {
         $display_order = intval($_POST['display_order'] ?? 0);
         $is_active     = isset($_POST['is_active']) ? 1 : 0;
         $portrait_image = $_POST['portrait_image'] ?? null;
+        // biggest_win is NOT NULL with no default (legacy column, no longer in the form).
+        // Without a value, STRICT_TRANS_TABLES rejects new rows (Field 'biggest_win' doesn't have a default value).
+        $biggest_win   = trim($_POST['biggest_win'] ?? '');
 
         // Validate champion_type
         if (!in_array($champion_type, ['child', 'adult'])) {
@@ -62,21 +65,30 @@ switch ($action) {
         } else {
             // Create new champion
             if ($portrait_image) {
-                $sql  = "INSERT INTO champions (name, belt_level, champion_type, medals_gold, medals_silver, medals_bronze, portrait_image, display_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                $sql  = "INSERT INTO champions (name, belt_level, champion_type, medals_gold, medals_silver, medals_bronze, portrait_image, display_order, is_active, biggest_win) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
                 $stmt = mysqli_prepare($link, $sql);
                 if ($stmt) {
-                    mysqli_stmt_bind_param($stmt, "sssiiisii", $name, $belt_level, $champion_type, $medals_gold, $medals_silver, $medals_bronze, $portrait_image, $display_order, $is_active);
+                    mysqli_stmt_bind_param($stmt, "sssiiisiis", $name, $belt_level, $champion_type, $medals_gold, $medals_silver, $medals_bronze, $portrait_image, $display_order, $is_active, $biggest_win);
                 }
             } else {
-                $sql  = "INSERT INTO champions (name, belt_level, champion_type, medals_gold, medals_silver, medals_bronze, display_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+                $sql  = "INSERT INTO champions (name, belt_level, champion_type, medals_gold, medals_silver, medals_bronze, display_order, is_active, biggest_win) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
                 $stmt = mysqli_prepare($link, $sql);
                 if ($stmt) {
-                    mysqli_stmt_bind_param($stmt, "sssiiiii", $name, $belt_level, $champion_type, $medals_gold, $medals_silver, $medals_bronze, $display_order, $is_active);
+                    mysqli_stmt_bind_param($stmt, "sssiiiiis", $name, $belt_level, $champion_type, $medals_gold, $medals_silver, $medals_bronze, $display_order, $is_active, $biggest_win);
                 }
             }
         }
         
-        if ($stmt && mysqli_stmt_execute($stmt)) {
+        $saved = false;
+        if ($stmt) {
+            try {
+                $saved = mysqli_stmt_execute($stmt);
+            } catch (mysqli_sql_exception $e) {
+                error_log('champions_handler save failed: ' . $e->getMessage());
+                $saved = false;
+            }
+        }
+        if ($saved) {
             $action_type = !empty($id) ? 'updated' : 'created';
             header('Location: manage_champions.php?success=1&action=' . $action_type);
             exit;

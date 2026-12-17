@@ -1,7 +1,7 @@
 <?php
 /**
- * Champions Viewer Page
- * Displays all academy champions with their achievements
+ * Competitors Viewer Page (formerly /champions)
+ * Displays the academy's competitors
  */
 
 ini_set('display_errors', 0);
@@ -23,9 +23,6 @@ $sql = "SELECT
             id,
             name,
             belt_level,
-            medals_gold,
-            medals_silver,
-            medals_bronze,
             portrait_image,
             display_order,
             champion_type
@@ -61,20 +58,22 @@ mysqli_close($link);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php require_once __DIR__ . '/google_analytics.php'; ?>
-    <title>Champions — Catch JJ</title>
+    <title>Competitors — Catch JJ</title>
+    <meta name="description" content="Meet the Catch Jiu Jitsu competitors who represent our Kaohsiung academy.">
+    <link rel="canonical" href="https://catchjj.com/competitors">
     <link rel="icon" type="image/png" href="favicon.png">
-    <meta property="og:title" content="Champions - CATCH JIU JITSU ACADEMY">
-    <meta property="og:description" content="Meet our academy champions and their greatest achievements">
+    <meta property="og:title" content="Competitors - CATCH JIU JITSU ACADEMY">
+    <meta property="og:description" content="Meet the Catch Jiu Jitsu competitors who represent our Kaohsiung academy">
     <meta property="og:image" content="https://catchjj.com/og-champ.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:type" content="image/png">
-    <meta property="og:url" content="https://catchjj.com/champions.php">
+    <meta property="og:url" content="https://catchjj.com/competitors">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Catch Jiu Jitsu">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Champions - CATCH JIU JITSU ACADEMY">
-    <meta name="twitter:description" content="Meet our academy champions and their greatest achievements">
+    <meta name="twitter:title" content="Competitors - CATCH JIU JITSU ACADEMY">
+    <meta name="twitter:description" content="Meet the Catch Jiu Jitsu competitors who represent our Kaohsiung academy">
     <meta name="twitter:image" content="https://catchjj.com/og-champ.png">
     <script>
         tailwind.config = {
@@ -126,7 +125,7 @@ mysqli_close($link);
                 <button id="lang-zh" class="px-1 hover:text-slate-300 transition">中文</button>
             </div>
             <svg class="w-4 h-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
-            <span class="text-sm font-semibold text-slate-200 lang" data-lang-en="Champions" data-lang-zh="冠軍">Champions</span>
+            <span class="text-sm font-semibold text-slate-200 lang" data-lang-en="Competitors" data-lang-zh="選手">Competitors</span>
         </div>
     </header>
 
@@ -138,7 +137,7 @@ mysqli_close($link);
                 <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                 <span class="lang" data-lang-en="Academy Honours" data-lang-zh="學院榮譽">Academy Honours</span>
             </div>
-            <h1 class="text-4xl md:text-6xl font-black text-white tracking-tight mb-3 lang" data-lang-en="Our Champions" data-lang-zh="我們的冠軍">Our Champions</h1>
+            <h1 class="text-4xl md:text-6xl font-black text-white tracking-tight mb-3 lang" data-lang-en="Our Competitors" data-lang-zh="我們的選手">Our Competitors</h1>
             <p class="text-slate-500 text-base md:text-lg max-w-xl mx-auto lang" data-lang-en="The athletes who represent Catch JJ on the competition floor." data-lang-zh="代表 Catch JJ 在競技場上披荊斬棘的運動員。">The athletes who represent Catch JJ on the competition floor.</p>
         </div>
     </div>
@@ -148,11 +147,11 @@ mysqli_close($link);
 
         <!-- Filter pills -->
         <div class="flex items-center gap-2 mb-8 flex-wrap">
-            <a href="champions.php" class="filter-pill <?php echo $type_filter === '' ? 'active' : ''; ?>"><span class="lang" data-lang-en="All" data-lang-zh="全部">All</span></a>
-            <a href="champions.php?type=adult" class="filter-pill <?php echo $type_filter === 'adult' ? 'active' : ''; ?>"><span class="lang" data-lang-en="Adults" data-lang-zh="成人">Adults</span></a>
-            <a href="champions.php?type=child" class="filter-pill <?php echo $type_filter === 'child' ? 'active' : ''; ?>"><span class="lang" data-lang-en="Children" data-lang-zh="兒童">Children</span></a>
+            <a href="competitors.php" class="filter-pill <?php echo $type_filter === '' ? 'active' : ''; ?>"><span class="lang" data-lang-en="All" data-lang-zh="全部">All</span></a>
+            <a href="competitors.php?type=adult" class="filter-pill <?php echo $type_filter === 'adult' ? 'active' : ''; ?>"><span class="lang" data-lang-en="Adults" data-lang-zh="成人">Adults</span></a>
+            <a href="competitors.php?type=child" class="filter-pill <?php echo $type_filter === 'child' ? 'active' : ''; ?>"><span class="lang" data-lang-en="Children" data-lang-zh="兒童">Children</span></a>
             <?php if (!empty($champions)): ?>
-            <span class="ml-auto text-xs text-slate-600"><?php echo count($champions); ?> <span class="lang" data-lang-en="champion<?php echo count($champions) !== 1 ? 's' : ''; ?>" data-lang-zh="位冠軍">champion<?php echo count($champions) !== 1 ? 's' : ''; ?></span></span>
+            <span class="ml-auto text-xs text-slate-600"><?php echo count($champions); ?> <span class="lang" data-lang-en="competitor<?php echo count($champions) !== 1 ? 's' : ''; ?>" data-lang-zh="位選手">competitor<?php echo count($champions) !== 1 ? 's' : ''; ?></span></span>
             <?php endif; ?>
         </div>
 
@@ -164,10 +163,10 @@ mysqli_close($link);
         <?php elseif (empty($champions)): ?>
         <div class="dash-card p-16 text-center">
             <svg class="w-14 h-14 text-slate-800 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
-            <h2 class="text-xl font-bold text-slate-300 mb-2 lang" data-lang-en="No Champions Found" data-lang-zh="暫無冠軍資料">No Champions Found</h2>
-            <p class="text-slate-600 mb-6 lang" data-lang-en="<?php echo $type_filter ? 'No ' . ucfirst($type_filter) . ' champions found.' : 'Check back soon.'; ?>" data-lang-zh="<?php echo $type_filter ? '暫無' . ($type_filter === 'child' ? '兒童' : '成人') . '冠軍資料。' : '敬請期待。'; ?>"><?php echo $type_filter ? 'No ' . ucfirst($type_filter) . ' champions found.' : 'Check back soon.'; ?></p>
+            <h2 class="text-xl font-bold text-slate-300 mb-2 lang" data-lang-en="No Competitors Found" data-lang-zh="暫無選手資料">No Competitors Found</h2>
+            <p class="text-slate-600 mb-6 lang" data-lang-en="<?php echo $type_filter ? 'No ' . ucfirst($type_filter) . ' competitors found.' : 'Check back soon.'; ?>" data-lang-zh="<?php echo $type_filter ? '暫無' . ($type_filter === 'child' ? '兒童' : '成人') . '選手資料。' : '敬請期待。'; ?>"><?php echo $type_filter ? 'No ' . ucfirst($type_filter) . ' competitors found.' : 'Check back soon.'; ?></p>
             <?php if ($type_filter): ?>
-            <a href="champions.php" class="text-sm text-accent hover:text-accent/80 transition lang" data-lang-en="View All Champions" data-lang-zh="查看所有冠軍">View All Champions</a>
+            <a href="competitors.php" class="text-sm text-accent hover:text-accent/80 transition lang" data-lang-en="View All Competitors" data-lang-zh="查看所有選手">View All Competitors</a>
             <?php endif; ?>
         </div>
 
@@ -205,36 +204,6 @@ mysqli_close($link);
                     <h2 class="font-bold text-slate-100 text-base uppercase tracking-wide leading-tight mb-3">
                         <?php echo htmlspecialchars($champion['name']); ?>
                     </h2>
-                    <?php
-                    $g = (int)$champion['medals_gold'];
-                    $s = (int)$champion['medals_silver'];
-                    $b = (int)$champion['medals_bronze'];
-                    if ($g + $s + $b > 0):
-                    ?>
-                    <div class="mt-auto pt-3 border-t border-white/5">
-                        <p class="text-xs font-semibold text-slate-600 uppercase tracking-widest mb-2 lang" data-lang-en="Medals" data-lang-zh="獎牌">Medals</p>
-                        <div class="flex gap-2 flex-wrap">
-                            <?php if ($g > 0): ?>
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold"
-                                  style="background:rgba(212,175,55,0.15);color:#d4af37;border:1px solid rgba(212,175,55,0.35);">
-                                🥇 <?php echo $g; ?>
-                            </span>
-                            <?php endif; ?>
-                            <?php if ($s > 0): ?>
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold"
-                                  style="background:rgba(156,163,175,0.15);color:#9ca3af;border:1px solid rgba(156,163,175,0.35);">
-                                🥈 <?php echo $s; ?>
-                            </span>
-                            <?php endif; ?>
-                            <?php if ($b > 0): ?>
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold"
-                                  style="background:rgba(180,120,60,0.15);color:#c97c44;border:1px solid rgba(180,120,60,0.35);">
-                                🥉 <?php echo $b; ?>
-                            </span>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                    <?php endif; ?>
                 </div>
             </div>
             <?php endforeach; ?>

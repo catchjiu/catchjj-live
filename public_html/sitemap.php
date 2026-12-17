@@ -15,7 +15,7 @@ $staticUrls = [
     ['/index-zh',         'weekly',  '1.0'],
     ['/blog',             'daily',   '0.9'],
     ['/attendance_public','daily',   '0.8'],
-    ['/champions',        'weekly',  '0.8'],
+    ['/competitors',        'weekly',  '0.8'],
     ['/events_public',    'daily',   '0.8'],
     ['/competition',      'weekly',  '0.8'],
 ];
