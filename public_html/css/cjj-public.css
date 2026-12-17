@@ -452,3 +452,26 @@ body.cjj-public label:has(> input[type="checkbox"]) {
 @media (max-width: 420px) {
     .cjj-public-main { padding: 1rem 0.85rem 2.5rem; }
 }
+
+/* Review fixes: readable light buttons and info header on the dark theme */
+body.cjj-public .btn-light {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+    color: #f1f5f9 !important;
+}
+body.cjj-public .btn-light:hover,
+body.cjj-public .btn-light:focus-visible {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+}
+body.cjj-public .card-header.bg-info {
+    background: rgba(139, 92, 246, 0.28) !important;
+    color: #f8fafc !important;
+}
+
+/* Review fix: logged-in header overflowed on phones (attendance leaderboard) */
+@media (max-width: 520px) {
+    body.cjj-public .cjj-auth-header-actions .cjj-muted {
+        display: none;
+    }
+}
