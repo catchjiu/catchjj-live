@@ -2072,6 +2072,9 @@ function gearShopExportToSheets($link)
     $decoded = json_decode((string) $response, true);
     if (!is_array($decoded)) {
         error_log('gear-shop sheets export: unexpected response, HTTP ' . $httpCode);
+        if (in_array($httpCode, [401, 403], true)) {
+            return ['ok' => false, 'error' => 'sheets_access_denied', 'message' => 'Google Sheets refused access (HTTP ' . $httpCode . '). In Apps Script, redeploy the web app with "Who has access" set to "Anyone".'];
+        }
         return ['ok' => false, 'error' => 'bad_response', 'message' => 'Google Sheets returned an unexpected response (HTTP ' . $httpCode . ').'];
     }
     if (empty($decoded['ok'])) {
