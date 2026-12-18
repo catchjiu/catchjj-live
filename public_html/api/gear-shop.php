@@ -15,7 +15,6 @@
  * Admin (member-update app):
  *   GET  ?view=staff             products, orders, counts
  *   GET  ?view=staff&summary=1   open-order counts only
- *   POST export_sheets                push all orders to the Google Sheet
  *   POST save_product | adjust_stock | set_active | set_status | delete_product
  *   POST multipart image        upload a product photo
  */
@@ -202,21 +201,6 @@ try {
 
     if (!$isStaff) {
         gearShopJson(['success' => false, 'error' => 'unauthorized', 'message' => 'Unauthorized'], 401);
-    }
-
-    if ($action === 'export_sheets') {
-        $exported = gearShopExportToSheets($link);
-        if (!$exported['ok']) {
-            $code = ($exported['error'] ?? '') === 'not_configured' ? 503 : 502;
-            gearShopJson(['success' => false, 'error' => $exported['error'], 'message' => $exported['message']], $code);
-        }
-        gearShopJson([
-            'success' => true,
-            'sheet_url' => $exported['sheet_url'],
-            'tabs' => $exported['tabs'],
-            'counts' => $exported['counts'],
-            'exported_at' => $exported['exported_at'],
-        ]);
     }
 
     if ($action === 'save_product') {
