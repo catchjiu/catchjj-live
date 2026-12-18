@@ -95,18 +95,53 @@ function trial_should_send_reminder_now(array $row, DateTimeImmutable $now): boo
     return true;
 }
 
+/** Hours after class end before the post-class follow-up goes out. */
+const TRIAL_FOLLOWUP_DELAY_HOURS = 2;
+/** Latest, in hours after class end, that a missed cron tick may still catch up. */
+const TRIAL_FOLLOWUP_CATCHUP_HOURS = 24;
+
+function trial_class_end(string $bookingDate, string $startTime, string $endTime): DateTimeImmutable
+{
+    $start = trial_class_start($bookingDate, $startTime);
+    if (trim($endTime) === '') {
+        return $start->modify('+1 hour');
+    }
+    $end = trial_class_start($bookingDate, $endTime);
+    if ($end <= $start) {
+        // Class runs past midnight.
+        $end = $end->modify('+1 day');
+    }
+    return $end;
+}
+
+/**
+ * Post-class follow-up: send 2 hours after the class end (Taipei), and only if
+ * the class ended no more than 24 hours ago, so old historical trials are never
+ * emailed. Not for cancelled / no-show rows, already-sent rows, or rows where
+ * staff chose "Don't send follow-up" (skip_followup).
+ */
 function trial_should_send_followup_now(array $row, DateTimeImmutable $now): bool
 {
     $status = (string) ($row['status'] ?? '');
-    if ($status === '' || in_array($status, ['cancelled', 'no_show'], true)) {
+    if (!in_array($status, ['scheduled', 'attended'], true)) {
         return false;
     }
     if (!empty($row['followup_sent_at'])) {
         return false;
     }
-    if ((int) $now->format('G') < 10) {
+    if (!empty($row['skip_followup'])) {
         return false;
     }
-    $yesterday = $now->modify('-1 day')->format('Y-m-d');
-    return (string) $row['booking_date'] === $yesterday;
+    $end = trial_class_end(
+        (string) $row['booking_date'],
+        (string) ($row['start_time'] ?? ''),
+        (string) ($row['end_time'] ?? '')
+    );
+    if ($now < $end->modify('+' . TRIAL_FOLLOWUP_DELAY_HOURS . ' hours')) {
+        return false;
+    }
+    if ($now > $end->modify('+' . TRIAL_FOLLOWUP_CATCHUP_HOURS . ' hours')) {
+        return false;
+    }
+    return true;
 }

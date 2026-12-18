@@ -1055,3 +1055,103 @@ function trial_slot_occupancy(mysqli $link, int $classId, string $bookingDate): 
     $cache[$key] = ['members' => $members, 'trials' => $trials, 'capacity' => $capacity];
     return $cache[$key];
 }
+
+/**
+ * True if staff chose "Don't send follow-up" on any row of this party
+ * (same trial_member_id + class_id + booking_date, siblings included, any status).
+ */
+function trial_party_followup_skipped(mysqli $link, array $booking): bool
+{
+    if (!trial_column_exists($link, 'trial_bookings', 'skip_followup')) {
+        return false;
+    }
+    $memberId = (int) ($booking['trial_member_id'] ?? 0);
+    $classId = (int) ($booking['class_id'] ?? 0);
+    $date = (string) ($booking['booking_date'] ?? '');
+    if ($memberId <= 0 || $classId <= 0 || $date === '') {
+        return !empty($booking['skip_followup']);
+    }
+    $stmt = mysqli_prepare(
+        $link,
+        'SELECT COUNT(*) AS c FROM trial_bookings
+         WHERE trial_member_id = ? AND class_id = ? AND booking_date = ? AND skip_followup = 1'
+    );
+    if (!$stmt) {
+        return false;
+    }
+    mysqli_stmt_bind_param($stmt, 'iis', $memberId, $classId, $date);
+    mysqli_stmt_execute($stmt);
+    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+    return ((int) ($row['c'] ?? 0)) > 0;
+}
+
+/**
+ * Set or clear skip_followup for the whole party of a trial booking.
+ *
+ * @return array{ok:bool,booking_id:int,skip_followup:int,followup_sent:bool,party_ids:list<int>,error?:string}
+ */
+function trial_set_party_followup_skip(mysqli $link, int $bookingId, bool $skip): array
+{
+    $fail = static fn(string $e): array => ['ok' => false, 'booking_id' => $bookingId, 'skip_followup' => 0, 'followup_sent' => false, 'party_ids' => [], 'error' => $e];
+    if (!trial_column_exists($link, 'trial_bookings', 'skip_followup')) {
+        return $fail('not_migrated');
+    }
+    $stmt = mysqli_prepare($link, 'SELECT id, trial_member_id, class_id, booking_date FROM trial_bookings WHERE id = ? LIMIT 1');
+    if (!$stmt) {
+        return $fail('db');
+    }
+    mysqli_stmt_bind_param($stmt, 'i', $bookingId);
+    mysqli_stmt_execute($stmt);
+    $b = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+    if (!$b) {
+        return $fail('not_found');
+    }
+    $memberId = (int) $b['trial_member_id'];
+    $classId = (int) $b['class_id'];
+    $date = (string) $b['booking_date'];
+
+    $sentStmt = mysqli_prepare(
+        $link,
+        'SELECT COUNT(*) AS c FROM trial_bookings
+         WHERE trial_member_id = ? AND class_id = ? AND booking_date = ? AND followup_sent_at IS NOT NULL'
+    );
+    mysqli_stmt_bind_param($sentStmt, 'iis', $memberId, $classId, $date);
+    mysqli_stmt_execute($sentStmt);
+    $sentRow = mysqli_fetch_assoc(mysqli_stmt_get_result($sentStmt));
+    mysqli_stmt_close($sentStmt);
+    $alreadySent = ((int) ($sentRow['c'] ?? 0)) > 0;
+
+    if ($skip) {
+        $at = trial_now()->format('Y-m-d H:i:s');
+        $sql = 'UPDATE trial_bookings SET skip_followup = 1, followup_skipped_at = ?
+                WHERE trial_member_id = ? AND class_id = ? AND booking_date = ?';
+        $up = mysqli_prepare($link, $sql);
+        mysqli_stmt_bind_param($up, 'siis', $at, $memberId, $classId, $date);
+    } else {
+        if ($alreadySent) {
+            return $fail('already_sent');
+        }
+        $sql = 'UPDATE trial_bookings SET skip_followup = 0, followup_skipped_at = NULL
+                WHERE trial_member_id = ? AND class_id = ? AND booking_date = ?';
+        $up = mysqli_prepare($link, $sql);
+        mysqli_stmt_bind_param($up, 'iis', $memberId, $classId, $date);
+    }
+    if (!$up || !mysqli_stmt_execute($up)) {
+        return $fail('db');
+    }
+    mysqli_stmt_close($up);
+
+    $ids = [];
+    $idStmt = mysqli_prepare($link, 'SELECT id FROM trial_bookings WHERE trial_member_id = ? AND class_id = ? AND booking_date = ?');
+    mysqli_stmt_bind_param($idStmt, 'iis', $memberId, $classId, $date);
+    mysqli_stmt_execute($idStmt);
+    $res = mysqli_stmt_get_result($idStmt);
+    while ($r = mysqli_fetch_assoc($res)) {
+        $ids[] = (int) $r['id'];
+    }
+    mysqli_stmt_close($idStmt);
+
+    return ['ok' => true, 'booking_id' => $bookingId, 'skip_followup' => $skip ? 1 : 0, 'followup_sent' => $alreadySent, 'party_ids' => $ids];
+}

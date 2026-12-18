@@ -104,7 +104,9 @@ try {
 
     // Fetch trial bookings (include no_show so they stay visible after marking)
     $joinSiblings = trial_column_exists($link, 'trial_bookings', 'trial_sibling_id') && trial_siblings_ready($link);
-    $trial_bookings_sql = "SELECT tb.id AS booking_id, tb.status,
+    $hasFollowupSkip = trial_column_exists($link, 'trial_bookings', 'skip_followup');
+    $trial_bookings_sql = "SELECT tb.id AS booking_id, tb.status, tb.trial_member_id, tb.followup_sent_at,
+                          " . ($hasFollowupSkip ? "tb.skip_followup" : "0 AS skip_followup") . ",
                           CONCAT(tm.first_name, ' ', tm.last_name) AS account_name,
                           CONCAT(tm.first_name, ' ', tm.last_name) AS member_name,
                           'trial' as booking_type";
@@ -116,7 +118,7 @@ try {
     if ($joinSiblings) {
         $trial_bookings_sql .= " LEFT JOIN trial_siblings ts ON ts.id = tb.trial_sibling_id";
     }
-    $trial_bookings_sql .= " WHERE tb.class_id = ? AND tb.booking_date = ? AND tb.status IN ('scheduled','no_show')";
+    $trial_bookings_sql .= " WHERE tb.class_id = ? AND tb.booking_date = ? AND tb.status IN ('scheduled','attended','no_show')";
     
     if ($stmt = mysqli_prepare($link, $trial_bookings_sql)) {
         mysqli_stmt_bind_param($stmt, "is", $class_id, $date);
@@ -131,11 +133,40 @@ try {
                 $row['profile_picture_url'] = 'https://placehold.co/100x100/fbbf24/000000?text=' . urlencode(substr($row['member_name'], 0, 1));
                 $row['belt_color'] = null;
                 $row['belt_stripes'] = 0;
+                $row['skip_followup'] = (int) ($row['skip_followup'] ?? 0);
+                $row['followup_sent'] = !empty($row['followup_sent_at']);
+                unset($row['followup_sent_at']);
                 $bookings[] = $row;
             }
         }
         mysqli_stmt_close($stmt);
     }
+
+    // Follow-up is per party (trial account + class + date): mirror flags across sibling rows.
+    $partySkip = [];
+    $partySent = [];
+    foreach ($bookings as $row) {
+        if (($row['booking_type'] ?? '') !== 'trial') {
+            continue;
+        }
+        $k = (int) ($row['trial_member_id'] ?? 0);
+        if (!empty($row['skip_followup'])) {
+            $partySkip[$k] = true;
+        }
+        if (!empty($row['followup_sent'])) {
+            $partySent[$k] = true;
+        }
+    }
+    foreach ($bookings as &$row) {
+        if (($row['booking_type'] ?? '') !== 'trial') {
+            continue;
+        }
+        $k = (int) ($row['trial_member_id'] ?? 0);
+        $row['skip_followup'] = isset($partySkip[$k]) ? 1 : 0;
+        $row['followup_sent'] = isset($partySent[$k]);
+        unset($row['trial_member_id']);
+    }
+    unset($row);
 
     $capacity = 0;
     $cap_sql = 'SELECT capacity FROM classes WHERE id = ? LIMIT 1';

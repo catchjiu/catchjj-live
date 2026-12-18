@@ -8,8 +8,12 @@
  * Reminder: 20:00 Asia/Taipei the evening before if class starts before 10:00;
  * otherwise 08:00 on class day. Never after class start, never if booked after
  * the send window, never if booked less than ~1 hour before class.
- * Follow-up: 10:00 Asia/Taipei the day after class, only if booking_date is
- * exactly yesterday and status is not cancelled or no_show.
+ * Follow-up: 2 hours after the class end (Asia/Taipei), only if the class ended
+ * within the last 24 hours, status is scheduled or attended, followup_sent_at is
+ * NULL and staff did not set skip_followup. One email per party
+ * (trial_member_id + class_id + booking_date); a skip on any party row blocks it.
+ * --dry-run lists the follow-ups that would be sent (booking ids only) without
+ * claiming rows or sending mail.
  * Dates/times are computed in PHP (Taipei), never SQL NOW()/CURDATE().
  * CLI only. Overlap-safe via flock + GET_LOCK + atomic sent_at claim.
  */
@@ -58,11 +62,12 @@ $release = static function () use ($link, $lockFh): void {
     fclose($lockFh);
 };
 
+$dryRun = in_array('--dry-run', $argv ?? [], true);
 $now = trial_now();
 $today = $now->format('Y-m-d');
 $yesterday = $now->modify('-1 day')->format('Y-m-d');
 $tomorrow = $now->modify('+1 day')->format('Y-m-d');
-$sent = ['reminder' => 0, 'followup' => 0, 'skipped' => 0];
+$sent = ['reminder' => 0, 'followup' => 0, 'skipped' => 0, 'followup_skipped' => 0];
 
 $sql = "SELECT tb.*,
                c.name, c.name_zh, c.start_time, c.end_time, c.day_of_week,
@@ -92,7 +97,7 @@ if (!$res) {
 while ($row = mysqli_fetch_assoc($res)) {
     $id = (int) $row['id'];
 
-    if (trial_should_send_reminder_now($row, $now)) {
+    if (!$dryRun && trial_should_send_reminder_now($row, $now)) {
         if (!trial_claim_party_column($link, $row, 'reminder_sent_at')) {
             $sent['skipped']++;
             continue;
@@ -106,28 +111,84 @@ while ($row = mysqli_fetch_assoc($res)) {
         continue;
     }
 
-    if (trial_should_send_followup_now($row, $now)) {
-        if (!trial_claim_party_column($link, $row, 'followup_sent_at')) {
-            $sent['skipped']++;
-            continue;
-        }
-        if (trial_send_followup_email($link, $row)) {
-            $sent['followup']++;
-        } else {
-            trial_unclaim_party_column($link, $row, 'followup_sent_at');
-            $sent['skipped']++;
-        }
-        continue;
-    }
-
     $sent['skipped']++;
 }
 mysqli_free_result($res);
 mysqli_stmt_close($stmt);
+
+// ── Post-class follow-up (2h after class end, catch-up up to 24h after end) ──
+$hasSkip = trial_column_exists($link, 'trial_bookings', 'skip_followup');
+$fromDate = $now->modify('-2 days')->format('Y-m-d');
+$fuSql = "SELECT tb.*,
+               c.name, c.name_zh, c.start_time, c.end_time, c.day_of_week,
+               tm.first_name, tm.last_name, tm.email, tm.phone_number, tm.line_id,
+               tm.member_type, tm.language
+        FROM trial_bookings tb
+        JOIN classes c ON c.id = tb.class_id
+        JOIN trial_members tm ON tm.id = tb.trial_member_id
+        WHERE tb.status IN ('scheduled', 'attended')
+          AND tb.followup_sent_at IS NULL
+          AND tb.booking_date BETWEEN ? AND ?
+        ORDER BY tb.trial_member_id, tb.class_id, tb.booking_date, tb.id";
+$fuStmt = mysqli_prepare($link, $fuSql);
+if (!$fuStmt) {
+    fwrite(STDERR, mysqli_error($link) . "\n");
+    $release();
+    exit(1);
+}
+mysqli_stmt_bind_param($fuStmt, 'ss', $fromDate, $today);
+mysqli_stmt_execute($fuStmt);
+$fuRes = mysqli_stmt_get_result($fuStmt);
+$doneParties = [];
+$dryWould = [];
+while ($fuRes && ($row = mysqli_fetch_assoc($fuRes))) {
+    $partyKey = (int) $row['trial_member_id'] . '|' . (int) $row['class_id'] . '|' . (string) $row['booking_date'];
+    if (isset($doneParties[$partyKey])) {
+        continue;
+    }
+    if (!trial_should_send_followup_now($row, $now)) {
+        continue;
+    }
+    $doneParties[$partyKey] = true;
+    if ($hasSkip && trial_party_followup_skipped($link, $row)) {
+        $sent['followup_skipped']++;
+        continue;
+    }
+    if ($dryRun) {
+        $dryWould[] = [
+            'booking_id' => (int) $row['id'],
+            'class_id' => (int) $row['class_id'],
+            'booking_date' => (string) $row['booking_date'],
+            'end_time' => (string) $row['end_time'],
+            'status' => (string) $row['status'],
+            'lang' => trial_followup_language($row),
+        ];
+        continue;
+    }
+    if (!trial_claim_party_column($link, $row, 'followup_sent_at')) {
+        $sent['skipped']++;
+        continue;
+    }
+    if (trial_send_followup_email($link, $row)) {
+        $sent['followup']++;
+    } else {
+        trial_unclaim_party_column($link, $row, 'followup_sent_at');
+        $sent['skipped']++;
+    }
+}
+if ($fuRes) {
+    mysqli_free_result($fuRes);
+}
+mysqli_stmt_close($fuStmt);
 $release();
 
-echo json_encode([
+$out = [
     'success' => true,
     'taipei' => $now->format('Y-m-d H:i:s'),
     'sent' => $sent,
-], JSON_UNESCAPED_SLASHES) . PHP_EOL;
+];
+if ($dryRun) {
+    $out['dry_run'] = true;
+    $out['followup_would_send'] = $dryWould;
+}
+echo json_encode($out, JSON_UNESCAPED_SLASHES) . PHP_EOL;
