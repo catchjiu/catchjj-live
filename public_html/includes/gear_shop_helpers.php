@@ -1775,3 +1775,319 @@ function gearShopStoreImage(array $file)
         'image_src' => gearShopPublicImage($stored),
     ];
 }
+
+/**
+ * Export to Google Sheets (Shop Desk button).
+ * Builds Size Tally / Pre-Orders / Training Gear tabs and posts them to the
+ * Apps Script web app configured by GEAR_SHEETS_WEBHOOK_URL + GEAR_SHEETS_WEBHOOK_TOKEN.
+ */
+
+function gearShopEnvValue($name)
+{
+    $value = getenv($name);
+    if ($value === false || $value === '') {
+        $value = $_ENV[$name] ?? ($_SERVER[$name] ?? '');
+    }
+    return trim((string) $value);
+}
+
+function gearShopFetchAllOrdersForExport($link)
+{
+    $sql = gearShopOrderSelect() . " WHERE o.status <> 'cancelled'"
+        . " ORDER BY FIELD(o.status, 'new', 'paid', 'done'), o.created_at DESC, o.id DESC";
+    $result = mysqli_query($link, $sql);
+    if (!$result) {
+        throw new Exception('Could not load orders.');
+    }
+    return gearShopRowsToOrders($link, $result);
+}
+
+function gearShopLower($value)
+{
+    $value = (string) $value;
+    return function_exists('mb_strtolower') ? mb_strtolower($value) : strtolower($value);
+}
+
+function gearShopExportTime($value)
+{
+    $value = trim((string) ($value ?? ''));
+    if ($value === '' || strpos($value, '0000-00-00') === 0) {
+        return '';
+    }
+    try {
+        // The database stores these timestamps in UTC; show them in Taipei time.
+        $dt = new DateTime($value, new DateTimeZone('UTC'));
+        $dt->setTimezone(new DateTimeZone('Asia/Taipei'));
+        return $dt->format('Y-m-d H:i');
+    } catch (Exception $e) {
+        return $value;
+    }
+}
+
+function gearShopExportText($value)
+{
+    $value = (string) ($value ?? '');
+    // Keep phones, LINE IDs and codes as plain text (never a formula).
+    if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true)) {
+        return "'" . $value;
+    }
+    return $value;
+}
+
+function gearShopExportStatusLabel($status)
+{
+    if ($status === 'new') {
+        return 'Waiting for payment';
+    }
+    if ($status === 'paid') {
+        return 'Ready to hand over';
+    }
+    if ($status === 'done') {
+        return 'Handed over';
+    }
+    return ucfirst((string) $status);
+}
+
+function gearShopExportPaymentLabel($method)
+{
+    return $method === 'cash' ? 'Cash' : ($method === 'bank_transfer' ? 'Bank transfer' : (string) $method);
+}
+
+function gearShopSizeRank($label)
+{
+    $label = trim((string) $label);
+    $group = 0;
+    if (preg_match('/^male\b/i', $label)) {
+        $group = 1;
+    } elseif (preg_match('/^(female|women)\b/i', $label)) {
+        $group = 2;
+    } elseif (preg_match('/^(kids?|youth|junior)\b/i', $label)) {
+        $group = 3;
+    }
+    $order = ['XXXS' => 0, 'XXS' => 1, 'XS' => 2, 'S' => 3, 'M' => 4, 'L' => 5, 'XL' => 6, 'XXL' => 7, '2XL' => 7, 'XXXL' => 8, '3XL' => 8, 'XXXXL' => 9, '4XL' => 9];
+    $parts = preg_split('/\s+/', strtoupper($label));
+    $last = end($parts);
+    if (isset($order[$last])) {
+        return [$group, $order[$last], 0.0, $label];
+    }
+    if (is_numeric($last)) {
+        return [$group, 20, (float) $last, $label];
+    }
+    if (preg_match('/^(\d+)/', (string) $last, $m)) {
+        return [$group, 20, (float) $m[1], $label];
+    }
+    return [$group, 40, 0.0, $label];
+}
+
+function gearShopBuildSheetsPayload($link)
+{
+    $orders = gearShopFetchAllOrdersForExport($link);
+
+    $tally = [];
+    $catalogRows = ['preorder' => [], 'gear' => []];
+    $counts = ['preorder' => 0, 'gear' => 0, 'lines' => 0];
+
+    foreach ($orders as $order) {
+        $catalog = gearShopNormalizeCatalog($order['catalog'] ?? 'gear');
+        $counts[$catalog]++;
+        $status = (string) $order['status'];
+        $statusRank = ['new' => 0, 'paid' => 1, 'done' => 2][$status] ?? 3;
+        $items = $order['items'] ?: [['product_name' => '', 'size_label' => '', 'qty' => 0, 'unit_price' => 0]];
+        foreach ($items as $item) {
+            $counts['lines']++;
+            $qty = (int) ($item['qty'] ?? 0);
+            $lineTotal = round($qty * (float) ($item['unit_price'] ?? 0), 2);
+            $product = trim((string) ($item['product_name'] ?? ''));
+            $size = trim((string) ($item['size_label'] ?? ''));
+
+            $key = $catalog . "\0" . gearShopLower($product) . "\0" . gearShopLower($size);
+            if (!isset($tally[$key])) {
+                $tally[$key] = [
+                    'catalog' => $catalog,
+                    'product' => $product,
+                    'size' => $size,
+                    'new' => 0, 'paid' => 0, 'done' => 0,
+                    'paid_rev' => 0.0, 'pending_rev' => 0.0,
+                ];
+            }
+            if (isset($tally[$key][$status])) {
+                $tally[$key][$status] += $qty;
+            }
+            if ($status === 'new') {
+                $tally[$key]['pending_rev'] += $lineTotal;
+            } elseif ($status === 'paid' || $status === 'done') {
+                $tally[$key]['paid_rev'] += $lineTotal;
+            }
+
+            $catalogRows[$catalog][] = [
+                'rank' => $statusRank,
+                'created' => (string) $order['created_at'],
+                'id' => (int) $order['id'],
+                'row' => [
+                    gearShopExportText((string) $order['id']),
+                    gearShopExportStatusLabel($status),
+                    (string) ($order['member_name'] ?? ''),
+                    (string) (($order['nickname'] ?? '') !== '' ? $order['nickname'] : ($order['chinese_name'] ?? '')),
+                    !empty($order['is_guest']) ? 'Guest' : 'Member',
+                    gearShopExportText($order['phone'] ?? ''),
+                    gearShopExportText($order['line_id'] ?? ''),
+                    $product,
+                    $size,
+                    $qty,
+                    $lineTotal,
+                    round((float) $order['total'], 2),
+                    gearShopExportPaymentLabel($order['payment_method'] ?? ''),
+                    gearShopExportText($order['last_five'] ?? ''),
+                    gearShopExportTime($order['created_at'] ?? ''),
+                    gearShopExportTime($order['paid_at'] ?? ''),
+                    gearShopExportTime($order['completed_at'] ?? ''),
+                ],
+            ];
+        }
+    }
+
+    $tally = array_values($tally);
+    usort($tally, function ($a, $b) {
+        $ca = $a['catalog'] === 'preorder' ? 0 : 1;
+        $cb = $b['catalog'] === 'preorder' ? 0 : 1;
+        if ($ca !== $cb) {
+            return $ca <=> $cb;
+        }
+        $p = strcasecmp($a['product'], $b['product']);
+        if ($p !== 0) {
+            return $p;
+        }
+        $ra = gearShopSizeRank($a['size']);
+        $rb = gearShopSizeRank($b['size']);
+        for ($i = 0; $i < 3; $i++) {
+            if ($ra[$i] != $rb[$i]) {
+                return $ra[$i] <=> $rb[$i];
+            }
+        }
+        return strcasecmp($ra[3], $rb[3]);
+    });
+    $tallyRows = [];
+    foreach ($tally as $t) {
+        $paidRev = round($t['paid_rev'], 2);
+        $pendingRev = round($t['pending_rev'], 2);
+        $tallyRows[] = [
+            $t['catalog'] === 'preorder' ? 'Pre-Order' : 'Training Gear',
+            $t['product'],
+            $t['size'],
+            $t['new'],
+            $t['paid'],
+            $t['done'],
+            $t['new'] + $t['paid'] + $t['done'],
+            $paidRev,
+            $pendingRev,
+            round($paidRev + $pendingRev, 2),
+        ];
+    }
+
+    $orderHeaders = ['Order #', 'Status', 'Customer', 'Nickname / Chinese', 'Type', 'Phone', 'LINE ID', 'Product', 'Size', 'Qty', 'Line Total', 'Order Total', 'Payment', 'Last 5', 'Ordered At', 'Paid At', 'Handed Over At'];
+    $sortRows = function ($rows) {
+        usort($rows, function ($a, $b) {
+            if ($a['rank'] !== $b['rank']) {
+                return $a['rank'] <=> $b['rank'];
+            }
+            $c = strcmp($b['created'], $a['created']);
+            if ($c !== 0) {
+                return $c;
+            }
+            return $b['id'] <=> $a['id'];
+        });
+        return array_map(function ($r) {
+            return $r['row'];
+        }, $rows);
+    };
+    $orderTab = function ($name, $rows) use ($orderHeaders, $sortRows) {
+        return [
+            'name' => $name,
+            'headers' => $orderHeaders,
+            'rows' => $sortRows($rows),
+            'textCols' => [1, 6, 7, 14],
+            'currencyCols' => [11, 12],
+            'statusCol' => 2,
+        ];
+    };
+
+    return [
+        'tabs' => [
+            [
+                'name' => 'Size Tally',
+                'headers' => ['Catalog', 'Product', 'Size', 'Waiting Payment', 'Ready to Hand Over', 'Handed Over', 'Total Qty', 'Paid Revenue', 'Pending Revenue', 'Total Revenue'],
+                'rows' => $tallyRows,
+                'textCols' => [],
+                'currencyCols' => [8, 9, 10],
+            ],
+            $orderTab('Pre-Orders', $catalogRows['preorder']),
+            $orderTab('Training Gear', $catalogRows['gear']),
+        ],
+        'counts' => [
+            'orders' => $counts['preorder'] + $counts['gear'],
+            'preorder_orders' => $counts['preorder'],
+            'gear_orders' => $counts['gear'],
+            'size_tally_rows' => count($tallyRows),
+            'preorder_rows' => count($catalogRows['preorder']),
+            'gear_rows' => count($catalogRows['gear']),
+        ],
+    ];
+}
+
+function gearShopExportToSheets($link)
+{
+    $url = gearShopEnvValue('GEAR_SHEETS_WEBHOOK_URL');
+    $token = gearShopEnvValue('GEAR_SHEETS_WEBHOOK_TOKEN');
+    if ($url === '' || $token === '') {
+        return ['ok' => false, 'error' => 'not_configured', 'message' => 'Sheets export is not configured yet.'];
+    }
+    if (!function_exists('curl_init')) {
+        return ['ok' => false, 'error' => 'no_curl', 'message' => 'Sheets export is unavailable on this server.'];
+    }
+
+    $built = gearShopBuildSheetsPayload($link);
+    $body = json_encode(['token' => $token, 'tabs' => $built['tabs']], JSON_UNESCAPED_UNICODE);
+
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $body,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_RETURNTRANSFER => true,
+        // Apps Script answers POST with a 302 to script.googleusercontent.com; curl follows it with GET by default.
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_MAXREDIRS => 5,
+        CURLOPT_TIMEOUT => 25,
+        CURLOPT_CONNECTTIMEOUT => 10,
+    ]);
+    $response = curl_exec($ch);
+    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = curl_error($ch);
+    curl_close($ch);
+
+    if ($response === false) {
+        error_log('gear-shop sheets export: curl error: ' . $curlError);
+        return ['ok' => false, 'error' => 'network', 'message' => 'Could not reach Google Sheets. Please try again.'];
+    }
+    $decoded = json_decode((string) $response, true);
+    if (!is_array($decoded)) {
+        error_log('gear-shop sheets export: unexpected response, HTTP ' . $httpCode);
+        return ['ok' => false, 'error' => 'bad_response', 'message' => 'Google Sheets returned an unexpected response (HTTP ' . $httpCode . ').'];
+    }
+    if (empty($decoded['ok'])) {
+        $reason = (string) ($decoded['error'] ?? 'unknown');
+        error_log('gear-shop sheets export: Apps Script error: ' . $reason);
+        $message = stripos($reason, 'unauthorized') !== false
+            ? 'Google Sheets rejected the export (wrong secret). Check the Sheets webhook secret.'
+            : 'Google Sheets could not save the export: ' . $reason;
+        return ['ok' => false, 'error' => 'sheets_error', 'message' => $message];
+    }
+
+    return [
+        'ok' => true,
+        'sheet_url' => (string) ($decoded['sheet_url'] ?? ''),
+        'tabs' => array_values(array_map('strval', (array) ($decoded['tabs'] ?? []))),
+        'counts' => $built['counts'],
+        'exported_at' => (new DateTime('now', new DateTimeZone('Asia/Taipei')))->format('Y-m-d H:i'),
+    ];
+}

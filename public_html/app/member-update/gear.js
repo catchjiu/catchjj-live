@@ -935,6 +935,99 @@
     $('gear-shop-gear')?.addEventListener('click', () => { Gear.shop = 'gear'; renderGear(); });
     $('gear-shop-preorder')?.addEventListener('click', () => { Gear.shop = 'preorder'; renderGear(); });
     $('gear-add-btn')?.addEventListener('click', () => openEditor(null));
+    // ── Export to Google Sheets ──
+    const ExportState = { busy: false, result: null };
+
+    function exportLabel(state) {
+        if (state === 'busy') return g('Exporting...', '匯出中...');
+        return g('Export to Sheets', '匯出至試算表');
+    }
+
+    function setExportButton(state) {
+        const btn = $('gear-export-btn');
+        if (!btn) return;
+        btn.disabled = state === 'busy';
+        const label = $('gear-export-label');
+        if (label) label.textContent = exportLabel(state);
+        const text = exportLabel(state);
+        btn.title = text;
+        btn.setAttribute('aria-label', text);
+        const icon = $('gear-export-icon');
+        if (icon) icon.classList.toggle('spin', state === 'busy');
+    }
+
+    function renderExportStatus() {
+        const box = $('gear-export-status');
+        if (!box) return;
+        const r = ExportState.result;
+        if (!r) {
+            box.classList.add('hidden');
+            box.innerHTML = '';
+            return;
+        }
+        box.classList.remove('hidden');
+        if (!r.ok) {
+            box.innerHTML = `<div class="lux-card p-3 flex items-start gap-2 border border-red-400/30">
+                <span class="material-symbols-outlined text-red-300 text-lg">error</span>
+                <p class="text-sm text-red-200 flex-1">${esc(r.message)}</p>
+                <button type="button" id="gear-export-dismiss" class="text-slate-400 text-lg leading-none px-1" aria-label="${esc(g('Dismiss', '關閉'))}">&times;</button>
+            </div>`;
+            return;
+        }
+        const c = r.counts || {};
+        const summary = g(
+            `Synced ${c.orders || 0} orders (${c.preorder_orders || 0} pre-order, ${c.gear_orders || 0} training gear) at ${r.exported_at || ''}.`,
+            `已同步 ${c.orders || 0} 筆訂單（預購 ${c.preorder_orders || 0}、訓練裝備 ${c.gear_orders || 0}），時間 ${r.exported_at || ''}。`
+        );
+        const link = r.sheet_url
+            ? `<a href="${esc(r.sheet_url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-1 text-sm font-bold text-gold-soft underline">${esc(g('Open Sheet', '開啟試算表'))}<span class="material-symbols-outlined text-base">open_in_new</span></a>`
+            : '';
+        box.innerHTML = `<div class="lux-card p-3 flex items-start gap-2 border border-emerald-400/30">
+            <span class="material-symbols-outlined text-emerald-300 text-lg">check_circle</span>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm text-slate-100">${esc(summary)}</p>
+                ${link}
+            </div>
+            <button type="button" id="gear-export-dismiss" class="text-slate-400 text-lg leading-none px-1" aria-label="${esc(g('Dismiss', '關閉'))}">&times;</button>
+        </div>`;
+    }
+
+    async function exportGearToSheets() {
+        if (ExportState.busy) return;
+        ExportState.busy = true;
+        setExportButton('busy');
+        // Open the tab now (inside the click) so popup blockers allow it; fill it in when the export finishes.
+        let sheetWindow = null;
+        try { sheetWindow = window.open('', '_blank'); } catch (_) { sheetWindow = null; }
+        if (sheetWindow) {
+            try { sheetWindow.opener = null; } catch (_) {}
+        }
+        try {
+            const data = await post({ action: 'export_sheets' });
+            ExportState.result = { ok: true, sheet_url: data.sheet_url || '', counts: data.counts || {}, exported_at: data.exported_at || '' };
+            if (sheetWindow && data.sheet_url) {
+                sheetWindow.location.href = data.sheet_url;
+            } else if (sheetWindow) {
+                sheetWindow.close();
+            }
+        } catch (error) {
+            if (sheetWindow) { try { sheetWindow.close(); } catch (_) {} }
+            ExportState.result = { ok: false, message: error.message || g('Could not export to Sheets.', '無法匯出至試算表。') };
+        } finally {
+            ExportState.busy = false;
+            setExportButton('idle');
+            renderExportStatus();
+        }
+    }
+
+    $('gear-export-btn')?.addEventListener('click', exportGearToSheets);
+    $('gear-export-status')?.addEventListener('click', event => {
+        if (event.target.closest('#gear-export-dismiss')) {
+            ExportState.result = null;
+            renderExportStatus();
+        }
+    });
+
     $('gear-refresh-btn')?.addEventListener('click', async () => {
         $('gear-refresh-icon')?.classList.add('spin');
         try { await loadGearPanel(true); }
@@ -949,6 +1042,8 @@
         StaffI18n.onChange(() => {
             if (typeof S !== 'undefined' && S.activeMainTab === 'gear') renderGear();
             if (Gear.draft) renderEditor();
+            setExportButton(ExportState.busy ? 'busy' : 'idle');
+            renderExportStatus();
         });
     }
 
