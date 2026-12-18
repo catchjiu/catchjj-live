@@ -355,6 +355,269 @@ function trial_followup_language(array $booking): string
  *
  * @return array<string, list<array{name:string,tier:string,price:int}>>
  */
+/**
+ * Age category of the follow-up recipient's party.
+ *
+ * adult/kids from trial_members.member_type (girls = adult women). If that is
+ * missing, fall back to the booked class (kids class -> kids).
+ * For kids, kids_groups lists which kids programs fit the party's ages:
+ *   <= 8 -> youth (5-8), >= 9 -> junior (9-15); unknown age -> both.
+ * Siblings in the same class/date are included, so mixed-age siblings get both.
+ *
+ * @return array{category:string,kids_groups:list<string>}
+ */
+function trial_followup_category(mysqli $link, array $booking): array
+{
+    $type = strtolower(trim((string) ($booking['member_type'] ?? '')));
+    $classRow = [
+        'name' => $booking['name'] ?? '',
+        'name_zh' => $booking['name_zh'] ?? '',
+        'program' => $booking['program'] ?? null,
+        'class_type' => $booking['class_type'] ?? null,
+        'member_types' => $booking['member_types'] ?? null,
+        'age' => $booking['class_age'] ?? null,
+    ];
+    if (($classRow['program'] === null || $classRow['member_types'] === null) && !empty($booking['class_id'])) {
+        $st = mysqli_prepare($link, 'SELECT program, class_type, member_types, age FROM classes WHERE id = ? LIMIT 1');
+        if ($st) {
+            $cid = (int) $booking['class_id'];
+            mysqli_stmt_bind_param($st, 'i', $cid);
+            mysqli_stmt_execute($st);
+            $c = mysqli_fetch_assoc(mysqli_stmt_get_result($st));
+            mysqli_stmt_close($st);
+            if ($c) {
+                $classRow['program'] = $c['program'];
+                $classRow['class_type'] = $c['class_type'];
+                $classRow['member_types'] = $c['member_types'];
+                $classRow['age'] = $c['age'];
+            }
+        }
+    }
+    $bookedKidsClass = homepage_schedule_is_kids_class($classRow);
+
+    if ($type === 'child') {
+        $kids = true;
+    } elseif ($type === 'adult' || $type === 'girls') {
+        $kids = false;
+    } else {
+        $kids = $bookedKidsClass;
+    }
+    if (!$kids) {
+        return ['category' => 'adult', 'kids_groups' => []];
+    }
+
+    $groups = [];
+    $ages = [];
+    $memberId = (int) ($booking['trial_member_id'] ?? 0);
+    $classId = (int) ($booking['class_id'] ?? 0);
+    $date = (string) ($booking['booking_date'] ?? '');
+    $mainAge = null;
+    if ($memberId > 0) {
+        $st = mysqli_prepare($link, 'SELECT age FROM trial_members WHERE id = ? LIMIT 1');
+        if ($st) {
+            mysqli_stmt_bind_param($st, 'i', $memberId);
+            mysqli_stmt_execute($st);
+            $r = mysqli_fetch_assoc(mysqli_stmt_get_result($st));
+            mysqli_stmt_close($st);
+            $mainAge = isset($r['age']) ? (int) $r['age'] : null;
+        }
+    }
+    $hasSiblingCol = trial_booking_has_sibling_column($link) && trial_siblings_ready($link);
+    $partyHasMain = true;
+    if ($memberId > 0 && $classId > 0 && $date !== '') {
+        $sql = $hasSiblingCol
+            ? "SELECT tb.trial_sibling_id, ts.age AS sibling_age FROM trial_bookings tb
+               LEFT JOIN trial_siblings ts ON ts.id = tb.trial_sibling_id
+               WHERE tb.trial_member_id = ? AND tb.class_id = ? AND tb.booking_date = ?
+                 AND tb.status IN ('scheduled', 'attended')"
+            : "SELECT NULL AS trial_sibling_id, NULL AS sibling_age FROM trial_bookings tb
+               WHERE tb.trial_member_id = ? AND tb.class_id = ? AND tb.booking_date = ?
+                 AND tb.status IN ('scheduled', 'attended')";
+        $st = mysqli_prepare($link, $sql);
+        if ($st) {
+            mysqli_stmt_bind_param($st, 'iis', $memberId, $classId, $date);
+            mysqli_stmt_execute($st);
+            $res = mysqli_stmt_get_result($st);
+            $partyHasMain = false;
+            $rowsSeen = 0;
+            while ($r = mysqli_fetch_assoc($res)) {
+                $rowsSeen++;
+                if (!empty($r['trial_sibling_id'])) {
+                    $a = (int) ($r['sibling_age'] ?? 0);
+                    if ($a > 0) {
+                        $ages[] = $a;
+                    } else {
+                        $groups['youth'] = true;
+                        $groups['junior'] = true;
+                    }
+                } else {
+                    $partyHasMain = true;
+                }
+            }
+            mysqli_stmt_close($st);
+            if ($rowsSeen === 0) {
+                $partyHasMain = true;
+            }
+        }
+    }
+    if ($partyHasMain) {
+        if ($mainAge !== null && $mainAge > 0 && $mainAge < 100) {
+            $ages[] = $mainAge;
+        } else {
+            $groups['youth'] = true;
+            $groups['junior'] = true;
+        }
+    }
+    foreach ($ages as $a) {
+        if ($a <= 8) {
+            $groups['youth'] = true;
+        } else {
+            $groups['junior'] = true;
+        }
+    }
+    // The booked kids class itself tells us a group when ages are odd.
+    $program = strtolower((string) ($classRow['program'] ?? ''));
+    if ($groups === [] ) {
+        $groups = ['youth' => true, 'junior' => true];
+    }
+    if (in_array($program, ['youth', 'junior'], true)) {
+        $groups[$program] = true;
+    }
+    $out = [];
+    foreach (['youth', 'junior'] as $g) {
+        if (!empty($groups[$g])) {
+            $out[] = $g;
+        }
+    }
+    return ['category' => 'kids', 'kids_groups' => $out];
+}
+
+/**
+ * Tailored pricing for the category, read from membership_plans (homepage source).
+ *
+ * @return list<array{name:string,tier:string,price:int}>
+ */
+function trial_followup_category_prices(mysqli $link, string $category, string $lang): array
+{
+    $zh = $lang === 'zh';
+    $rows = [];
+    $res = mysqli_query($link, 'SELECT id, plan_name, plan_name_zh, category, price, duration_days, class_pass FROM membership_plans ORDER BY id ASC');
+    if ($res) {
+        while ($p = mysqli_fetch_assoc($res)) {
+            $rows[] = $p;
+        }
+        mysqli_free_result($res);
+    }
+    $find = static function (string $cat, array $names, int $days, ?int $pass = null) use ($rows): ?array {
+        foreach ($rows as $p) {
+            if (strcasecmp(trim((string) $p['category']), $cat) !== 0) {
+                continue;
+            }
+            if ((int) $p['duration_days'] !== $days) {
+                continue;
+            }
+            if ($pass !== null && (int) $p['class_pass'] !== $pass) {
+                continue;
+            }
+            foreach ($names as $n) {
+                if (strcasecmp(trim((string) $p['plan_name']), $n) === 0) {
+                    return $p;
+                }
+            }
+        }
+        return null;
+    };
+    $out = [];
+    if ($category === 'adult') {
+        $m = $find('Adult', ['BJJ/WRESTLING/NO GI／JUDO'], 30, 0);
+        $out[] = [
+            'name' => $zh ? '月費無限堂' : 'Monthly Unlimited',
+            'tier' => $zh ? '每月' : 'per month',
+            'price' => $m ? (int) round((float) $m['price']) : 3500,
+        ];
+        $p = $find('Adult', ['10 Class Pass'], 90, 1);
+        $out[] = [
+            'name' => $zh ? '10 堂課券' : '10-Class Pass',
+            'tier' => $zh ? '3 個月內使用' : 'use within 3 months',
+            'price' => $p ? (int) round((float) $p['price']) : 4500,
+        ];
+    } else {
+        $f = $find('Child', ['Unlimited Classes', 'Full-Week Training Pass'], 30, 0);
+        $out[] = [
+            'name' => $zh ? '不限堂數（全週）' : 'Full Week / Unlimited',
+            'tier' => $zh ? '每月' : 'per month',
+            'price' => $f ? (int) round((float) $f['price']) : 3500,
+        ];
+        $t = $find('Child', ['3 Classes Per Week', '3 days Training Pass'], 30, 0);
+        $out[] = [
+            'name' => $zh ? '每週 3 堂' : '3 Classes per Week',
+            'tier' => $zh ? '每月' : 'per month',
+            'price' => $t ? (int) round((float) $t['price']) : 3000,
+        ];
+    }
+    return $out;
+}
+
+/**
+ * Weekly classes available to the category, INCLUDING classes hidden from the
+ * public schedule (show_on_schedule = 0). Excludes turned-off classes
+ * (is_active = 0), competition and invite-only classes.
+ *
+ * @param list<string> $kidsGroups
+ * @return list<array{day:string,time:string,name:string,group:string,hidden:bool}>
+ */
+function trial_followup_classes(mysqli $link, string $category, array $kidsGroups, string $lang): array
+{
+    $zh = $lang === 'zh';
+    $res = mysqli_query($link, 'SELECT * FROM classes WHERE is_active = 1');
+    if (!$res) {
+        return [];
+    }
+    $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    $daysZh = ['Monday' => '週一', 'Tuesday' => '週二', 'Wednesday' => '週三', 'Thursday' => '週四', 'Friday' => '週五', 'Saturday' => '週六', 'Sunday' => '週日'];
+    $out = [];
+    while ($c = mysqli_fetch_assoc($res)) {
+        if (!empty($c['is_comp']) || trial_class_is_invite_only($c)) {
+            continue;
+        }
+        $isKids = homepage_schedule_is_kids_class($c);
+        $program = strtolower((string) ($c['program'] ?? ''));
+        $group = '';
+        if ($category === 'adult') {
+            if ($isKids) {
+                continue;
+            }
+            $group = 'adult';
+        } else {
+            if (!$isKids) {
+                continue;
+            }
+            if ($program === 'youth' || $program === 'junior') {
+                if (!in_array($program, $kidsGroups, true)) {
+                    continue;
+                }
+                $group = $program;
+            } else {
+                $group = 'kids';
+            }
+        }
+        $day = (string) $c['day_of_week'];
+        $name = $zh && !empty($c['name_zh']) ? (string) $c['name_zh'] : trim(preg_replace('/\s+/', ' ', (string) $c['name']) ?? (string) $c['name']);
+        $out[] = [
+            'day' => $zh ? ($daysZh[$day] ?? $day) : $day,
+            'day_idx' => (int) array_search($day, $days, true),
+            'start' => (string) $c['start_time'],
+            'time' => date('H:i', strtotime((string) $c['start_time'])) . '–' . date('H:i', strtotime((string) $c['end_time'])),
+            'name' => $name,
+            'group' => $group,
+            'hidden' => isset($c['show_on_schedule']) && (int) $c['show_on_schedule'] === 0,
+        ];
+    }
+    mysqli_free_result($res);
+    usort($out, static fn($a, $b) => [$a['day_idx'], $a['start']] <=> [$b['day_idx'], $b['start']]);
+    return $out;
+}
+
 function trial_followup_plans(mysqli $link, string $lang): array
 {
     $zh = $lang === 'zh';
@@ -432,7 +695,10 @@ function trial_build_followup_email(mysqli $link, array $booking): array
     $schedule = $base . ($zh ? '/index-zh' : '/') . '#weekly-schedule';
     $pricingUrl = $base . ($zh ? '/index-zh' : '/') . '#pricing';
     $signup = $base . '/signup.html';
-    $plans = trial_followup_plans($link, $lang);
+    $cat = trial_followup_category($link, $booking);
+    $category = $cat['category'];
+    $prices = trial_followup_category_prices($link, $category, $lang);
+    $classes = trial_followup_classes($link, $category, $cat['kids_groups'], $lang);
     $e = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
     $money = static fn(int $p): string => 'NT$' . number_format($p);
 
@@ -444,13 +710,15 @@ function trial_build_followup_email(mysqli $link, array $booking): array
             'review_h' => '喜歡這堂課嗎？',
             'review_p' => '如果您願意在 Google 留下評價，對我們幫助很大，也能讓更多人認識 Catch 柔術。',
             'review_btn' => '★ 在 Google 留下評價',
-            'price_h' => '會員方案與價格',
-            'adult' => '成人（16 歲以上）',
-            'child' => '兒童（幼兒 5–8 歲 · 青少年 9–15 歲）',
+            'price_h' => $category === 'kids' ? '兒童會員方案' : '成人會員方案',
+            'sibling' => '兄弟姊妹優惠：歡迎透過 LINE 洽詢。',
             'dropin' => '訪客單堂 NT$600，一週 NT$2,000。',
             'price_link' => '查看完整價格',
-            'sched_h' => '每週課表',
-            'sched_p' => '我們每週都有幼兒（5–8 歲）、青少年（9–15 歲）和成人課程，完整時間請見網站上的每週課表。',
+            'sched_h' => $category === 'kids' ? '適合孩子的課程' : '成人課程',
+            'sched_p' => $category === 'kids' ? '以下是適合孩子的每週課程：' : '以下是成人每週課程：',
+            'col_day' => '星期',
+            'col_time' => '時間',
+            'col_class' => '課程',
             'sched_btn' => '查看完整課表',
             'line_h' => '想了解更多？',
             'line_p' => '有任何問題，或想了解會員方案，歡迎用 LINE 聯絡我們（@catchjiujitsu），我們會盡快回覆。',
@@ -467,13 +735,15 @@ function trial_build_followup_email(mysqli $link, array $booking): array
             'review_h' => 'Enjoyed your class?',
             'review_p' => 'If you have a minute, a Google review helps us a lot and helps more people find Catch Jiu Jitsu.',
             'review_btn' => '★ Leave a Google Review',
-            'price_h' => 'Membership plans and prices',
-            'adult' => 'Adults (16+)',
-            'child' => 'Kids (Youth 5–8 · Junior 9–15)',
+            'price_h' => $category === 'kids' ? 'Kids membership' : 'Adult membership',
+            'sibling' => 'Sibling discount available — ask us on LINE.',
             'dropin' => 'Visitors pay drop-in: NT$600 per class or NT$2,000 per week.',
             'price_link' => 'See full pricing',
-            'sched_h' => 'Weekly schedule',
-            'sched_p' => 'We run youth (5–8), junior (9–15) and adult classes every week. See the full weekly schedule on our website.',
+            'sched_h' => $category === 'kids' ? 'Classes for your child' : 'Adult classes',
+            'sched_p' => $category === 'kids' ? 'Here are the weekly classes available for kids:' : 'Here are the weekly adult classes:',
+            'col_day' => 'Day',
+            'col_time' => 'Time',
+            'col_class' => 'Class',
             'sched_btn' => 'View Full Schedule',
             'line_h' => 'Want to know more?',
             'line_p' => 'If you have any questions or would like more information, message us on LINE (@catchjiujitsu) and we will get back to you quickly.',
@@ -485,33 +755,45 @@ function trial_build_followup_email(mysqli $link, array $booking): array
     }
 
     $font = 'font-family:Arial,Helvetica,sans-serif;';
-    $planRows = static function (array $list) use ($e, $money, $font): string {
-        $html = '';
-        foreach ($list as $i => $p) {
+    $planBlock = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #ececf0;border-radius:8px;">';
+    foreach ($prices as $i => $p) {
+        $bg = $i % 2 === 0 ? '#fafafa' : '#ffffff';
+        $planBlock .= '<tr>'
+            . '<td bgcolor="' . $bg . '" style="' . $font . 'padding:11px 12px;font-size:15px;color:#27272a;border-bottom:1px solid #ececf0;">' . $e($p['name']) . '</td>'
+            . '<td bgcolor="' . $bg . '" align="right" style="' . $font . 'padding:11px 12px;font-size:15px;font-weight:bold;color:#18181b;border-bottom:1px solid #ececf0;white-space:nowrap;">' . $money($p['price'])
+            . '<span style="font-size:12px;font-weight:normal;color:#71717a;"> ' . $e($p['tier'] === '每月' ? '/ 月' : ($p['tier'] === 'per month' ? '/ month' : '(' . $p['tier'] . ')')) . '</span></td>'
+            . '</tr>';
+    }
+    $planBlock .= '</table>';
+    $siblingHtml = $category === 'kids'
+        ? '<p style="margin:12px 0 0;' . $font . 'font-size:14px;line-height:1.6;color:#3f3f46;">' . $e($t['sibling']) . '</p>'
+        : '';
+
+    // Classes available to this category (includes classes hidden from the public schedule).
+    $groupLabels = $zh
+        ? ['youth' => '幼兒 5–8 歲', 'junior' => '青少年 9–15 歲', 'kids' => '兒童全齡', 'adult' => '']
+        : ['youth' => 'Youth 5–8', 'junior' => 'Junior 9–15', 'kids' => 'All kids', 'adult' => ''];
+    $showGroup = $category === 'kids' && count(array_unique(array_column($classes, 'group'))) > 1;
+    $th = $font . 'padding:8px 10px;font-size:12px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#ffffff;text-align:left;';
+    $classTable = '';
+    if ($classes !== []) {
+        $classTable = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #ececf0;border-radius:8px;border-collapse:separate;overflow:hidden;">'
+            . '<tr><th bgcolor="#18181b" style="' . $th . '">' . $e($t['col_day']) . '</th>'
+            . '<th bgcolor="#18181b" style="' . $th . 'white-space:nowrap;">' . $e($t['col_time']) . '</th>'
+            . '<th bgcolor="#18181b" style="' . $th . '">' . $e($t['col_class']) . '</th></tr>';
+        foreach ($classes as $i => $c) {
             $bg = $i % 2 === 0 ? '#fafafa' : '#ffffff';
-            $norm = static fn(string $x): string => mb_strtolower(preg_replace('/[\s（）()]+/u', '', $x) ?? $x);
-            $tierHtml = ($p['tier'] !== '' && $p['tier'] !== '—' && $norm($p['tier']) !== $norm($p['name']))
-                ? '<br><span style="font-size:12px;color:#71717a;">' . $e($p['tier']) . '</span>'
+            $td = $font . 'padding:9px 10px;font-size:14px;color:#27272a;border-bottom:1px solid #ececf0;vertical-align:top;';
+            $g = $showGroup && !empty($groupLabels[$c['group']])
+                ? '<br><span style="font-size:12px;color:#71717a;">' . $e($groupLabels[$c['group']]) . '</span>'
                 : '';
-            $html .= '<tr>'
-                . '<td bgcolor="' . $bg . '" style="' . $font . 'padding:9px 12px;font-size:14px;color:#27272a;border-bottom:1px solid #ececf0;">' . $e($p['name'])
-                . $tierHtml . '</td>'
-                . '<td bgcolor="' . $bg . '" align="right" style="' . $font . 'padding:9px 12px;font-size:14px;font-weight:bold;color:#18181b;border-bottom:1px solid #ececf0;white-space:nowrap;">' . $money($p['price']) . '</td>'
+            $classTable .= '<tr>'
+                . '<td bgcolor="' . $bg . '" style="' . $td . 'white-space:nowrap;">' . $e($c['day']) . '</td>'
+                . '<td bgcolor="' . $bg . '" style="' . $td . 'white-space:nowrap;">' . $e($c['time']) . '</td>'
+                . '<td bgcolor="' . $bg . '" style="' . $td . '">' . $e($c['name']) . $g . '</td>'
                 . '</tr>';
         }
-        return $html;
-    };
-    $planBlock = '';
-    foreach (['adult', 'child'] as $k) {
-        if ($plans[$k] === []) {
-            continue;
-        }
-        $planBlock .= '<p style="' . $font . 'margin:14px 0 6px;font-size:13px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#6d28d9;">' . $e($t[$k]) . '</p>'
-            . '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #ececf0;border-radius:8px;">'
-            . $planRows($plans[$k]) . '</table>';
-    }
-    if ($planBlock === '') {
-        $planBlock = '<p style="' . $font . 'font-size:14px;color:#3f3f46;"><a href="' . $e($pricingUrl) . '" style="color:#6d28d9;">' . $e($t['price_link']) . '</a></p>';
+        $classTable .= '</table><div style="height:14px;line-height:14px;">&nbsp;</div>';
     }
 
     $h2 = 'margin:0 0 8px;' . $font . 'font-size:18px;line-height:1.3;color:#18181b;';
@@ -541,12 +823,14 @@ function trial_build_followup_email(mysqli $link, array $booking): array
         . '<tr><td style="padding:20px 28px 8px;">'
         . '<h2 style="' . $h2 . '">' . $e($t['price_h']) . '</h2>'
         . $planBlock
+        . $siblingHtml
         . '<p style="margin:12px 0 6px;' . $font . 'font-size:14px;line-height:1.6;color:#3f3f46;">' . $e($t['dropin']) . '</p>'
         . '<p style="margin:0;' . $font . 'font-size:14px;"><a href="' . $e($pricingUrl) . '" style="color:#6d28d9;font-weight:bold;">' . $e($t['price_link']) . ' →</a></p>'
         . '</td></tr>'
         . '<tr><td style="padding:24px 28px 8px;">'
         . '<h2 style="' . $h2 . '">' . $e($t['sched_h']) . '</h2>'
         . '<p style="' . $p . '">' . $e($t['sched_p']) . '</p>'
+        . $classTable
         . trial_followup_button($schedule, $t['sched_btn'], '#18181b')
         . '</td></tr>'
         . '<tr><td style="padding:16px 28px 8px;">'
@@ -570,22 +854,21 @@ function trial_build_followup_email(mysqli $link, array $booking): array
     $alt[] = $t['review_btn'] . ': ' . $review;
     $alt[] = '';
     $alt[] = $t['price_h'];
-    foreach (['adult', 'child'] as $k) {
-        if ($plans[$k] === []) {
-            continue;
-        }
-        $alt[] = $t[$k] . ':';
-        foreach ($plans[$k] as $pl) {
-            $sameTier = $pl['tier'] === '' || $pl['tier'] === '—'
-                || mb_strtolower(preg_replace('/[\s（）()]+/u', '', $pl['tier']) ?? '') === mb_strtolower(preg_replace('/[\s（）()]+/u', '', $pl['name']) ?? '');
-            $alt[] = '- ' . $pl['name'] . ($sameTier ? '' : ' (' . $pl['tier'] . ')') . ': ' . $money($pl['price']);
-        }
+    foreach ($prices as $pl) {
+        $alt[] = '- ' . $pl['name'] . ': ' . $money($pl['price']) . ' ' . ($pl['tier'] === '每月' ? '/ 月' : ($pl['tier'] === 'per month' ? '/ month' : '(' . $pl['tier'] . ')'));
+    }
+    if ($category === 'kids') {
+        $alt[] = $t['sibling'];
     }
     $alt[] = $t['dropin'];
     $alt[] = $t['price_link'] . ': ' . $pricingUrl;
     $alt[] = '';
     $alt[] = $t['sched_h'];
     $alt[] = $t['sched_p'];
+    foreach ($classes as $c) {
+        $g = $showGroup && !empty($groupLabels[$c['group']]) ? ' (' . $groupLabels[$c['group']] . ')' : '';
+        $alt[] = '- ' . $c['day'] . ' ' . $c['time'] . '  ' . $c['name'] . $g;
+    }
     $alt[] = $t['sched_btn'] . ': ' . $schedule;
     $alt[] = '';
     $alt[] = $t['line_h'];
