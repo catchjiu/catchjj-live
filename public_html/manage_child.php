@@ -9,6 +9,7 @@ date_default_timezone_set('Asia/Taipei');
 
 // Include the database config FIRST.
 require_once "db_config.php";
+require_once __DIR__ . "/includes/class_show_helpers.php";
 
 // Start the session to access login state.
 session_start();
@@ -161,6 +162,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
             $class_id = $_POST['class_id'] ?? 0;
             $booking_date = $_POST['booking_date'] ?? '';
 
+            // Inactive classes (even if shown dimmed on the public schedule) cannot be booked.
+            if (!class_is_active_for_booking($link, (int) $class_id)) {
+                echo json_encode(['success' => false, 'message' => ($lang ?? 'en') === 'zh' ? '這堂課目前未開放預約。' : 'This class is not open for booking.']);
+                exit;
+            }
+
             $check_sql = "SELECT m.end_date, m.class_credits, m.membership_type FROM active_memberships m WHERE m.user_id = ?";
             $stmt_check = mysqli_prepare($link, $check_sql);
             mysqli_stmt_bind_param($stmt_check, "ii", $user_id_for_action, $user_id_for_action);
@@ -281,6 +288,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['action'])) {
         case 'join_waitlist':
             $class_id = $_POST['class_id'] ?? 0;
             $booking_date = $_POST['booking_date'] ?? '';
+
+            // Inactive classes (even if shown dimmed on the public schedule) cannot be booked.
+            if (!class_is_active_for_booking($link, (int) $class_id)) {
+                echo json_encode(['success' => false, 'message' => ($lang ?? 'en') === 'zh' ? '這堂課目前未開放預約。' : 'This class is not open for booking.']);
+                exit;
+            }
 
             $waitlist_check_sql = "SELECT COUNT(*) FROM waitlist WHERE user_id = ? AND class_id = ? AND booking_date = ?";
             $stmt_waitlist_check = mysqli_prepare($link, $waitlist_check_sql);

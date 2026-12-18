@@ -10,6 +10,7 @@ if(!isset($_SESSION["admin_loggedin"]) || $_SESSION["admin_loggedin"] !== true |
 
 // Include the database configuration file
 require_once "../db_config.php";
+require_once __DIR__ . "/../includes/class_show_helpers.php";
 
 // Check if the form was submitted
 if($_SERVER["REQUEST_METHOD"] == "POST"){
@@ -36,6 +37,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
         $coach_id = !empty($_POST['coach_id']) ? $_POST['coach_id'] : NULL;
         $capacity = $_POST['capacity'];
         $is_active = $_POST['is_active'];
+        $show_on_schedule = class_show_value_for_save((int) $is_active === 1 ? 1 : 0, $_POST['show_on_schedule'] ?? null);
 
         if(empty($class_id)){
             // --- INSERT NEW CLASS ---
@@ -44,6 +46,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                 mysqli_stmt_bind_param($stmt, "sssssiis", $name, $name_zh, $day_of_week, $start_time, $end_time, $coach_id, $capacity, $is_active);
                 mysqli_stmt_execute($stmt);
                 mysqli_stmt_close($stmt);
+            class_save_show_on_schedule($link, (int) mysqli_insert_id($link), $show_on_schedule);
             }
         } else {
             // --- UPDATE EXISTING CLASS ---
@@ -52,6 +55,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                 mysqli_stmt_bind_param($stmt, "sssssiisi", $name, $name_zh, $day_of_week, $start_time, $end_time, $coach_id, $capacity, $is_active, $class_id);
                 mysqli_stmt_execute($stmt);
                 mysqli_stmt_close($stmt);
+            class_save_show_on_schedule($link, (int) $class_id, $show_on_schedule);
             }
         }
     }

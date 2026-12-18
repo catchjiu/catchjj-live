@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/class_show_helpers.php';
+
 
 /**
  * Booking window rules:
@@ -39,7 +41,7 @@ function classBookingTimeMessage($key, $lang = 'en') {
 }
 
 function validateClassBookingAction($link, $class_id, $booking_date, $action, $lang = 'en') {
-    $sql = 'SELECT start_time, end_time FROM classes WHERE id = ? LIMIT 1';
+    $sql = 'SELECT start_time, end_time, is_active FROM classes WHERE id = ? LIMIT 1';
     if (!$stmt = mysqli_prepare($link, $sql)) {
         return ['ok' => false, 'message' => 'Could not validate class time.'];
     }
@@ -51,6 +53,11 @@ function validateClassBookingAction($link, $class_id, $booking_date, $action, $l
 
     if (!$row) {
         return ['ok' => false, 'message' => 'Class not found.'];
+    }
+
+    // Inactive classes (even if shown dimmed on the public schedule) cannot be booked.
+    if ($action === 'book' && isset($row['is_active']) && (int) $row['is_active'] === 0) {
+        return ['ok' => false, 'message' => $lang === 'zh' ? '這堂課目前未開放預約。' : 'This class is not open for booking.'];
     }
 
     $status = getClassBookingWindowStatus($booking_date, $row['start_time'], $row['end_time']);

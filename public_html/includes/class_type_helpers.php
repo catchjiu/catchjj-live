@@ -5,6 +5,7 @@
  */
 
 $classTypeLib = dirname(__DIR__) . '/admin/class_type_lib.php';
+require_once __DIR__ . '/class_show_helpers.php';
 if (is_file($classTypeLib)) {
     require_once $classTypeLib;
 }
@@ -72,8 +73,10 @@ function homepage_fetch_schedule_classes($link)
     if ($hasComp) {
         $cols .= ', is_comp';
     }
+    // Active classes + inactive classes with Show = ON (shown dimmed, not bookable).
+    $cols .= ', ' . classes_visibility_select_sql($link);
 
-    $sql = "SELECT {$cols} FROM classes WHERE is_active = 1
+    $sql = "SELECT {$cols} FROM classes WHERE " . classes_public_visible_sql($link) . "
             ORDER BY FIELD(day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'), start_time";
 
     $rows = [];

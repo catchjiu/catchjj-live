@@ -131,6 +131,14 @@ mysqli_close($link);
                             <option value="0" <?php echo ($class['is_active'] == 0) ? 'selected' : ''; ?>>Inactive</option>
                         </select>
                     </div>
+                    <div>
+                        <label for="show_on_schedule" class="block text-sm font-medium text-gray-700">Show on schedule</label>
+                        <select id="show_on_schedule" name="show_on_schedule" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                            <option value="1" <?php echo (!empty($class['show_on_schedule']) || !empty($class['is_active'])) ? 'selected' : ''; ?>>Show (dimmed if inactive)</option>
+                            <option value="0" <?php echo (empty($class['show_on_schedule']) && empty($class['is_active'])) ? 'selected' : ''; ?>>Hide</option>
+                        </select>
+                        <p class="mt-1 text-xs text-gray-500">Only applies when the class is inactive. Active classes always show.</p>
+                    </div>
                 </div>
                 <div class="pt-5">
                     <div class="flex justify-end">

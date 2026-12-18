@@ -250,6 +250,48 @@ $daysShort = $isZh
 
 }
 
+/* Inactive class kept visible with Show = ON: dimmed and not bookable. */
+
+#weekly-schedule .cjj-sched-class--off {
+
+    opacity: 0.45;
+
+    filter: grayscale(0.85);
+
+}
+
+#weekly-schedule .cjj-sched-class--off .cjj-sched-name {
+
+    color: #94a3b8;
+
+}
+
+#weekly-schedule .cjj-sched-off-label {
+
+    display: inline-block;
+
+    margin-top: 0.25rem;
+
+    padding: 0.1rem 0.35rem;
+
+    border-radius: 0.25rem;
+
+    font-size: 0.5625rem;
+
+    font-weight: 800;
+
+    letter-spacing: 0.04em;
+
+    text-transform: uppercase;
+
+    color: #cbd5e1;
+
+    background: rgba(148, 163, 184, 0.16);
+
+    border: 1px solid rgba(148, 163, 184, 0.4);
+
+}
+
 #weekly-schedule .cjj-sched-action {
 
     grid-column: 1 / -1;
@@ -482,9 +524,17 @@ $daysShort = $isZh
 
                         $displayName = $isZh && !empty($c['name_zh']) ? (string) $c['name_zh'] : (string) $c['name'];
 
+                        $isOff = class_row_is_shown_inactive($c);
+
+                        if ($isOff) {
+
+                            $btn = ['show' => false];
+
+                        }
+
                     ?>
 
-                    <div class="cjj-sched-class">
+                    <div class="cjj-sched-class<?php echo $isOff ? ' cjj-sched-class--off' : ''; ?>"<?php echo $isOff ? ' aria-disabled="true"' : ''; ?>>
 
                         <span class="cjj-sched-time"><?php echo htmlspecialchars((string) ($isZh ? ($c['start_disp_24'] ?? $c['start_disp']) : $c['start_disp']), ENT_QUOTES, 'UTF-8'); ?></span>
 
@@ -519,6 +569,12 @@ $daysShort = $isZh
                             <?php if ($ageNote !== ''): ?>
 
                             <p class="cjj-sched-age"><?php echo htmlspecialchars($ageNote, ENT_QUOTES, 'UTF-8'); ?></p>
+
+                            <?php endif; ?>
+
+                            <?php if ($isOff): ?>
+
+                            <span class="cjj-sched-off-label"><?php echo htmlspecialchars(class_shown_inactive_label($scheduleLang), ENT_QUOTES, 'UTF-8'); ?></span>
 
                             <?php endif; ?>
 

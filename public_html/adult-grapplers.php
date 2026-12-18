@@ -621,10 +621,10 @@ include __DIR__ . '/includes/grapplers_hero.php';
                         </thead>
                         <tbody class="divide-y divide-white/10 text-slate-300">
                             <?php foreach ($adultScheduleRows as $row): ?>
-                            <tr class="hover:bg-white/[0.03]">
+                            <tr class="hover:bg-white/[0.03]<?php echo class_row_is_shown_inactive($row) ? ' opacity-50 grayscale' : ''; ?>">
                                 <td class="px-4 py-3 font-medium"><?php echo htmlspecialchars((string) $row['day_of_week'], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td class="px-4 py-3"><?php echo htmlspecialchars((string) $row['start_time'], ENT_QUOTES, 'UTF-8'); ?> – <?php echo htmlspecialchars((string) $row['end_time'], ENT_QUOTES, 'UTF-8'); ?></td>
-                                <td class="px-4 py-3"><?php echo htmlspecialchars((string) $row['name'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td class="px-4 py-3"><?php echo htmlspecialchars((string) $row['name'], ENT_QUOTES, 'UTF-8'); ?><?php if (class_row_is_shown_inactive($row)): ?> <span class="ml-1 inline-block rounded border border-slate-400/40 bg-slate-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-300"><?php echo htmlspecialchars(class_shown_inactive_label('en'), ENT_QUOTES, 'UTF-8'); ?></span><?php endif; ?></td>
                                 <td class="px-4 py-3"><?php echo htmlspecialchars(grapplers_program_ages_label('adult', 'en'), ENT_QUOTES, 'UTF-8'); ?></td>
                             </tr>
                             <?php endforeach; ?>

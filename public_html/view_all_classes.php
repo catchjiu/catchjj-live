@@ -6,11 +6,13 @@ error_reporting(E_ALL);
 
 // Include database configuration
 require_once 'db_config.php';
+require_once __DIR__ . '/includes/class_show_helpers.php';
 
 // Set timezone
 date_default_timezone_set('Asia/Taipei');
 
 // Fetch all classes (active and inactive) with coach information
+$visibleSql = classes_public_visible_sql($link, 'c');
 $sql = "
     SELECT 
         c.id,
@@ -23,6 +25,7 @@ $sql = "
         CONCAT(u.first_name, ' ', u.last_name) as coach_name
     FROM classes c
     LEFT JOIN users u ON c.coach_id = u.id
+    WHERE {$visibleSql}
     ORDER BY 
         FIELD(c.day_of_week, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'),
         c.start_time
@@ -587,8 +590,11 @@ $days_config = [
                                     $start_hour = (int)date('H', strtotime($class['start_time']));
                                     if ($start_hour < 19):
                                 ?>
-                                    <div class="class-entry">
+                                    <div class="class-entry"<?php echo class_row_is_shown_inactive($class) ? ' style="opacity:0.45;filter:grayscale(0.85);"' : ''; ?>>
                                         <div class="class-name-en"><?php echo htmlspecialchars($class['name']); ?></div>
+                                        <?php if (class_row_is_shown_inactive($class)): ?>
+                                            <div class="class-off" style="font-size:11px;font-weight:700;color:#6b7280;">Off this week / 暫停</div>
+                                        <?php endif; ?>
                                         <?php if ($class['name_zh']): ?>
                                             <div class="class-name-zh"><?php echo htmlspecialchars($class['name_zh']); ?></div>
                                         <?php endif; ?>
@@ -634,8 +640,11 @@ $days_config = [
                                 $start_hour = (int)date('H', strtotime($class['start_time']));
                                 if ($start_hour >= 19):
                             ?>
-                                <div class="class-entry">
+                                <div class="class-entry"<?php echo class_row_is_shown_inactive($class) ? ' style="opacity:0.45;filter:grayscale(0.85);"' : ''; ?>>
                                     <div class="class-name-en"><?php echo htmlspecialchars($class['name']); ?></div>
+                                        <?php if (class_row_is_shown_inactive($class)): ?>
+                                            <div class="class-off" style="font-size:11px;font-weight:700;color:#6b7280;">Off this week / 暫停</div>
+                                        <?php endif; ?>
                                     <?php if ($class['name_zh']): ?>
                                         <div class="class-name-zh"><?php echo htmlspecialchars($class['name_zh']); ?></div>
                                     <?php endif; ?>

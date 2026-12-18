@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/class_show_helpers.php';
+
 /**
  * Shared schedule loading for Youth / Junior / Adult Grapplers landing pages.
  */
@@ -48,14 +50,14 @@ function grapplers_fetch_schedule_inner(mysqli $link, string $program, bool $use
         // Use query() + fetch_assoc (not get_result) for hosts without mysqlnd
         $programEsc = $link->real_escape_string($program);
         if ($program === 'youth' || $program === 'junior') {
-            $sql = "SELECT name, name_zh, day_of_week, start_time, end_time, program
+            $sql = "SELECT name, name_zh, day_of_week, start_time, end_time, program, is_active
                     FROM classes
-                    WHERE is_active = 1 AND program IN ('{$programEsc}', 'mixed')
+                    WHERE " . classes_public_visible_sql($link) . " AND program IN ('{$programEsc}', 'mixed')
                     ORDER BY FIELD(day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'), start_time";
         } else {
-            $sql = "SELECT name, name_zh, day_of_week, start_time, end_time, program
+            $sql = "SELECT name, name_zh, day_of_week, start_time, end_time, program, is_active
                     FROM classes
-                    WHERE is_active = 1 AND program = '{$programEsc}'
+                    WHERE " . classes_public_visible_sql($link) . " AND program = '{$programEsc}'
                     ORDER BY FIELD(day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'), start_time";
         }
         if ($res = $link->query($sql)) {
@@ -102,7 +104,8 @@ function grapplers_fetch_schedule_legacy(mysqli $link, string $program): array
     if ($hasAge) {
         $select .= ', age';
     }
-    $sql = "SELECT {$select} FROM classes WHERE is_active = 1
+    $select .= ', is_active';
+    $sql = "SELECT {$select} FROM classes WHERE " . classes_public_visible_sql($link) . "
             ORDER BY FIELD(day_of_week,'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'), start_time";
 
     $rows = [];

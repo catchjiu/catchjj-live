@@ -15,6 +15,7 @@ require_once "includes/class_booking_time_helpers.php";
 require_once "includes/kids_billing_helpers.php";
 require_once "includes/membership_status_helpers.php";
 require_once "admin/class_type_lib.php";
+require_once __DIR__ . "/includes/class_show_helpers.php";
 
 // Get the user ID from the session
 $user_id = $_SESSION["id"];
@@ -37,6 +38,13 @@ if (!$class_id || !$booking_date_str || !$action) {
 
 // Convert string date to date object to prevent SQL injection
 $booking_date = date('Y-m-d', strtotime($booking_date_str));
+
+// Inactive classes (even if shown dimmed on the public schedule) cannot be booked.
+if ($action === 'book' && !class_is_active_for_booking($link, (int) $class_id)) {
+    http_response_code(403);
+    echo json_encode(["status" => "error", "message" => $lang === 'zh' ? "這堂課目前未開放預約。" : "This class is not open for booking."]);
+    exit;
+}
 
 // --- MEMBERSHIP VALIDATION (MODIFIED) ---
 $sql_check_membership = "SELECT id as membership_id, membership_type, end_date, class_credits FROM active_memberships WHERE user_id = ? ORDER BY end_date DESC LIMIT 1";

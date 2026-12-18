@@ -1,6 +1,7 @@
 ﻿<?php
 require_once "../db_config.php";
 require_once __DIR__ . '/class_type_lib.php';
+require_once __DIR__ . '/../includes/class_show_helpers.php';
 session_start();
 require_once "admin_auth.php";
 requireAdminAccess(['admin', 'coach']);
@@ -16,7 +17,8 @@ $hasCompCol = classes_table_ensure_is_comp($link);
 $programSelect = $hasProgramCol ? ', c.program' : ", 'adult' AS program";
 $classTypeSelect = $hasClassTypeCol ? ', c.class_type' : ", 'bjj' AS class_type";
 $compSelect = $hasCompCol ? ', c.is_comp' : ', 0 AS is_comp';
-$sql_classes = "SELECT c.id, c.name, c.name_zh, c.day_of_week, c.start_time, c.end_time, c.is_active, c.capacity, c.member_types{$programSelect}{$classTypeSelect}{$compSelect}, u.id AS coach_id, u.first_name AS coach_first_name, u.last_name AS coach_last_name FROM classes c LEFT JOIN users u ON c.coach_id = u.id ORDER BY FIELD(c.day_of_week, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'), c.start_time";
+$showSelect = classes_table_has_show_on_schedule($link) ? ', c.show_on_schedule' : ', 1 AS show_on_schedule';
+$sql_classes = "SELECT c.id, c.name, c.name_zh, c.day_of_week, c.start_time, c.end_time, c.is_active, c.capacity, c.member_types{$programSelect}{$classTypeSelect}{$compSelect}{$showSelect}, u.id AS coach_id, u.first_name AS coach_first_name, u.last_name AS coach_last_name FROM classes c LEFT JOIN users u ON c.coach_id = u.id ORDER BY FIELD(c.day_of_week, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'), c.start_time";
 $classTypeDefs = class_type_definitions();
 $grapplersProgramOpts = admin_grapplers_program_options();
 $day_i18n = [
@@ -240,6 +242,7 @@ foreach ($classes_raw as $class) {
                                         data-end-time="<?php echo date('H:i', strtotime($class['end_time'])); ?>"
                                         data-coach-id="<?php echo htmlspecialchars((string)($class['coach_id'] ?? '')); ?>"
                                         data-is-active="<?php echo $class['is_active'] ? '1' : '0'; ?>"
+                                        data-show-on-schedule="<?php echo (!empty($class['show_on_schedule']) || $class['is_active']) ? '1' : '0'; ?>"
                                         data-capacity="<?php echo htmlspecialchars($class['capacity']); ?>"
                                         data-member-types="<?php echo htmlspecialchars($class['member_types'] ?? '[]'); ?>"
                                         data-program="<?php echo htmlspecialchars($class['program'] ?? 'adult'); ?>"
@@ -281,8 +284,10 @@ foreach ($classes_raw as $class) {
                                         <div class="class-status text-xs font-semibold mt-1">
                                             <?php if ($class['is_active']): ?>
                                             <span data-en="Active" data-zh="有效">Active</span>
+                                            <?php elseif (!empty($class['show_on_schedule'])): ?>
+                                            <span data-en="Inactive · Shown dimmed" data-zh="未啟用 · 課表顯示(淡化)">Inactive · Shown dimmed</span>
                                             <?php else: ?>
-                                            <span data-en="Inactive" data-zh="无效">Inactive</span>
+                                            <span data-en="Inactive · Hidden" data-zh="未啟用 · 隱藏">Inactive · Hidden</span>
                                             <?php endif; ?>
                                         </div>
                                     </div>
@@ -403,6 +408,13 @@ foreach ($classes_raw as $class) {
                         <input type="checkbox" id="is-active" name="is_active" value="1" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500">
                         <label for="is-active" class="ml-2 text-sm font-medium text-gray-900" data-en="Active Class" data-zh="啟用課程">Active Class</label>
                     </div>
+                    <div class="flex items-start" id="show-on-schedule-wrap">
+                        <input type="checkbox" id="show-on-schedule" name="show_on_schedule" value="1" class="w-4 h-4 mt-0.5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500">
+                        <div class="ml-2">
+                            <label for="show-on-schedule" class="text-sm font-medium text-gray-900" data-en="Show on schedule" data-zh="顯示在課表">Show on schedule</label>
+                            <p class="text-xs text-gray-500" id="show-on-schedule-hint" data-en="Only applies when the class is inactive: ticked = still appears dimmed on the homepage schedule (not bookable); unticked = hidden." data-zh="僅在課程未啟用時生效：勾選 = 仍以淡化方式顯示在首頁課表（不可預約）；未勾選 = 隱藏。">Only applies when the class is inactive: ticked = still appears dimmed on the homepage schedule (not bookable); unticked = hidden.</p>
+                        </div>
+                    </div>
 
                     <div class="flex justify-between space-x-2 mt-6">
                         <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2.5 px-6 rounded-lg hover:bg-blue-700 transition">
@@ -443,6 +455,28 @@ foreach ($classes_raw as $class) {
             const classTypeInput = document.getElementById('class-type');
             const isCompInput = document.getElementById('is-comp');
             const isActiveInput = document.getElementById('is-active');
+            const showOnScheduleInput = document.getElementById('show-on-schedule');
+            const showOnScheduleWrap = document.getElementById('show-on-schedule-wrap');
+            // Active classes always show. Remember the admin's Show choice for when Active is off.
+            let showChoiceWhenInactive = false;
+            function syncShowToggle() {
+                if (!showOnScheduleInput) return;
+                if (isActiveInput.checked) {
+                    showOnScheduleInput.checked = true;
+                    showOnScheduleInput.disabled = true;
+                    if (showOnScheduleWrap) showOnScheduleWrap.classList.add('opacity-60');
+                } else {
+                    showOnScheduleInput.disabled = false;
+                    showOnScheduleInput.checked = showChoiceWhenInactive;
+                    if (showOnScheduleWrap) showOnScheduleWrap.classList.remove('opacity-60');
+                }
+            }
+            if (showOnScheduleInput) {
+                showOnScheduleInput.addEventListener('change', function() {
+                    if (!isActiveInput.checked) showChoiceWhenInactive = showOnScheduleInput.checked;
+                });
+            }
+            isActiveInput.addEventListener('change', syncShowToggle);
             const deleteClassBtn = document.getElementById('delete-class-btn');
             const classFormStatus = document.getElementById('class-form-status');
             const classStatusMessage = document.getElementById('class-status-message');
@@ -471,6 +505,8 @@ foreach ($classes_raw as $class) {
                     classIdInput.value = '';
                     classForm.reset(); // Clear all fields
                     isActiveInput.checked = true; // Default to active
+                    showChoiceWhenInactive = false;
+                    syncShowToggle();
                     memberTypeAdultInput.checked = true; // Default to adult
                     if (classProgramInput) {
                         classProgramInput.value = 'adult';
@@ -519,6 +555,8 @@ foreach ($classes_raw as $class) {
                     }
                     
                     isActiveInput.checked = (this.dataset.isActive === '1');
+                    showChoiceWhenInactive = (this.dataset.showOnSchedule === '1');
+                    syncShowToggle();
                     deleteClassBtn.classList.remove('hidden'); // Show delete button for existing class
                     classFormStatus.classList.add('hidden'); // Hide status message
                     classForm.classList.remove('hidden'); // Show form
@@ -537,6 +575,8 @@ foreach ($classes_raw as $class) {
                     dayOfWeekInput.value = this.dataset.dayOfWeek; // Pre-fill day
                     startTimeInput.value = this.dataset.startTime; // Pre-fill start time
                     isActiveInput.checked = true; // Default to active
+                    showChoiceWhenInactive = false;
+                    syncShowToggle();
                     memberTypeAdultInput.checked = true; // Default to adult
                     if (classProgramInput) {
                         classProgramInput.value = 'adult';

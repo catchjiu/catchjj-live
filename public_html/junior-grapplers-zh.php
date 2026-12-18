@@ -633,10 +633,10 @@ include __DIR__ . '/includes/grapplers_hero.php';
                                 $dayZh = $juniorDayZh[(string)($row['day_of_week'] ?? '')] ?? (string)($row['day_of_week'] ?? '');
                                 $classZh = trim((string)($row['name_zh'] ?? '')) !== '' ? trim((string)$row['name_zh']) : (string)($row['name'] ?? '');
                             ?>
-                            <tr class="hover:bg-white/[0.03]">
+                            <tr class="hover:bg-white/[0.03]<?php echo class_row_is_shown_inactive($row) ? ' opacity-50 grayscale' : ''; ?>">
                                 <td class="px-4 py-3 font-medium"><?php echo htmlspecialchars($dayZh, ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td class="px-4 py-3"><?php echo htmlspecialchars((string)($row['_start_disp'] ?? ''), ENT_QUOTES, 'UTF-8'); ?> – <?php echo htmlspecialchars((string)($row['_end_disp'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
-                                <td class="px-4 py-3"><?php echo htmlspecialchars($classZh, ENT_QUOTES, 'UTF-8'); ?></td>
+                                <td class="px-4 py-3"><?php echo htmlspecialchars($classZh, ENT_QUOTES, 'UTF-8'); ?><?php if (class_row_is_shown_inactive($row)): ?> <span class="ml-1 inline-block rounded border border-slate-400/40 bg-slate-400/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-300"><?php echo htmlspecialchars(class_shown_inactive_label('zh'), ENT_QUOTES, 'UTF-8'); ?></span><?php endif; ?></td>
                                 <td class="px-4 py-3"><?php echo htmlspecialchars(grapplers_schedule_row_ages_label($row, 'junior', 'zh'), ENT_QUOTES, 'UTF-8'); ?></td>
                             </tr>
                             <?php endforeach; ?>

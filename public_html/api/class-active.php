@@ -62,6 +62,11 @@ if (!$ok) {
     exit;
 }
 
+if ($isActive === 1) {
+    require_once __DIR__ . '/../includes/class_show_helpers.php';
+    class_save_show_on_schedule($link, $classId, 1);
+}
+
 echo json_encode([
     'success' => true,
     'class_id' => $classId,

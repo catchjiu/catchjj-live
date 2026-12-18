@@ -8,6 +8,7 @@ error_reporting(E_ALL); // Still log errors, but don't display them
 
 require_once "../db_config.php";
 require_once __DIR__ . '/class_type_lib.php';
+require_once __DIR__ . '/../includes/class_show_helpers.php';
 session_start();
 require_once "admin_auth.php";
 requireAdminAccess(['admin', 'coach']);
@@ -34,6 +35,8 @@ $hasClassTypeCol = classes_table_has_class_type($link);
 $hasCompCol = classes_table_ensure_is_comp($link);
 $is_comp = isset($_POST['is_comp']) ? 1 : 0;
 $is_active = isset($_POST['is_active']) ? 1 : 0; // Checkbox value
+// Show on schedule: active classes always show; inactive classes use the Show checkbox.
+$show_on_schedule = class_show_value_for_save($is_active, $_POST['show_on_schedule'] ?? null);
 
 // Debug logging
 error_log("Member types received: " . print_r($member_types, true));
@@ -91,6 +94,7 @@ try {
             }
             // Clean the output buffer before echoing the JSON
             ob_end_clean();
+            class_save_show_on_schedule($link, (int) mysqli_insert_id($link), $show_on_schedule);
             echo json_encode(['success' => true, 'message' => 'Class added successfully!']);
             mysqli_stmt_close($stmt);
         } else {
@@ -131,6 +135,7 @@ try {
             }
             // Clean the output buffer before echoing the JSON
             ob_end_clean();
+            class_save_show_on_schedule($link, (int) $class_id, $show_on_schedule);
             echo json_encode(['success' => true, 'message' => 'Class updated successfully!']);
             mysqli_stmt_close($stmt);
         } else {
