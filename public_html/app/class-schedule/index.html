@@ -2233,6 +2233,17 @@
 
         const SWIPE_W = 148;
 
+        // Nickname shown next to the roster name, e.g. 愷元 陳 “Kevin”.
+        // Returns '' when there is no nickname or the nickname is already part of the name (case-insensitive).
+        function rosterNickname(b) {
+            if (!b || b.booking_type === 'trial') return '';
+            const nick = String(b.nickname || '').trim();
+            if (!nick) return '';
+            const name = String(b.member_name || '').toLocaleLowerCase();
+            if (name.includes(nick.toLocaleLowerCase())) return '';
+            return nick;
+        }
+
         function bookingRowHtml(b) {
             const isTrial = b.booking_type === 'trial';
             const isNoShow = b.status === 'no_show';
@@ -2275,7 +2286,7 @@
                                 grayscale: isNoShow,
                             })}
                             <div class="min-w-0">
-                                <p class="font-semibold text-sm truncate ${isTrial && !isNoShow ? 'text-gold-soft' : isNoShow ? 'text-slate-500 line-through' : 'text-white'}">${esc(b.member_name)}</p>
+                                <p class="font-semibold text-sm truncate ${isTrial && !isNoShow ? 'text-gold-soft' : isNoShow ? 'text-slate-500 line-through' : 'text-white'}">${esc(b.member_name)}${rosterNickname(b) ? ` <span class="font-medium text-gold-soft/80">“${esc(rosterNickname(b))}”</span>` : ''}</p>
                                 ${!isTrial && !isNoShow && b.belt_color ? `<div class="flex items-center gap-1.5 mt-0.5">${beltSwatchHtml(b.belt_color)}<span class="text-[10px] uppercase tracking-wider text-slate-500">${esc(getBelt(b.belt_color).label)}${(b.belt_stripes ?? 0) > 0 ? ` · ${esc(t((b.belt_stripes !== 1 ? 'n_stripes' : 'n_stripe'), { n: b.belt_stripes }))}` : ''}${bookingAge(b) != null ? ` · ${esc(t('n_years_old', { age: bookingAge(b) }))}` : ''}</span></div>` : ''}
                                 ${isTrial && !isNoShow && bookingAge(b) != null ? `<span class="block text-[10px] uppercase tracking-wider text-slate-500 mt-0.5">${esc(t('n_years_old', { age: bookingAge(b) }))}</span>` : ''}
                                 ${isTrial && !isNoShow ? `<span class="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.16em] text-amber-200/90 mt-0.5"><span class="material-symbols-outlined text-[12px]">auto_awesome</span>${esc(t('trial_tap_details'))}</span>` : ''}

@@ -65,6 +65,7 @@ try {
     $regular_bookings_sql = "SELECT b.id AS booking_id, b.status,
                             b.user_id,
                             CONCAT(u.first_name, ' ', u.last_name) AS member_name, 
+                            u.nickname,
                             u.profile_picture_url, 'regular' as booking_type,
                             COALESCE(u.belt_color, 'white') AS belt_color,
                             {$stripes_select} AS belt_stripes
