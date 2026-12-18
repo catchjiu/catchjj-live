@@ -1,7 +1,8 @@
 <?php
 /**
  * Admin-only: turn a class on or off.
- * POST JSON { class_id, is_active: 0|1 }
+ * POST JSON { class_id, is_active: 0|1, show_on_schedule?: 0|1 }
+ * Turning a class off keeps it shown (dimmed, unbookable) unless show_on_schedule = 0 is sent.
  */
 
 require_once '../db_config.php';
@@ -62,13 +63,23 @@ if (!$ok) {
     exit;
 }
 
+// Show on schedule:
+// - turning ON  -> always Show = 1
+// - turning OFF -> Show = 1 (stays on the public schedule, dimmed and unbookable),
+//   unless the caller explicitly passes show_on_schedule = 0 to hide it.
+require_once __DIR__ . '/../includes/class_show_helpers.php';
 if ($isActive === 1) {
-    require_once __DIR__ . '/../includes/class_show_helpers.php';
-    class_save_show_on_schedule($link, $classId, 1);
+    $showOnSchedule = 1;
+} elseif (array_key_exists('show_on_schedule', $body) && (string) $body['show_on_schedule'] === '0') {
+    $showOnSchedule = 0;
+} else {
+    $showOnSchedule = 1;
 }
+class_save_show_on_schedule($link, $classId, $showOnSchedule);
 
 echo json_encode([
     'success' => true,
     'class_id' => $classId,
     'is_active' => $isActive,
+    'show_on_schedule' => $showOnSchedule,
 ]);

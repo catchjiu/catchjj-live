@@ -3471,12 +3471,12 @@
             const sheet = classActiveSheet();
             sheet.querySelector('#class-active-title').textContent = name;
             sheet.querySelector('#class-active-msg').textContent = turningOff
-                ? tl('class_make_inactive', 'Make this class inactive? Members will no longer see it.', '將這堂課設為停用？會員將看不到它。')
+                ? tl('class_make_inactive', 'Turn this class off for now? It will stay on the schedule dimmed and unbookable.', '暫停這堂課嗎？課表上會顯示為變暗且無法預約。')
                 : tl('class_make_active', 'Make this class active again?', '重新啟用這堂課？');
             sheet.querySelector('#class-active-cancel').textContent = tl('cancel', 'Cancel', '取消');
             const confirmBtn = sheet.querySelector('#class-active-confirm');
             confirmBtn.textContent = turningOff
-                ? tl('class_set_inactive', 'Make inactive', '設為停用')
+                ? tl('class_set_inactive', 'Turn off', '暫停')
                 : tl('class_set_active', 'Make active', '啟用');
             confirmBtn.disabled = false;
             sheet.querySelector('#class-active-cancel').onclick = () => sheet.classList.add('hidden');
