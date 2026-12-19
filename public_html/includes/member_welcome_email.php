@@ -106,6 +106,7 @@ function member_build_welcome_email(mysqli $link, array $u, ?string $langOverrid
     $login = $base . '/login.php';
     $schedule = $base . ($zh ? '/index-zh' : '/') . '#weekly-schedule';
     $line = trial_line_url();
+    $review = trial_google_review_url();
     $cat = member_welcome_category($u);
     $category = $cat['category'];
     $classes = trial_followup_classes($link, $category, $cat['kids_groups'], $lang);
@@ -134,6 +135,9 @@ function member_build_welcome_email(mysqli $link, array $u, ?string $langOverrid
                 '請穿著道服（Gi）；無道服（No-Gi）課程請穿著貼身運動服，例如緊身衣或短褲。第一次上課沒有道服也沒關係，請先詢問教練。',
                 '地址：' . $address,
             ],
+            'review_h' => '喜歡在 Catch 柔術訓練嗎？',
+            'review_p' => '如果您願意在 Google 留下評價，對我們幫助很大，也能讓更多人認識 Catch 柔術。',
+            'review_btn' => '★ 在 Google 留下評價',
             'line_h' => '有任何問題嗎？',
             'line_p' => '有任何問題，歡迎用 LINE 聯絡我們（@catchjiujitsu），我們會盡快回覆。',
             'line_btn' => 'LINE 聯絡我們',
@@ -161,6 +165,9 @@ function member_build_welcome_email(mysqli $link, array $u, ?string $langOverrid
                 'Wear a gi, or fitted athletic clothing (rash guard, shorts) for no-gi classes. No gi yet? No problem, just ask a coach at your first class.',
                 'Address: ' . $address,
             ],
+            'review_h' => 'Enjoying Catch Jiu Jitsu?',
+            'review_p' => 'If you have a minute, a Google review helps us a lot and helps more people find our gym.',
+            'review_btn' => '★ Leave a Google Review',
             'line_h' => 'Questions?',
             'line_p' => 'If you have any questions, message us on LINE (@catchjiujitsu) and we will get back to you quickly.',
             'line_btn' => 'Chat on LINE',
@@ -236,6 +243,12 @@ function member_build_welcome_email(mysqli $link, array $u, ?string $langOverrid
         . '<h2 style="' . $h2 . '">' . $e($t['tips_h']) . '</h2>'
         . $tipsHtml
         . '</td></tr>'
+        . '<tr><td style="padding:12px 28px 8px;">'
+        . '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td bgcolor="#f7f5ff" style="padding:20px;border-radius:10px;border:1px solid #e9e3ff;">'
+        . '<h2 style="' . $h2 . '">' . $e($t['review_h']) . '</h2>'
+        . '<p style="' . $p . '">' . $e($t['review_p']) . '</p>'
+        . trial_followup_button($review, $t['review_btn'], '#7c3aed')
+        . '</td></tr></table></td></tr>'
         . '<tr><td style="padding:16px 28px 8px;">'
         . '<h2 style="' . $h2 . '">' . $e($t['line_h']) . '</h2>'
         . '<p style="' . $p . '">' . $e($t['line_p']) . '</p>'
@@ -261,6 +274,10 @@ function member_build_welcome_email(mysqli $link, array $u, ?string $langOverrid
     foreach ($t['tips'] as $tip) {
         $alt[] = '- ' . $tip;
     }
+    $alt[] = '';
+    $alt[] = $t['review_h'];
+    $alt[] = $t['review_p'];
+    $alt[] = $t['review_btn'] . ': ' . $review;
     $alt[] = '';
     $alt[] = $t['line_h'];
     $alt[] = $t['line_p'];
