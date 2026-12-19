@@ -543,8 +543,8 @@
             <div class="relative">
                 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg pointer-events-none">search</span>
                 <input id="search-input" type="search" autocomplete="off"
-                       data-placeholder-en="Search name or email…" data-placeholder-zh="搜尋姓名或電子郵件…"
-                       placeholder="Search name or email…"
+                       data-placeholder-en="Search name, nickname or email…" data-placeholder-zh="搜尋姓名、暱稱或電子郵件…"
+                       placeholder="Search name, nickname or email…"
                        class="lux-input pl-10 pr-3 py-2.5" />
             </div>
             <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -1392,7 +1392,7 @@ const API_PUSH_DEBUG   = `${API_BASE}/push-debug.php`;
 const API_PUSH_INSTALL = `${API_BASE}/push-install-config.php`;
 const SW_URL           = './service-worker.js';
 const UPLOAD_AVATAR_URL = '../../admin/update_profile_picture.php';
-const SCHEDULE_APP_VERSION = '20261219a';
+const SCHEDULE_APP_VERSION = '20261219b';
 const SCHEDULE_APP_URL = `../class-schedule/index.html?embedded=1&v=${SCHEDULE_APP_VERSION}`;
 const STORY_STUDIO_VERSION = '20260922b';
 const STORY_STUDIO_URL = `../catch-story-studio.html?from=app&v=${STORY_STUDIO_VERSION}`;
@@ -1750,7 +1750,7 @@ function memberMatchesSearch(m, q) {
     if (!q) return true;
     const hay = [
         m.first_name, m.last_name, m.full_name, m.email,
-        m.phone_number, m.nickname,
+        m.phone_number, m.nickname, m.chinese_name,
         `${m.first_name || ''} ${m.last_name || ''}`.trim(),
     ].join(' ').toLowerCase();
     return hay.includes(q.toLowerCase());
@@ -3691,6 +3691,16 @@ function renderMemberList() {
     list.innerHTML = S.members.map((m, i) => memberRow(m, i)).join('');
 }
 
+// Nickname shown next to the member name, e.g. 王小明 “Kevin”.
+// Returns '' when there is no nickname or it is already part of the displayed name (case-insensitive).
+function memberRowNickname(m) {
+    const nick = String(m.nickname || '').trim();
+    if (!nick) return '';
+    const name = String(m.full_name || ((m.first_name || '') + ' ' + (m.last_name || ''))).toLocaleLowerCase();
+    if (name.includes(nick.toLocaleLowerCase())) return '';
+    return nick;
+}
+
 function memberRow(m, i) {
     const status = resolvePayStatus(m);
     const badge = paymentBadge(status);
@@ -3712,7 +3722,7 @@ function memberRow(m, i) {
         <div class="flex-shrink-0 pointer-events-none">${avatarHtml(m,'sm')}</div>
         <div class="flex-1 min-w-0 pointer-events-none">
             <div class="flex items-center gap-2">
-                <p class="text-sm font-semibold text-slate-100 truncate">${esc(m.full_name || m.first_name+' '+m.last_name)}</p>
+                <p class="text-sm font-semibold text-slate-100 truncate">${esc(m.full_name || m.first_name+' '+m.last_name)}${memberRowNickname(m) ? ` <span class="font-medium text-gold-soft/80">“${esc(memberRowNickname(m))}”</span>` : ''}</p>
                 ${stripeDots ? `<div class="flex gap-0.5">${stripeDots}</div>` : ''}
             </div>
             <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">

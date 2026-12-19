@@ -3,7 +3,7 @@
  * API: Admin Member List with Payment Data
  *
  * GET params:
- *   q         – name/email search
+ *   q         – name/email/nickname search
  *   filter    – all | adult | child | student | paid | pending | overdue | expired | expiring
  *   user_id   – single member lookup
  *   limit     – default 200, max 5000
@@ -93,9 +93,9 @@ try {
 
         if ($q !== '') {
             $like = '%' . $q . '%';
-            $where[] = "(u.first_name LIKE ? OR u.last_name LIKE ? OR u.email LIKE ? OR CONCAT(u.first_name,' ',u.last_name) LIKE ?)";
-            array_push($params, $like, $like, $like, $like);
-            $types .= 'ssss';
+            $where[] = "(u.first_name LIKE ? OR u.last_name LIKE ? OR u.email LIKE ? OR CONCAT(u.first_name,' ',u.last_name) LIKE ? OR u.nickname LIKE ?)";
+            array_push($params, $like, $like, $like, $like, $like);
+            $types .= 'sssss';
         }
     }
 

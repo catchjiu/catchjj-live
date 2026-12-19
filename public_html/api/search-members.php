@@ -1,6 +1,6 @@
 <?php
 /**
- * Search current roster members by name (for class schedule / coach tools).
+ * Search current roster members by name or nickname (for class schedule / coach tools).
  * GET ?q=   — min 2 characters
  */
 require_once '../db_config.php';
@@ -44,6 +44,7 @@ try {
             u.first_name,
             u.last_name,
             u.chinese_name,
+            u.nickname,
             u.profile_picture_url,
             u.belt_color,
             CONCAT(u.first_name, ' ', u.last_name) AS display_name
@@ -54,13 +55,14 @@ try {
               OR u.last_name LIKE ?
               OR u.chinese_name LIKE ?
               OR CONCAT(u.first_name, ' ', u.last_name) LIKE ?
+              OR u.nickname LIKE ?
           )
         ORDER BY u.first_name, u.last_name
         LIMIT {$limit}
     ";
 
     $stmt = mysqli_prepare($link, $sql);
-    mysqli_stmt_bind_param($stmt, 'ssss', $like, $like, $like, $like);
+    mysqli_stmt_bind_param($stmt, 'sssss', $like, $like, $like, $like, $like);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
     $members = [];

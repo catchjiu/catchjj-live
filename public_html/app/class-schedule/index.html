@@ -705,8 +705,8 @@
                 <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-gold-soft/60" data-en="Add member" data-zh="加入會員">Add member</p>
                 <div class="relative">
                     <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-lg pointer-events-none">search</span>
-                    <input id="member-search" type="search" autocomplete="off" placeholder="Search your roster…"
-                           data-placeholder-en="Search your roster…" data-placeholder-zh="搜尋會員…"
+                    <input id="member-search" type="search" autocomplete="off" placeholder="Search name or nickname…"
+                           data-placeholder-en="Search name or nickname…" data-placeholder-zh="搜尋姓名或暱稱…"
                            class="lux-input pl-10 pr-3 py-2.5" />
                 </div>
                 <div id="member-results" class="max-h-44 overflow-y-auto rounded-xl border border-white/[0.07] bg-black/30"></div>
@@ -2216,7 +2216,7 @@
                     return `<li class="flex items-center gap-3 px-2.5 py-2.5">
                         ${memberAvatarHtml({ url: m.profile_picture_url, name: m.display_name, belt: m.belt_color, size: 'sm' })}
                         <div class="flex-1 min-w-0">
-                            <p class="text-sm font-semibold text-white truncate">${esc(m.display_name)}</p>
+                            <p class="text-sm font-semibold text-white truncate">${esc(m.display_name)}${nicknameBeside(m.nickname, `${m.display_name || ''} ${m.chinese_name || ''}`) ? ` <span class="font-medium text-gold-soft/80">“${esc(nicknameBeside(m.nickname, `${m.display_name || ''} ${m.chinese_name || ''}`))}”</span>` : ''}</p>
                             ${m.chinese_name ? `<p class="text-[11px] text-slate-500 truncate">${esc(m.chinese_name)}</p>` : ''}
                             ${m.belt_color ? `<div class="flex items-center gap-1.5 mt-0.5">${beltSwatchHtml(m.belt_color)}<span class="text-[10px] uppercase tracking-wider text-slate-600">${esc(getBelt(m.belt_color).label)}</span></div>` : ''}
                         </div>
@@ -2238,10 +2238,14 @@
         // Returns '' when there is no nickname or the nickname is already part of the name (case-insensitive).
         function rosterNickname(b) {
             if (!b || b.booking_type === 'trial') return '';
-            const nick = String(b.nickname || '').trim();
+            return nicknameBeside(b.nickname, b.member_name);
+        }
+
+        // Nickname to show next to a name, or '' when missing / already part of the name (case-insensitive).
+        function nicknameBeside(nickname, name) {
+            const nick = String(nickname || '').trim();
             if (!nick) return '';
-            const name = String(b.member_name || '').toLocaleLowerCase();
-            if (name.includes(nick.toLocaleLowerCase())) return '';
+            if (String(name || '').toLocaleLowerCase().includes(nick.toLocaleLowerCase())) return '';
             return nick;
         }
 
