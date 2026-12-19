@@ -1349,6 +1349,7 @@
     <div id="notif-panel-list" class="overflow-y-auto" style="max-height:58vh;"></div>
 </div>
 
+<script src="../staff_email_sheet.js?v=20261219a"></script>
 <script src="../staff_app_i18n.js?v=20261019a"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════
@@ -1391,7 +1392,7 @@ const API_PUSH_DEBUG   = `${API_BASE}/push-debug.php`;
 const API_PUSH_INSTALL = `${API_BASE}/push-install-config.php`;
 const SW_URL           = './service-worker.js';
 const UPLOAD_AVATAR_URL = '../../admin/update_profile_picture.php';
-const SCHEDULE_APP_VERSION = '20261218c';
+const SCHEDULE_APP_VERSION = '20261219a';
 const SCHEDULE_APP_URL = `../class-schedule/index.html?embedded=1&v=${SCHEDULE_APP_VERSION}`;
 const STORY_STUDIO_VERSION = '20260922b';
 const STORY_STUDIO_URL = `../catch-story-studio.html?from=app&v=${STORY_STUDIO_VERSION}`;
@@ -3707,7 +3708,7 @@ function memberRow(m, i) {
          style="animation-delay:${Math.min(i*35,400)}ms"
          data-member-id="${m.id}"
          data-member-name="${esc(m.full_name || m.first_name+' '+m.last_name)}"
-         data-action="open-member">
+         data-action="open-member" data-welcome-row="1" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none">
         <div class="flex-shrink-0 pointer-events-none">${avatarHtml(m,'sm')}</div>
         <div class="flex-1 min-w-0 pointer-events-none">
             <div class="flex items-center gap-2">
@@ -3720,6 +3721,7 @@ function memberRow(m, i) {
                 ${m.member_type ? `<span class="text-slate-700">·</span><span class="text-[11px] text-slate-500">${esc(memberTypeLabel(m.member_type))}</span>` : ''}
                 ${signupNote}
                 ${expiryNote}
+                ${m.welcome_email_sent_at ? `<span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded" style="background:rgba(124,58,237,0.18);color:#c4b5fd;">${esc(StaffEmailSheet.L('Sign-up email sent', '已寄歡迎信'))}</span>` : ''}
             </div>
         </div>
         <div class="flex flex-col items-end gap-1 flex-shrink-0 pointer-events-none">
@@ -7603,5 +7605,30 @@ initAvatarCrop();
 })();
 </script>
 <script src="./gear.js?v=20261208b"></script>
+<script>
+/* ── Long-press a member row: send the "new sign-up email" (manual, staff only) ── */
+StaffEmailSheet.attachLongPress({
+    selector: '#member-list .member-row[data-welcome-row="1"]',
+    onLongPress(row) {
+        const id = row.dataset.memberId;
+        const m = S.allMembers.find(x => x.id == id) || S.members.find(x => x.id == id);
+        if (!m) return;
+        const name = m.full_name || ((m.first_name || '') + ' ' + (m.last_name || '')).trim();
+        const nm = [m.first_name, m.last_name, m.chinese_name, m.nickname, name].filter(Boolean).join('');
+        StaffEmailSheet.open({
+            kind: 'member', api: API_BASE, id: m.id,
+            name: name, nickname: (m.nickname && !name.includes(m.nickname)) ? m.nickname : '',
+            email: (m.email || '').trim(),
+            sentAt: m.welcome_email_sent_at || '',
+            lang: /[\u3400-\u9fff\uf900-\ufaff]/.test(nm) ? 'zh' : 'en',
+            onSent({ data }) {
+                const at = (data && data.welcome_email_sent_at) || m.welcome_email_sent_at || '';
+                [S.allMembers, S.members].forEach(list => (list || []).forEach(x => { if (x.id == m.id) x.welcome_email_sent_at = at; }));
+                renderMemberList();
+            },
+        });
+    },
+});
+</script>
 </body>
 </html>

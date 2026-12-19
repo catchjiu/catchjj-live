@@ -665,9 +665,9 @@ function trial_followup_button(string $url, string $label, string $bg, string $c
         . '</td></tr></table>';
 }
 
-function trial_send_followup_email(mysqli $link, array $booking): bool
+function trial_send_followup_email(mysqli $link, array $booking, ?string $langOverride = null): bool
 {
-    $m = trial_build_followup_email($link, $booking);
+    $m = trial_build_followup_email($link, $booking, $langOverride);
     return catchjj_send_mail([
         'to' => (string) $booking['email'],
         'to_name' => $m['to_name'],
@@ -683,9 +683,9 @@ function trial_send_followup_email(mysqli $link, array $booking): bool
  *
  * @return array{subject:string,html:string,alt:string,to_name:string,lang:string}
  */
-function trial_build_followup_email(mysqli $link, array $booking): array
+function trial_build_followup_email(mysqli $link, array $booking, ?string $langOverride = null): array
 {
-    $lang = trial_followup_language($booking);
+    $lang = in_array($langOverride, ['en', 'zh'], true) ? $langOverride : trial_followup_language($booking);
     $zh = $lang === 'zh';
     $base = trial_public_base_url();
     $name = trim((string) $booking['first_name'] . ' ' . (string) $booking['last_name']);

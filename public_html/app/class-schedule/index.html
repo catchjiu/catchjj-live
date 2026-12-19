@@ -14,7 +14,8 @@
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script>
+    <script src="../staff_email_sheet.js?v=20261219a"></script>
+<script>
         tailwind.config = {
             darkMode: "class",
             theme: {
@@ -2262,7 +2263,7 @@
                 ? 'border border-red-900/40 bg-red-950/25'
                 : 'border border-white/[0.07] bg-white/[0.03]' + (clickableMember ? ' cursor-pointer' : '');
             return `
-                <div class="swipe-wrap relative overflow-hidden rounded-xl touch-pan-y" data-booking-id="${b.booking_id}"${isTrial && !isNoShow ? ' data-trial-row="1" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none"' : ''}>
+                <div class="swipe-wrap relative overflow-hidden rounded-xl touch-pan-y" data-booking-id="${b.booking_id}"${isTrial && !isNoShow ? ' data-trial-row="1"' : (!isTrial && b.user_id ? ' data-member-row="1"' : '')}${(isTrial && !isNoShow) || (!isTrial && b.user_id) ? ' style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none"' : ''}>
                     <div class="swipe-actions absolute inset-y-0 right-0 z-0 flex rounded-r-xl overflow-hidden opacity-0 pointer-events-none" style="width:${SWIPE_W}px">
                         <button data-action="row-no-show" ${isNoShow ? 'disabled' : ''}
                             class="flex-1 flex flex-col items-center justify-center gap-0.5 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 disabled:opacity-50 transition-colors">
@@ -2290,7 +2291,8 @@
                                 ${!isTrial && !isNoShow && b.belt_color ? `<div class="flex items-center gap-1.5 mt-0.5">${beltSwatchHtml(b.belt_color)}<span class="text-[10px] uppercase tracking-wider text-slate-500">${esc(getBelt(b.belt_color).label)}${(b.belt_stripes ?? 0) > 0 ? ` · ${esc(t((b.belt_stripes !== 1 ? 'n_stripes' : 'n_stripe'), { n: b.belt_stripes }))}` : ''}${bookingAge(b) != null ? ` · ${esc(t('n_years_old', { age: bookingAge(b) }))}` : ''}</span></div>` : ''}
                                 ${isTrial && !isNoShow && bookingAge(b) != null ? `<span class="block text-[10px] uppercase tracking-wider text-slate-500 mt-0.5">${esc(t('n_years_old', { age: bookingAge(b) }))}</span>` : ''}
                                 ${isTrial && !isNoShow ? `<span class="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.16em] text-amber-200/90 mt-0.5"><span class="material-symbols-outlined text-[12px]">auto_awesome</span>${esc(t('trial_tap_details'))}</span>` : ''}
-                                ${isTrial && !isNoShow && Number(b.skip_followup) === 1 && !b.followup_sent ? `<span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-[0.14em]" style="background:rgba(239,68,68,0.14);color:#fca5a5;"><span class="material-symbols-outlined text-[12px]">unsubscribe</span>${esc(tl('no_followup_badge', 'No follow-up', '不寄追蹤信'))}</span>` : ''}
+                                ${isTrial && !isNoShow && b.followup_sent ? `<span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-[0.14em]" style="background:rgba(34,197,94,0.14);color:#86efac;"><span class="material-symbols-outlined text-[12px]">mark_email_read</span>${esc(tl('followup_sent_badge', 'Follow-up sent', '已寄追蹤信'))}</span>` : ''}
+                                ${!isTrial && b.welcome_email_sent_at ? `<span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-[0.14em]" style="background:rgba(124,58,237,0.18);color:#c4b5fd;"><span class="material-symbols-outlined text-[12px]">mark_email_read</span>${esc(tl('welcome_sent_badge', 'Sign-up email sent', '已寄歡迎信'))}</span>` : ''}
                             </div>
                         </div>
                         <div class="flex items-center gap-2 flex-shrink-0 pointer-events-none">
@@ -3418,148 +3420,49 @@
             });
         });
 
-        /* ── Trial follow-up: long-hold a trial row to skip / re-enable the post-class email ── */
-        let trialHoldTimer = null;
-        let trialHoldStart = null;
-        let suppressTrialOpen = false;
-
-        function trialHoldRow(e) {
-            const face = e.target.closest('.swipe-face');
-            if (!face) return null;
-            return face.closest('.swipe-wrap[data-trial-row="1"]');
-        }
-        function startTrialHold(e) {
-            const wrap = trialHoldRow(e);
-            if (!wrap) return;
-            clearTimeout(trialHoldTimer);
-            const point = e.touches ? e.touches[0] : e;
-            trialHoldStart = { x: point.clientX, y: point.clientY };
-            const id = Number(wrap.dataset.bookingId);
-            trialHoldTimer = setTimeout(() => {
-                trialHoldTimer = null;
-                const bk = S.bookings.find(x => Number(x.booking_id) === id && x.booking_type === 'trial');
+        /* ── Long-press a roster row: trial -> send trial follow-up email, member -> send new sign-up email ── */
+        StaffEmailSheet.attachLongPress({
+            selector: '.swipe-wrap[data-trial-row="1"], .swipe-wrap[data-member-row="1"]',
+            onLongPress(wrap) {
+                if (S.swipeOpenId) return;
+                const id = Number(wrap.dataset.bookingId);
+                const bk = S.bookings.find(x => Number(x.booking_id) === id);
                 if (!bk) return;
-                suppressTrialOpen = true;
-                setTimeout(() => { suppressTrialOpen = false; }, 1200);
-                if (navigator.vibrate) navigator.vibrate(12);
-                openTrialFollowupSheet(bk);
-            }, 550);
-        }
-        function moveTrialHold(e) {
-            if (!trialHoldTimer || !trialHoldStart) return;
-            const point = e.touches ? e.touches[0] : e;
-            if (Math.abs(point.clientX - trialHoldStart.x) > 12 || Math.abs(point.clientY - trialHoldStart.y) > 12) {
-                clearTimeout(trialHoldTimer);
-                trialHoldTimer = null;
-            }
-        }
-        function endTrialHold() {
-            clearTimeout(trialHoldTimer);
-            trialHoldTimer = null;
-        }
-        let trialHoldFromTouch = false;
-        document.addEventListener('touchstart', e => { trialHoldFromTouch = true; startTrialHold(e); }, { passive: true });
-        document.addEventListener('touchmove', moveTrialHold, { passive: true });
-        document.addEventListener('touchend', () => { endTrialHold(); setTimeout(() => { trialHoldFromTouch = false; }, 700); });
-        document.addEventListener('touchcancel', endTrialHold);
-        document.addEventListener('mousedown', e => { if (trialHoldFromTouch || e.button !== 0) return; startTrialHold(e); });
-        document.addEventListener('mousemove', moveTrialHold);
-        document.addEventListener('mouseup', endTrialHold);
-        document.addEventListener('contextmenu', e => {
-            if (trialHoldRow(e)) e.preventDefault();
-        });
-        document.addEventListener('click', e => {
-            if (!suppressTrialOpen) return;
-            if (!e.target.closest('.swipe-wrap')) return;
-            suppressTrialOpen = false;
-            e.preventDefault();
-            e.stopPropagation();
-        }, true);
-
-        function trialFollowupSheet() {
-            let el = document.getElementById('trial-followup-sheet');
-            if (el) return el;
-            el = document.createElement('div');
-            el.id = 'trial-followup-sheet';
-            el.className = 'hidden fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-4';
-            el.style.background = 'rgba(0,0,0,0.62)';
-            el.innerHTML = `
-                <div class="w-full max-w-sm rounded-3xl p-5" style="background:#16121c;border:1px solid rgba(255,255,255,0.08)">
-                    <p id="trial-followup-kicker" class="text-[10px] font-bold uppercase tracking-[0.18em]" style="color:#e8c97e"></p>
-                    <p id="trial-followup-title" class="font-display text-lg text-slate-50 normal-case mt-1"></p>
-                    <p id="trial-followup-status" class="text-sm mt-3 px-3 py-2 rounded-xl"></p>
-                    <p id="trial-followup-note" class="text-xs text-slate-500 mt-2"></p>
-                    <div class="flex gap-2 mt-5">
-                        <button type="button" id="trial-followup-close" class="flex-1 py-3 rounded-2xl text-sm text-slate-300" style="background:rgba(255,255,255,0.06)"></button>
-                        <button type="button" id="trial-followup-action" class="flex-1 py-3 rounded-2xl text-sm font-semibold text-white"></button>
-                    </div>
-                </div>`;
-            el.addEventListener('click', e => { if (e.target === el) el.classList.add('hidden'); });
-            document.body.appendChild(el);
-            return el;
-        }
-
-        function openTrialFollowupSheet(bk) {
-            const sheet = trialFollowupSheet();
-            const sent = !!bk.followup_sent;
-            const skipped = Number(bk.skip_followup) === 1;
-            sheet.querySelector('#trial-followup-kicker').textContent = tl('trial_followup_kicker', 'Trial follow-up email', '體驗課後追蹤信');
-            sheet.querySelector('#trial-followup-title').textContent = bk.member_name || '';
-            const st = sheet.querySelector('#trial-followup-status');
-            const note = sheet.querySelector('#trial-followup-note');
-            const action = sheet.querySelector('#trial-followup-action');
-            const close = sheet.querySelector('#trial-followup-close');
-            close.textContent = tl('close', 'Close', '關閉');
-            close.onclick = () => sheet.classList.add('hidden');
-            note.textContent = tl('trial_followup_party_note', 'Applies to everyone booked on this trial account for this class (siblings included).', '適用於此體驗帳號在這堂課預約的所有人（包含兄弟姐妹）。');
-            if (sent) {
-                st.textContent = tl('trial_followup_sent', 'Follow-up already sent', '課後追蹤信已寄出');
-                st.style.cssText = 'background:rgba(34,197,94,0.12);color:#86efac;';
-                action.classList.add('hidden');
-            } else if (skipped) {
-                st.textContent = tl('trial_followup_cancelled', 'Follow-up cancelled — no email will be sent', '已取消課後追蹤信，不會寄出');
-                st.style.cssText = 'background:rgba(239,68,68,0.12);color:#fca5a5;';
-                action.classList.remove('hidden');
-                action.textContent = tl('trial_followup_reenable', 'Re-enable follow-up', '恢復寄送課後追蹤信');
-                action.style.background = 'linear-gradient(90deg,#047857,#10b981)';
-            } else {
-                st.textContent = tl('trial_followup_scheduled', 'Follow-up scheduled (2h after class)', '已排定課後追蹤信（下課後 2 小時）');
-                st.style.cssText = 'background:rgba(212,175,55,0.12);color:#e8c97e;';
-                action.classList.remove('hidden');
-                action.textContent = tl('trial_followup_skip', "Don't send follow-up", '不寄送課後追蹤信');
-                action.style.background = 'linear-gradient(90deg,#e11d48,#be123c)';
-            }
-            action.disabled = false;
-            action.onclick = async () => {
-                action.disabled = true;
-                try {
-                    const res = await fetch(`${API}/trial-followup-skip.php`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        cache: 'no-store',
-                        body: JSON.stringify({ booking_id: Number(bk.booking_id), skip: skipped ? 0 : 1 }),
-                    });
-                    const data = await res.json();
-                    if (!res.ok || !data.success) {
-                        if (data && data.followup_sent) {
-                            S.bookings = S.bookings.map(x => x.booking_type === 'trial' && Number(x.booking_id) === Number(bk.booking_id) ? { ...x, followup_sent: true } : x);
+                const sc = S.selectedClass || {};
+                const clsName = (StaffI18n.current() === 'zh' && sc.name_zh) ? sc.name_zh : (sc.name || '');
+                const classLine = [clsName, sc.date].filter(Boolean).join(' · ');
+                if (bk.booking_type === 'trial') {
+                    if (bk.status === 'no_show') return;
+                    StaffEmailSheet.open({
+                        kind: 'trial', api: API, id: bk.booking_id,
+                        name: bk.member_name || '', email: bk.email || '', className: classLine,
+                        sent: !!bk.followup_sent, sentAt: bk.followup_sent_at || '',
+                        lang: bk.language === 'zh' ? 'zh' : 'en',
+                        onSent({ data }) {
+                            const ids = new Set(((data && data.party_ids) || [bk.booking_id]).map(Number));
+                            const at = (data && data.followup_sent_at) || bk.followup_sent_at || '';
+                            S.bookings = S.bookings.map(x => x.booking_type === 'trial' && ids.has(Number(x.booking_id))
+                                ? { ...x, followup_sent: true, followup_sent_at: at } : x);
                             renderBookingsBody();
-                        }
-                        throw new Error((data && data.message) || 'Failed');
-                    }
-                    const ids = new Set((data.party_ids || [bk.booking_id]).map(Number));
-                    S.bookings = S.bookings.map(x => x.booking_type === 'trial' && ids.has(Number(x.booking_id))
-                        ? { ...x, skip_followup: Number(data.skip_followup) === 1 ? 1 : 0, followup_sent: !!data.followup_sent }
-                        : x);
-                    sheet.classList.add('hidden');
-                    renderBookingsBody();
-                } catch (err) {
-                    action.disabled = false;
-                    note.textContent = tl('trial_followup_failed', 'Could not update the follow-up. Please try again.', '無法更新課後追蹤信設定，請再試一次。');
+                        },
+                    });
+                } else if (bk.booking_type === 'regular' && bk.user_id) {
+                    StaffEmailSheet.open({
+                        kind: 'member', api: API, id: bk.user_id,
+                        name: bk.member_name || '', nickname: (typeof rosterNickname === 'function' ? rosterNickname(bk) : '') || '',
+                        email: bk.email || '', className: classLine,
+                        sentAt: bk.welcome_email_sent_at || '',
+                        lang: bk.email_lang === 'zh' ? 'zh' : 'en',
+                        onSent({ data }) {
+                            const at = (data && data.welcome_email_sent_at) || bk.welcome_email_sent_at || '';
+                            S.bookings = S.bookings.map(x => x.booking_type === 'regular' && Number(x.user_id) === Number(bk.user_id)
+                                ? { ...x, welcome_email_sent_at: at } : x);
+                            renderBookingsBody();
+                        },
+                    });
                 }
-            };
-            sheet.classList.remove('hidden');
-        }
+            },
+        });
 
         let classHoldTimer = null;
         let suppressClassOpen = false;

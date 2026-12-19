@@ -61,11 +61,24 @@ try {
     }
     $stripes_select = $has_stripes_col ? 'COALESCE(u.belt_stripes, 0)' : '0';
 
+    $col_exists = static function (string $table, string $col) use ($link): bool {
+        $q = mysqli_query($link, "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '"
+            . mysqli_real_escape_string($link, $table) . "' AND COLUMN_NAME = '" . mysqli_real_escape_string($link, $col) . "' LIMIT 1");
+        return $q && mysqli_num_rows($q) > 0;
+    };
+    $welcome_select = $col_exists('users', 'welcome_email_sent_at') ? 'u.welcome_email_sent_at' : 'NULL AS welcome_email_sent_at';
+    $trial_lang_select = $col_exists('trial_members', 'language') ? 'tm.language' : "'en' AS language";
+
     // Fetch regular bookings
     $regular_bookings_sql = "SELECT b.id AS booking_id, b.status,
                             b.user_id,
                             CONCAT(u.first_name, ' ', u.last_name) AS member_name, 
                             u.nickname,
+                            u.email,
+                            u.member_type,
+                            u.default_language,
+                            u.first_name, u.last_name, u.chinese_name,
+                            {$welcome_select},
                             u.profile_picture_url, 'regular' as booking_type,
                             COALESCE(u.belt_color, 'white') AS belt_color,
                             {$stripes_select} AS belt_stripes
@@ -97,6 +110,11 @@ try {
                 }
                 $row['profile_picture_url'] = $imageUrl;
                 $row['belt_stripes'] = (int)($row['belt_stripes'] ?? 0);
+                // Suggested email language: CJK in name -> zh, else en (staff can override in the sheet).
+                $nm = (string)($row['first_name'] ?? '') . (string)($row['last_name'] ?? '') . (string)($row['chinese_name'] ?? '') . (string)($row['nickname'] ?? '');
+                $row['email_lang'] = preg_match('/\p{Han}/u', $nm) ? 'zh' : 'en';
+                $row['email'] = trim((string)($row['email'] ?? ''));
+                unset($row['first_name'], $row['last_name'], $row['chinese_name'], $row['default_language']);
                 $bookings[] = $row;
             }
         }
@@ -108,6 +126,7 @@ try {
     $hasFollowupSkip = trial_column_exists($link, 'trial_bookings', 'skip_followup');
     $trial_bookings_sql = "SELECT tb.id AS booking_id, tb.status, tb.trial_member_id, tb.followup_sent_at,
                           " . ($hasFollowupSkip ? "tb.skip_followup" : "0 AS skip_followup") . ",
+                          tm.email, {$trial_lang_select},
                           CONCAT(tm.first_name, ' ', tm.last_name) AS account_name,
                           CONCAT(tm.first_name, ' ', tm.last_name) AS member_name,
                           'trial' as booking_type";
@@ -136,7 +155,9 @@ try {
                 $row['belt_stripes'] = 0;
                 $row['skip_followup'] = (int) ($row['skip_followup'] ?? 0);
                 $row['followup_sent'] = !empty($row['followup_sent_at']);
-                unset($row['followup_sent_at']);
+                $row['email'] = trim((string)($row['email'] ?? ''));
+                $tl = strtolower(trim((string)($row['language'] ?? '')));
+                $row['language'] = in_array($tl, ['en', 'zh'], true) ? $tl : (preg_match('/\p{Han}/u', (string)$row['account_name']) ? 'zh' : 'en');
                 $bookings[] = $row;
             }
         }
@@ -146,6 +167,7 @@ try {
     // Follow-up is per party (trial account + class + date): mirror flags across sibling rows.
     $partySkip = [];
     $partySent = [];
+    $partySentAt = [];
     foreach ($bookings as $row) {
         if (($row['booking_type'] ?? '') !== 'trial') {
             continue;
@@ -156,6 +178,10 @@ try {
         }
         if (!empty($row['followup_sent'])) {
             $partySent[$k] = true;
+            $at = (string) ($row['followup_sent_at'] ?? '');
+            if ($at !== '' && (!isset($partySentAt[$k]) || $at > $partySentAt[$k])) {
+                $partySentAt[$k] = $at;
+            }
         }
     }
     foreach ($bookings as &$row) {
@@ -165,6 +191,7 @@ try {
         $k = (int) ($row['trial_member_id'] ?? 0);
         $row['skip_followup'] = isset($partySkip[$k]) ? 1 : 0;
         $row['followup_sent'] = isset($partySent[$k]);
+        $row['followup_sent_at'] = $partySentAt[$k] ?? null;
         unset($row['trial_member_id']);
     }
     unset($row);

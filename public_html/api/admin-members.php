@@ -140,6 +140,16 @@ try {
         ? 'COALESCE(u.comp_team, 0) AS comp_team'
         : '0 AS comp_team';
 
+    $welcomeSql = userAccountColumnExists($link, 'welcome_email_sent_at')
+        ? 'u.welcome_email_sent_at'
+        : 'NULL AS welcome_email_sent_at';
+    $defLangSql = userAccountColumnExists($link, 'default_language')
+        ? 'u.default_language'
+        : "'zh' AS default_language";
+    $chineseNameSql = userAccountColumnExists($link, 'chinese_name')
+        ? 'u.chinese_name'
+        : 'NULL AS chinese_name';
+
     $usernameSql = userAccountColumnExists($link, 'username')
         ? 'u.username'
         : 'NULL AS username';
@@ -171,6 +181,9 @@ try {
             u.old_card,
             u.line_id,
             u.nickname,
+            {$welcomeSql},
+            {$defLangSql},
+            {$chineseNameSql},
             u.address,
             u.academy_id,
             a.name AS academy_name,
@@ -228,6 +241,9 @@ try {
             u.old_card,
             u.line_id,
             u.nickname,
+            {$welcomeSql},
+            {$defLangSql},
+            {$chineseNameSql},
             u.address,
             u.academy_id,
             a.name AS academy_name,

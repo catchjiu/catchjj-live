@@ -8,7 +8,7 @@
  * Reminder: 20:00 Asia/Taipei the evening before if class starts before 10:00;
  * otherwise 08:00 on class day. Never after class start, never if booked after
  * the send window, never if booked less than ~1 hour before class.
- * Follow-up: 2 hours after the class end (Asia/Taipei), only if the class ended
+ * Follow-up: DISABLED automatic sending (manual via Coach Portal long-press). Previously: 2 hours after the class end (Asia/Taipei), only if the class ended
  * within the last 24 hours, status is scheduled or attended, followup_sent_at is
  * NULL and staff did not set skip_followup. One email per party
  * (trial_member_id + class_id + booking_date); a skip on any party row blocks it.
@@ -116,7 +116,24 @@ while ($row = mysqli_fetch_assoc($res)) {
 mysqli_free_result($res);
 mysqli_stmt_close($stmt);
 
-// ── Post-class follow-up (2h after class end, catch-up up to 24h after end) ──
+// ── Post-class follow-up: AUTOMATIC SENDING DISABLED (2026-12-19) ──
+// Trial follow-up emails are now sent manually by staff via Coach Portal
+// long-press on a trial row (api/send-trial-followup.php). Booking confirmations
+// and pre-class reminders above still run normally. The old automatic block is
+// kept below but never runs.
+$followupAutoSendEnabled = false;
+if (!$followupAutoSendEnabled) {
+    $release();
+    echo json_encode([
+        'success' => true,
+        'dry_run' => $dryRun,
+        'taipei' => $now->format('Y-m-d H:i:s'),
+        'sent' => $sent,
+        'followup_auto_send' => 'disabled (manual send via Coach Portal long-press)',
+        'followup_would_send' => [],
+    ], JSON_UNESCAPED_SLASHES) . PHP_EOL;
+    exit(0);
+}
 $hasSkip = trial_column_exists($link, 'trial_bookings', 'skip_followup');
 $fromDate = $now->modify('-2 days')->format('Y-m-d');
 $fuSql = "SELECT tb.*,
